@@ -1,0 +1,128 @@
+Model {
+  Name "swing"
+  Version 7.5
+  SavedCharacterEncoding "windows-1252"
+  Simulink.ConfigSet {
+    $ObjectID 1
+    Version "1.7.0"
+    Simulink.SolverCC {
+      $ObjectID 2
+      Version "1.7.0"
+      StartTime "0.0"
+      StopTime "5"
+      AbsTol "auto"
+      FixedStep "0.001"
+      MaxStep "auto"
+      RelTol "1e-3"
+      Solver "ode4"
+    }
+  }
+  System {
+    Name "swing"
+    Location [100, 100, 700, 400]
+    Open on
+    Block {
+      BlockType Constant
+      Name "Pm"
+      Position [40, 30, 100, 60]
+      Value "Pm"
+    }
+    Block {
+      BlockType Sum
+      Name "Accel"
+      Position [150, 30, 210, 60]
+      Inputs "|+--"
+    }
+    Block {
+      BlockType Gain
+      Name "InvM"
+      Position [260, 30, 320, 60]
+      Gain "1/M"
+    }
+    Block {
+      BlockType Integrator
+      Name "Omega"
+      Position [370, 30, 430, 60]
+    }
+    Block {
+      BlockType Integrator
+      Name "Delta"
+      Position [480, 30, 540, 60]
+      InitialCondition "d0"
+    }
+    Block {
+      BlockType Fcn
+      Name "Pe"
+      Position [590, 30, 650, 60]
+      Expr "Pmax*sin(u)"
+    }
+    Block {
+      BlockType Gain
+      Name "Damp"
+      Position [100, 30, 160, 60]
+      Gain "D"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "delta"
+      Position [210, 30, 270, 60]
+      VariableName "delta"
+      SaveFormat "Array"
+      MaxDataPoints "inf"
+    }
+    Line {
+      SrcBlock "Pm"
+      SrcPort 1
+      DstBlock "Accel"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Pe"
+      SrcPort 1
+      DstBlock "Accel"
+      DstPort 2
+    }
+    Line {
+      SrcBlock "Damp"
+      SrcPort 1
+      DstBlock "Accel"
+      DstPort 3
+    }
+    Line {
+      SrcBlock "Accel"
+      SrcPort 1
+      DstBlock "InvM"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "InvM"
+      SrcPort 1
+      DstBlock "Omega"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Omega"
+      SrcPort 1
+      DstBlock "Delta"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Omega"
+      SrcPort 1
+      DstBlock "Damp"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Delta"
+      SrcPort 1
+      DstBlock "Pe"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Delta"
+      SrcPort 1
+      DstBlock "delta"
+      DstPort 1
+    }
+  }
+}

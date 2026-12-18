@@ -1,0 +1,1854 @@
+@@CASE strict
+x=5
+@@OUT
+x =
+
+     5
+
+
+@@END
+@@CASE strict
+x=[1 2 3]
+@@OUT
+x =
+
+     1     2     3
+
+
+@@END
+@@CASE strict
+x=pi
+@@OUT
+x =
+
+    3.1416
+
+
+@@END
+@@CASE strict
+x=-2.5
+@@OUT
+x =
+
+   -2.5000
+
+
+@@END
+@@CASE strict
+x=[1.5 -2.25]
+@@OUT
+x =
+
+    1.5000   -2.2500
+
+
+@@END
+@@CASE strict
+x=[]
+@@OUT
+x =
+
+     []
+
+
+@@END
+@@CASE strict
+s='hello'
+@@OUT
+s =
+
+hello
+
+
+@@END
+@@CASE strict
+x=1234.5
+@@OUT
+x =
+
+   1.2345e+03
+
+
+@@END
+@@CASE strict
+x=[1000.5 2]
+@@OUT
+x =
+
+   1.0e+03 *
+
+    1.0005    0.0020
+
+
+@@END
+@@CASE strict
+x=3>2
+@@OUT
+x =
+
+     1
+
+
+@@END
+@@CASE strict
+x=1/0
+@@OUT
+x =
+
+   Inf
+
+
+@@END
+@@CASE strict
+3+4
+@@OUT
+ans =
+
+     7
+
+
+@@END
+@@CASE strict
+z=3+4i
+@@OUT
+z =
+
+   3.0000 + 4.0000i
+
+
+@@END
+@@CASE strict
+z=1.5+2i
+@@OUT
+z =
+
+   1.5000 + 2.0000i
+
+
+@@END
+@@CASE strict
+x=sqrt(-4)
+@@OUT
+x =
+
+        0 + 2.0000i
+
+
+@@END
+@@CASE strict
+x=1:20
+@@OUT
+x =
+
+  Columns 1 through 13
+
+     1     2     3     4     5     6     7     8     9    10    11    12    13
+
+  Columns 14 through 20
+
+    14    15    16    17    18    19    20
+
+
+@@END
+@@CASE strict
+A=[1 2;3 4]; B=A*A
+@@OUT
+B =
+
+     7    10
+    15    22
+
+
+@@END
+@@CASE strict
+x=[0.5 0 2]
+@@OUT
+x =
+
+    0.5000         0    2.0000
+
+
+@@END
+@@CASE strict
+x=zeros(2,0)
+@@OUT
+x =
+
+   Empty matrix: 2-by-0
+
+
+@@END
+@@CASE strict
+format long
+x=pi
+@@OUT
+x =
+
+   3.141592653589793
+
+
+@@END
+@@CASE strict
+x=[0.001 0.002]
+@@OUT
+x =
+
+   1.0e-03 *
+
+    1.0000    2.0000
+
+
+@@END
+@@CASE strict
+x=-[1 2;3 4]/7
+@@OUT
+x =
+
+   -0.1429   -0.2857
+   -0.4286   -0.5714
+
+
+@@END
+@@CASE strict
+x=3;x
+@@OUT
+x =
+
+     3
+
+
+@@END
+@@CASE strict
+x=[1 NaN Inf]
+@@OUT
+x =
+
+     1   NaN   Inf
+
+
+@@END
+@@CASE strict
+format compact
+x=[1 2]
+format loose
+@@OUT
+x =
+     1     2
+
+@@END
+@@CASE strict
+x=100000
+@@OUT
+x =
+
+   100000
+
+
+@@END
+@@CASE strict
+x=0.5
+@@OUT
+x =
+
+    0.5000
+
+
+@@END
+@@CASE strict
+x=undefined_var
+@@OUT
+??? Undefined function or variable 'undefined_var'.
+
+@@END
+@@CASE strict
+[1 2 3]+[1 2]
+@@OUT
+??? Error using ==> plus
+Matrix dimensions must agree.
+
+@@END
+@@CASE strict
+[1 2;3 4]*[1 2 3]
+@@OUT
+??? Error using ==> mtimes
+Inner matrix dimensions must agree.
+
+@@END
+@@CASE strict
+x=[1 2 3];x(5)
+@@OUT
+??? Index exceeds matrix dimensions.
+
+@@END
+@@CASE strict
+x=[1 2 3];x(0)
+@@OUT
+??? Subscript indices must either be real positive integers or logicals.
+
+@@END
+@@CASE strict
+foo(1)
+@@OUT
+??? Undefined function or method 'foo' for input arguments of type 'double'.
+
+@@END
+@@CASE strict
+x = = 3
+@@OUT
+??? x = = 3
+        |
+Error: Expression or statement is incorrect--possibly unbalanced (, {, or [.
+
+@@END
+@@CASE strict
+x="a"
+@@OUT
+??? x="a"
+      |
+Error: The input character is not valid in MATLAB statements or expressions.
+
+@@END
+@@CASE strict
+[1 2 3]+[1;2]
+@@OUT
+??? Error using ==> plus
+Matrix dimensions must agree.
+
+@@END
+@@CASE extended
+error("boom")
+@@OUT
+??? boom
+
+@@END
+@@CASE strict
+error('abc %d', 5)
+@@OUT
+??? abc 5
+
+@@END
+@@CASE strict
+x=[1 2 3]; x(1.5)
+@@OUT
+??? Subscript indices must either be real positive integers or logicals.
+
+@@END
+@@CASE strict
+ones(2,3)\ones(3,1)
+@@OUT
+??? Error using ==> mldivide
+Matrix dimensions must agree.
+
+@@END
+@@CASE strict
+[1 2;3 4](3,3)
+@@OUT
+??? Index exceeds matrix dimensions.
+
+@@END
+@@CASE strict
+a={1}; a+1
+@@OUT
+??? Undefined function or method 'plus' for input arguments of type 'cell'.
+
+@@END
+@@CASE strict
+x=isrow([1 2 3])
+@@OUT
+??? Undefined function or method 'isrow' for input arguments of type 'double'.
+
+@@END
+@@CASE strict
+x=iscolumn([1;2])
+@@OUT
+??? Undefined function or method 'iscolumn' for input arguments of type 'double'.
+
+@@END
+@@CASE extended
+x=isrow([1 2 3])
+@@OUT
+x =
+
+     1
+
+
+@@END
+@@CASE strict
+disp(exist('isrow'))
+@@OUT
+     0
+
+@@END
+@@CASE strict
+rlocfind()
+@@OUT
+??? Error using ==> rlocfind
+Not enough input arguments.
+
+@@END
+@@CASE strict
+x=0;for k=1:5, x=x+k; end; disp(x)
+@@OUT
+    15
+
+@@END
+@@CASE strict
+k=0; while k<3, k=k+1; end; disp(k)
+@@OUT
+     3
+
+@@END
+@@CASE strict
+if 3>2, disp('y'), else, disp('n'), end
+@@OUT
+y
+
+@@END
+@@CASE strict
+switch 'ab', case 'cd', disp(1), case {'x','ab'}, disp(2), otherwise, disp(3), end
+@@OUT
+     2
+
+@@END
+@@CASE strict
+f=@(x) x.^2+1; disp(f(3))
+@@OUT
+    10
+
+@@END
+@@CASE strict
+a=2; f=@(x) a*x; a=5; disp(f(3))
+@@OUT
+     6
+
+@@END
+@@CASE strict
+x=[1 2 3 4 5]; disp(x(end)); disp(x(end-1:end))
+@@OUT
+     5
+     4     5
+
+@@END
+@@CASE strict
+x=zeros(2,3); x(2,3)=7; disp(x)
+@@OUT
+     0     0     0
+     0     0     7
+
+@@END
+@@CASE strict
+x=[1 2 3 4]; x(2)=[]; disp(x)
+@@OUT
+     1     3     4
+
+@@END
+@@CASE strict
+x=1:3; x(5)=9; disp(x)
+@@OUT
+     1     2     3     0     9
+
+@@END
+@@CASE strict
+[a,b]=max([3 9 2]); disp([a b])
+@@OUT
+     9     2
+
+@@END
+@@CASE strict
+c={1,'two',[3 4]}; disp(c{2}); disp(class(c))
+@@OUT
+two
+cell
+
+@@END
+@@CASE strict
+s.a=1; s.b='hi'; disp(s.b); disp(isfield(s,'a'))
+@@OUT
+hi
+     1
+
+@@END
+@@CASE strict
+x=[1 -2 3]; disp(x)
+@@OUT
+     1    -2     3
+
+@@END
+@@CASE strict
+a=[1 2 3]'; disp(size(a))
+@@OUT
+     3     1
+
+@@END
+@@CASE strict
+disp(['ab' 'cd'])
+@@OUT
+abcd
+
+@@END
+@@CASE strict
+try, error('x:y','bad'); catch e, disp(e.message); end
+@@OUT
+bad
+
+@@END
+@@CASE strict
+x=10; clear x; disp(exist('x'))
+@@OUT
+     0
+
+@@END
+@@CASE strict
+global G; G=4; disp(G)
+@@OUT
+     4
+
+@@END
+@@CASE strict
+hold on; disp(1)
+@@OUT
+     1
+
+@@END
+@@CASE strict
+x = [1, 2, ...
+ 3]; disp(x)
+@@OUT
+     1     2     3
+
+@@END
+@@CASE strict
+x=[1 2
+3 4]; disp(x)
+@@OUT
+     1     2
+     3     4
+
+@@END
+@@CASE strict
+%{
+block
+%}
+disp(7)
+@@OUT
+     7
+
+@@END
+@@CASE strict
+fprintf('%d %s\n', 5, 'ab'); fprintf('%5.2f|\n', pi)
+@@OUT
+5 ab
+ 3.14|
+
+@@END
+@@CASE strict
+fprintf('%d,',[1 2 3]); fprintf('\n')
+@@OUT
+1,2,3,
+
+@@END
+@@CASE strict
+disp(num2str(pi)); disp(num2str(42)); disp(num2str([1 2 3]))
+@@OUT
+3.1416
+42
+1  2  3
+
+@@END
+@@CASE strict
+disp(sprintf('%g',0.5))
+@@OUT
+0.5
+
+@@END
+@@CASE strict
+disp(mod(-1,3)); disp(rem(-1,3))
+@@OUT
+     2
+    -1
+
+@@END
+@@CASE strict
+disp(any([0 0 1])); disp(all([1 1 0]))
+@@OUT
+     1
+     0
+
+@@END
+@@CASE strict
+x=[3 1 2]; [s,i]=sort(x); disp(s); disp(i)
+@@OUT
+     1     2     3
+     2     3     1
+
+@@END
+@@CASE strict
+disp(find([0 1 0 1]))
+@@OUT
+     2     4
+
+@@END
+@@CASE strict
+disp(cumsum(1:4)); disp(sum([1 2;3 4])); disp(mean([1 2 3 4]))
+@@OUT
+     1     3     6    10
+     4     6
+    2.5000
+
+@@END
+@@CASE strict
+c=cellfun(@(x) x*2,{1,2,3}); disp(c)
+@@OUT
+     2     4     6
+
+@@END
+@@CASE strict
+disp(strcmp('a','a')); disp(upper('ab')); disp(strrep('aXb','X','-'))
+@@OUT
+     1
+AB
+a-b
+
+@@END
+@@CASE strict
+x=linspace(0,1,5); disp(x)
+@@OUT
+         0    0.2500    0.5000    0.7500    1.0000
+
+@@END
+@@CASE strict
+z=3+4i; disp(abs(z)); disp(angle(z)*180/pi)
+@@OUT
+     5
+   53.1301
+
+@@END
+@@CASE strict
+x=(1:3); disp(x)
+@@OUT
+     1     2     3
+
+@@END
+@@CASE strict
+for k=[1 2;3 4], disp(k'), end
+@@OUT
+     1     3
+     2     4
+
+@@END
+@@CASE strict
+x=5; y=x++1; disp(y)
+@@OUT
+     6
+
+@@END
+@@CASE strict
+a.b.c=3; disp(a.b.c)
+@@OUT
+     3
+
+@@END
+@@CASE strict
+x=[1 2 3]; x(x>1)=0; disp(x)
+@@OUT
+     1     0     0
+
+@@END
+@@CASE strict
+disp(~[1 0 2])
+@@OUT
+     0     1     0
+
+@@END
+@@CASE strict
+A=eye(3); A(2,:)=[]; disp(A)
+@@OUT
+     1     0     0
+     0     0     1
+
+@@END
+@@CASE strict
+disp(2^-1); disp(-2^2); disp([1 2 3].^2)
+@@OUT
+    0.5000
+    -4
+     1     4     9
+
+@@END
+@@CASE strict
+disp(1:0)
+@@OUT
+   Empty matrix: 1-by-0
+
+@@END
+@@CASE strict
+x=1:0
+@@OUT
+x =
+
+   Empty matrix: 1-by-0
+
+
+@@END
+@@CASE strict
+@@FILE addtwo.m
+function y = addtwo(x)
+y = x + 2;
+
+@@ENDFILE
+disp(addtwo(3))
+@@OUT
+     5
+
+@@END
+@@CASE strict
+@@FILE bad.m
+function y = bad(x)
+y = x + [1 2 3];
+
+@@ENDFILE
+bad([1 2])
+@@OUT
+??? Error using ==> plus
+Matrix dimensions must agree.
+Error in ==> bad at 2
+y = x + [1 2 3];
+
+@@END
+@@CASE strict
+@@FILE scr.m
+q = 41;
+q = q + 1;
+
+@@ENDFILE
+scr; disp(q)
+@@OUT
+    42
+
+@@END
+@@CASE strict
+@@FILE mo.m
+function [a,b] = mo(x)
+a=x;b=x*2;
+
+@@ENDFILE
+[p,q]=mo(4); disp([p q])
+@@OUT
+     4     8
+
+@@END
+@@CASE strict
+@@FILE mo.m
+function [a,b] = mo(x)
+a=x;b=x*2;
+
+@@ENDFILE
+mo(1,2)
+@@OUT
+??? Error using ==> mo
+Too many input arguments.
+
+@@END
+@@CASE strict
+x=roots([1 -3 2])
+@@OUT
+x =
+
+     2
+     1
+
+
+@@END
+@@CASE strict
+disp(conv([1 1],[1 2]))
+@@OUT
+     1     3     2
+
+@@END
+@@CASE strict
+[q,r]=deconv([1 3 2],[1 1]); disp(q); disp(r)
+@@OUT
+     1     2
+     0     0     0
+
+@@END
+@@CASE strict
+disp(polyval([1 2 3],2))
+@@OUT
+    11
+
+@@END
+@@CASE strict
+disp(inv([2 0;0 4]))
+@@OUT
+    0.5000         0
+         0    0.2500
+
+@@END
+@@CASE strict
+x=[2 0;0 4]\[2;4]; disp(x)
+@@OUT
+     1
+     1
+
+@@END
+@@CASE strict
+inv([1 2;2 4])
+@@OUT
+
+Warning: Matrix is singular to working precision.
+ans =
+
+   Inf   Inf
+   Inf   Inf
+
+
+@@END
+@@CASE strict
+disp(det([1 2;3 4]))
+@@OUT
+   -2.0000
+
+@@END
+@@CASE strict
+disp(poly([1 2]))
+@@OUT
+     1    -3     2
+
+@@END
+@@CASE strict
+[v,d]=eig([2 0;0 3]); disp(diag(d))
+@@OUT
+     2
+     3
+
+@@END
+@@CASE strict
+x=roots([1 2 5])
+@@OUT
+x =
+
+   -1.0000 + 2.0000i
+   -1.0000 - 2.0000i
+
+
+@@END
+@@CASE strict
+A=[4 1;2 3]; e=eig(A); fprintf('%.4f\n', e)
+@@OUT
+5.0000
+2.0000
+
+@@END
+@@CASE strict
+p=polyfit([1 2 3],[2 4 6],1); fprintf('%.4f ',p); fprintf('\n')
+@@OUT
+2.0000 0.0000 
+
+@@END
+@@CASE strict
+G=tf(10,[1 3 2])
+@@OUT
+
+Transfer function:
+     10
+-------------
+s^2 + 3 s + 2
+
+
+@@END
+@@CASE strict
+G=tf(1,[1 1]); H=feedback(G,1)
+@@OUT
+
+Transfer function:
+  1
+-----
+s + 2
+
+
+@@END
+@@CASE strict
+g=tf([1 1],[1 2]); h=tf(1,[1 1]); t=feedback(g,h)
+@@OUT
+
+Transfer function:
+s^2 + 2 s + 1
+-------------
+s^2 + 4 s + 3
+
+
+@@END
+@@CASE strict
+G=tf(1,[1 2 1]); disp(dcgain(G))
+@@OUT
+     1
+
+@@END
+@@CASE strict
+[num,den]=ss2tf([0 1;-2 -3],[0;1],[1 0],0); disp(num); disp(den)
+@@OUT
+     0     0     1
+     1     3     2
+
+@@END
+@@CASE strict
+[A,B,C,D]=tf2ss([1 5],[1 3 2]); disp(A); disp(C)
+@@OUT
+    -3    -2
+     1     0
+     1     5
+
+@@END
+@@CASE strict
+[z,p,k]=tf2zp([2 4],[1 3 2]); disp(z); disp(k)
+@@OUT
+    -2
+     2
+
+@@END
+@@CASE strict
+G=tf([1 2],[1 0 1])*tf(1,[1 1])
+@@OUT
+
+Transfer function:
+      s + 2
+-----------------
+s^3 + s^2 + s + 1
+
+
+@@END
+@@CASE strict
+s=tf([1 0],1); G=1/(s^2+3*s+2)
+@@OUT
+
+Transfer function:
+      1
+-------------
+s^2 + 3 s + 2
+
+
+@@END
+@@CASE strict
+G=tf([1 -1],[1 2 5])+tf(1,[1 1])
+@@OUT
+
+Transfer function:
+   2 s^2 + 2 s + 4
+---------------------
+s^3 + 3 s^2 + 7 s + 5
+
+
+@@END
+@@CASE strict
+p=pole(tf(1,[1 2 5])); fprintf('%.4f %.4f\n', real(p(1)), imag(p(1)))
+@@OUT
+-1.0000 2.0000
+
+@@END
+@@CASE strict
+[y,t]=step(tf(1,[1 1])); fprintf('%.6f %.6f\n', y(end), y(2))
+@@OUT
+0.999088 0.013902
+
+@@END
+@@CASE strict
+t=0:0.1:5; [y,x,t2]=step(1,[1 1],t); disp(size(y)); disp(size(x)); fprintf('%.8f\n', y(end))
+@@OUT
+    51     1
+    51     1
+0.99326205
+
+@@END
+@@CASE strict
+zeta=0.5; wn=2; [y,t]=step(tf(wn^2,[1 2*zeta*wn wn^2])); fprintf('%.3f\n', (max(y)-1)*100)
+@@OUT
+16.302
+
+@@END
+@@CASE strict
+[y,t]=impulse(tf(1,[1 1])); fprintf('%.8f\n', y(5)-exp(-t(5)))
+@@OUT
+-0.00000000
+
+@@END
+@@CASE strict
+t=0:0.01:2; u=t; [y,tt]=lsim(tf(1,[1 1]),u,t); fprintf('%.6f\n', y(end))
+@@OUT
+1.135335
+
+@@END
+@@CASE strict
+G=tf(1,[1 1]); [m,p]=bode(G,1); fprintf('%.6f %.4f\n', m, p)
+@@OUT
+0.707107 -45.0000
+
+@@END
+@@CASE strict
+G=tf(1,[1 3 2 0]); [Gm,Pm,Wcg,Wcp]=margin(G); fprintf('%.4f %.3f %.4f %.4f\n',Gm,Pm,Wcg,Wcp)
+@@OUT
+6.0000 53.411 1.4142 0.4457
+
+@@END
+@@CASE strict
+G=tf(10,[1 2 10]); [Gm,Pm,Wcg,Wcp]=margin(G); disp(Gm); disp(isnan(Wcg))
+@@OUT
+   Inf
+     1
+
+@@END
+@@CASE strict
+G=tf(1,[1 3 2 0]); [r,k]=rlocus(G); disp(size(r,1)); disp(k(1)); disp(all(isfinite(r(:))))
+@@OUT
+     3
+     0
+     1
+
+@@END
+@@CASE strict
+[y,t]=step(tf(1,[1 0.5 1])); [m,i]=max(y); fprintf('%.4f %.2f\n', m, t(i))
+@@OUT
+1.4443 3.25
+
+@@END
+@@CASE strict
+[t,y]=ode45(@(t,y) -y,[0 1],1); fprintf('%d %.6f %.6f\n', length(t), y(end), t(2))
+@@OUT
+41 0.367879 0.025000
+
+@@END
+@@CASE strict
+f=@(t,y) [y(2); -y(1)]; [t,y]=ode45(f,[0 pi],[0;1]); fprintf('%d %.6f\n', length(t), y(end,1))
+@@OUT
+61 -0.000001
+
+@@END
+@@CASE strict
+[t,y]=ode45(@(t,y) -y,[0 0.5 1],1); disp(t')
+@@OUT
+         0    0.5000    1.0000
+
+@@END
+@@CASE strict
+G=ss([0 1;-2 -3],[0;1],[1 0],0)
+@@OUT
+a = 
+         x1  x2
+   x1     0   1
+   x2    -2  -3
+ 
+b = 
+         u1
+   x1     0
+   x2     1
+ 
+c = 
+         x1  x2
+   y1     1   0
+ 
+d = 
+         u1
+   y1     0
+ 
+Continuous-time model.
+
+
+@@END
+@@CASE strict
+G=ss(tf(1,[1 3 2]))
+@@OUT
+a = 
+         x1  x2
+   x1    -3  -2
+   x2     1   0
+ 
+b = 
+         u1
+   x1     1
+   x2     0
+ 
+c = 
+         x1  x2
+   y1     0   1
+ 
+d = 
+         u1
+   y1     0
+ 
+Continuous-time model.
+
+
+@@END
+@@CASE strict
+G=tf(1,[1 -0.5],0.1)
+@@OUT
+
+Transfer function:
+   1
+-------
+z - 0.5
+
+Sampling time: 0.1
+
+
+@@END
+@@CASE strict
+z=tf('z')
+@@OUT
+
+Transfer function:
+z
+-
+1
+
+Sampling time: 1
+
+
+@@END
+@@CASE strict
+s=tf('s'); G=1/(s+1)
+@@OUT
+
+Transfer function:
+  1
+-----
+s + 1
+
+
+@@END
+@@CASE strict
+damp(tf(1,[1 2 5]))
+@@OUT
+        Eigenvalue          Damping     Freq. (rad/s)   
+  -1.00e+00 + 2.00e+00i   4.47e-01        2.24e+00
+  -1.00e+00 - 2.00e+00i   4.47e-01        2.24e+00
+
+@@END
+@@CASE strict
+damp(tf(1,[1 3 2]))
+@@OUT
+        Eigenvalue          Damping     Freq. (rad/s)   
+  -2.00e+00               1.00e+00        2.00e+00
+  -1.00e+00               1.00e+00        1.00e+00
+
+@@END
+@@CASE strict
+[wn,z]=damp(tf(4,[1 2 4])); fprintf('%.4f %.4f\n', wn(1), z(1))
+@@OUT
+2.0000 0.5000
+
+@@END
+@@CASE strict
+disp(class(tf(1,[1 1]))); disp(class(ss(1,1,1,0)))
+@@OUT
+tf
+ss
+
+@@END
+@@CASE strict
+G=tf(1,[1 1]); H=-G
+@@OUT
+
+Transfer function:
+ -1
+-----
+s + 1
+
+
+@@END
+@@CASE strict
+G=tf(1,[1 1]); H=2*G
+@@OUT
+
+Transfer function:
+  2
+-----
+s + 1
+
+
+@@END
+@@CASE strict
+G=tf(1,[1 1]); H=G^2
+@@OUT
+
+Transfer function:
+      1
+-------------
+s^2 + 2 s + 1
+
+
+@@END
+@@CASE strict
+G=tf(1,[1 1]); H=G/(G+1)
+@@OUT
+
+Transfer function:
+    s + 1
+-------------
+s^2 + 3 s + 2
+
+
+@@END
+@@CASE strict
+G=tf(1,[1 1]); H=G^-1
+@@OUT
+
+Transfer function:
+s + 1
+-----
+1
+
+
+@@END
+@@CASE strict
+G=tf(1,[1 1]); H=G-G
+@@OUT
+
+Transfer function:
+  0
+-----
+s + 1
+
+
+@@END
+@@CASE strict
+G=tf([1 2],[1 3 2]); disp(tfdata(G,'v'))
+@@OUT
+     0     1     2
+
+@@END
+@@CASE strict
+G=tf(1,[1 1]); [n,d]=tfdata(G); disp(n{1}); disp(d{1})
+@@OUT
+     0     1
+     1     1
+
+@@END
+@@CASE strict
+H=series(tf(1,[1 1]),tf(2,[1 2]))
+@@OUT
+
+Transfer function:
+      2
+-------------
+s^2 + 3 s + 2
+
+
+@@END
+@@CASE strict
+H=parallel(tf(1,[1 1]),tf(2,[1 2]))
+@@OUT
+
+Transfer function:
+   3 s + 4
+-------------
+s^2 + 3 s + 2
+
+
+@@END
+@@CASE strict
+[n,d]=series([1],[1 1],[2],[1 2]); disp(n); disp(d)
+@@OUT
+     0     0     2
+     1     3     2
+
+@@END
+@@CASE strict
+[n,d]=feedback(1,[1 1],1,[1 2]); disp(n); disp(d)
+@@OUT
+     0     1     2
+     1     3     3
+
+@@END
+@@CASE strict
+[n,d]=cloop([1],[1 1 0]); disp(n); disp(d)
+@@OUT
+     0     0     1
+     1     1     1
+
+@@END
+@@CASE strict
+H=feedback(tf(1,[1 1]),tf(1,[1 2]),1)
+@@OUT
+
+Transfer function:
+    s + 2
+-------------
+s^2 + 3 s + 1
+
+
+@@END
+@@CASE strict
+disp(zero(tf([1 2],[1 3 2]))); disp(pole(tf([1 2],[1 3 2])))
+@@OUT
+    -2
+    -2
+    -1
+
+@@END
+@@CASE strict
+disp(evalfr(tf(1,[1 1]),1))
+@@OUT
+    0.5000
+
+@@END
+@@CASE strict
+x=evalfr(tf(1,[1 1]),2i)
+@@OUT
+x =
+
+   0.2000 - 0.4000i
+
+
+@@END
+@@CASE strict
+disp(dcgain(ss([0 1;-2 -3],[0;1],[1 0],0)))
+@@OUT
+    0.5000
+
+@@END
+@@CASE strict
+[n,d]=zp2tf([1],[-1 -2],3); disp(n); disp(d)
+@@OUT
+     0     3    -3
+     1     3     2
+
+@@END
+@@CASE strict
+[n,d]=zp2tf([],[-1+2i -1-2i],1); disp(n); disp(d)
+@@OUT
+     0     0     1
+     1     2     5
+
+@@END
+@@CASE strict
+disp(ctrb([0 1;-2 -3],[0;1])); disp(obsv([0 1;-2 -3],[1 0]))
+@@OUT
+     0     1
+     1    -3
+     1     0
+     0     1
+
+@@END
+@@CASE strict
+K=acker([0 1;-2 -3],[0;1],[-4 -5]); disp(K)
+@@OUT
+    18     6
+
+@@END
+@@CASE strict
+K=acker([0 1 0;0 0 1;-6 -11 -6],[0;0;1],[-2 -3 -4]); fprintf('%.4f ', K); fprintf('\n')
+@@OUT
+18.0000 15.0000 3.0000 
+
+@@END
+@@CASE strict
+disp(rlocfind(tf(1,[1 3 2 0]), -0.5+0.5i))
+@@OUT
+    0.7945
+
+@@END
+@@CASE strict
+[k,p]=rlocfind(tf([1 3],[1 2 5 0]), -0.5+0.8i); fprintf('%.4f %d\n', k, numel(p))
+@@OUT
+0.8500 3
+
+@@END
+@@CASE strict
+try, G=tf(1,[1 1],'InputDelay',1); catch e, disp(e.message); end
+@@OUT
+Time delays are not supported in this build (property 'InputDelay').
+
+@@END
+@@CASE strict
+G=tf(1,[1 1],'InputDelay',0,'Name','plant'); disp(dcgain(G))
+@@OUT
+     1
+
+@@END
+@@CASE strict
+try, G=tf(1,[1 1],'Variable','p'); catch e, disp(e.message); end
+@@OUT
+Property 'Variable' is not supported in this build.
+
+@@END
+@@CASE strict
+G=tf(1,[1 1],0.1,'Name','d'); disp(dcgain(G))
+@@OUT
+    0.5000
+
+@@END
+@@CASE strict
+[k,p]=rlocfind(tf(1,[1 2]), -3); disp(k); disp(p)
+@@OUT
+     1
+    -3
+
+@@END
+@@CASE strict
+sys=ss([0 1;-2 -3],[0;1],[1 0],0); [y,t,x]=step(sys); fprintf('%d %d %d %.5f\n', size(y,1)==size(t,1), size(x,2), size(y,2), y(end))
+@@OUT
+1 2 1 0.49909
+
+@@END
+@@CASE strict
+G=tf(2,[1 2]); [y,t]=impulse(G,2); fprintf('%.4f %.4f\n', t(end), y(1))
+@@OUT
+2.0000 2.0000
+
+@@END
+@@CASE strict
+G=tf(1,[1 1]); t=0:0.1:1; [y,t2,x]=lsim(G,ones(size(t)),t); fprintf('%.6f\n', y(end))
+@@OUT
+0.632121
+
+@@END
+@@CASE strict
+G=tf(1,[1 2 1]); [mag,ph,w]=bode(G,[0.1 1 10]); disp(size(mag)); fprintf("%.5f %.3f\n", mag(2), ph(2))
+@@OUT
+??? G=tf(1,[1 2 1]); [mag,ph,w]=bode(G,[0.1 1 10]); disp(size(mag)); fprintf("%.5f %.3f\n", mag(2), ph(2))
+                                                                             |
+Error: The input character is not valid in MATLAB statements or expressions.
+
+@@END
+@@CASE strict
+G=tf(1,[1 2 1]); [re,im,w]=nyquist(G,[1 2]); fprintf("%.5f %.5f\n", re(1), im(1))
+@@OUT
+??? G=tf(1,[1 2 1]); [re,im,w]=nyquist(G,[1 2]); fprintf("%.5f %.5f\n", re(1), im(1))
+                                                         |
+Error: The input character is not valid in MATLAB statements or expressions.
+
+@@END
+@@CASE strict
+G=tf(1,[1 3 2]); [p,z]=pzmap(G); disp(p); disp(size(z))
+@@OUT
+    -2
+    -1
+     0     1
+
+@@END
+@@CASE strict
+G=tf(1,[1 3 2 0]); [r,k]=rlocus(G,[0 1 2]); disp(size(r)); disp(k)
+@@OUT
+     3     3
+     0     1     2
+
+@@END
+@@CASE strict
+[r,k]=rlocus(tf(1,[1 2 5])); disp(size(r,1)); disp(k(1))
+@@OUT
+     2
+     0
+
+@@END
+@@CASE strict
+G=tf(1,[1 1]); step(G); bode(G); nyquist(G); rlocus(G); pzmap(G); margin(tf(1,[1 3 2 0])); disp(1)
+@@OUT
+     1
+
+@@END
+@@CASE strict
+figure; plot([1 2 3]); disp(gcf)
+@@OUT
+     1
+
+@@END
+@@CASE strict
+h=figure(3); disp(h); h2=figure; disp(h2)
+@@OUT
+     3
+     4
+
+@@END
+@@CASE strict
+plot(1:3); close all; disp(1)
+@@OUT
+     1
+
+@@END
+@@CASE strict
+x=1:5; plot(x,x.^2,'r--'); hold on; plot(x,x); legend('a','b'); grid on; disp(1)
+@@OUT
+     1
+
+@@END
+@@CASE strict
+subplot(211); plot(1:3); subplot(212); plot(3:-1:1); title('t'); xlabel('x'); ylabel('y'); axis([0 4 0 4]); disp(1)
+@@OUT
+     1
+
+@@END
+@@CASE strict
+tf(1,[0 0])
+@@OUT
+??? Error using ==> tf
+Denominator must not be zero.
+
+@@END
+@@CASE strict
+step()
+@@OUT
+??? Error using ==> step
+Not enough input arguments.
+
+@@END
+@@CASE strict
+plot()
+@@OUT
+??? Error using ==> plot
+Not enough input arguments.
+
+@@END
+@@CASE strict
+tf2ss([1 2 3],[1 1])
+@@OUT
+??? Error using ==> tf2ss
+Transfer function is not proper.
+
+@@END
+@@CASE strict
+G=tf(1,[1 1]); G+[1 2]
+@@OUT
+??? MIMO/matrix operands are not supported in this build.
+
+@@END
+@@CASE strict
+G=tf(1,[1 1]); G<1
+@@OUT
+??? Undefined function or method 'lt' for input arguments of type 'tf'.
+
+@@END
+@@CASE strict
+G=tf(1,[1 1]); ~G
+@@OUT
+??? Undefined function or method 'not' for input arguments of type 'tf'.
+
+@@END
+@@CASE strict
+plot([1 2 3],[1 2])
+@@OUT
+??? Error using ==> plot
+Vectors must be the same lengths.
+
+@@END
+@@CASE strict
+disp(polyder([3 2 1])); disp(polyder(5))
+@@OUT
+     6     2
+     0
+
+@@END
+@@CASE strict
+disp(polyint([3 2 1]))
+@@OUT
+     1     1     1     0
+
+@@END
+@@CASE strict
+x=[-1+2i -1-2i]; disp(size(x))
+@@OUT
+     1     2
+
+@@END
+@@CASE strict
+x=[2i -1]; disp(size(x))
+@@OUT
+     1     2
+
+@@END
+@@CASE strict
+z=[1+2i 3]'
+@@OUT
+z =
+
+   1.0000 - 2.0000i
+   3.0000 +      0i
+
+
+@@END
+@@CASE strict
+tf('a')
+@@OUT
+
+Transfer function:
+97
+--
+1
+
+
+@@END
+@@CASE strict
+text(1,2)
+@@OUT
+??? Error using ==> text
+Not enough input arguments.
+
+@@END
+@@CASE strict
+legend
+@@OUT
+
+@@END
+@@CASE strict
+opt=odeset('RelTol',1e-6,'AbsTol',1e-9); [t,y]=ode45(@(t,y) -y,[0 1],1,opt); fprintf('%d %.8f\n', length(t), y(end))
+@@OUT
+45 0.36787944
+
+@@END
+@@CASE strict
+[t,y]=ode45('sq',[0 1],1)
+@@OUT
+??? Undefined function or method 'sq' for input arguments of type 'double'.
+
+@@END
+@@CASE strict
+[t,y]=ode45(@(t,y) [y(2); 1-y(1)],[0 2],[0;0]); fprintf('%d %d %.5f\n', size(y,1)==length(t), size(y,2), y(end,1))
+@@OUT
+1 2 1.41615
+
+@@END
+@@CASE strict
+ode45(@(t,y) -y,[0 1],1); disp(1)
+@@OUT
+     1
+
+@@END
+@@CASE strict
+[t,y]=ode45(@(t,y) y^2,[0 0.5],1); fprintf('%.4f\n', y(end))
+@@OUT
+2.0000
+
+@@END
+@@CASE strict
+x=reshape(1:6,2,3)
+@@OUT
+x =
+
+     1     3     5
+     2     4     6
+
+
+@@END
+@@CASE strict
+x=reshape(1:6,[],2)
+@@OUT
+x =
+
+     1     4
+     2     5
+     3     6
+
+
+@@END
+@@CASE strict
+x=repmat([1 2],2,3)
+@@OUT
+x =
+
+     1     2     1     2     1     2
+     1     2     1     2     1     2
+
+
+@@END
+@@CASE strict
+c=repmat('ab',1,3)
+@@OUT
+c =
+
+ababab
+
+
+@@END
+@@CASE strict
+[X,Y]=meshgrid(1:3,1:2)
+@@OUT
+X =
+
+     1     2     3
+     1     2     3
+
+Y =
+
+     1     1     1
+     2     2     2
+
+
+@@END
+@@CASE strict
+disp(trapz([0 1 4])); disp(trapz([0 2 4],[1 1 1]))
+@@OUT
+     3
+     4
+
+@@END
+@@CASE strict
+disp(interp1([1 2 3],[10 20 30],[1.5 2.5]))
+@@OUT
+    15    25
+
+@@END
+@@CASE strict
+x=diff([1 4 9 16],2)
+@@OUT
+x =
+
+     2     2
+
+
+@@END
+@@CASE strict
+disp(std([2 4 4 4 5 5 7 9])); disp(var([1 2 3 4]))
+@@OUT
+    2.1381
+    1.6667
+
+@@END
+@@CASE strict
+x=mat2str([1 2.5;3 4])
+@@OUT
+x =
+
+[1 2.5;3 4]
+
+
+@@END
+@@CASE strict
+disp(str2double('3.5e2')); disp(str2double('abc'))
+@@OUT
+   350
+   NaN
+
+@@END
+@@CASE strict
+x=str2num('[1 2 3]*2')
+@@OUT
+x =
+
+     2     4     6
+
+
+@@END
+@@CASE strict
+disp(strfind('abcabc','bc'))
+@@OUT
+     2     5
+
+@@END
+@@CASE strict
+s=regexprep('abc123','(\\d+)','_$1')
+@@OUT
+s =
+
+abc123
+
+
+@@END
+@@CASE strict
+disp(fliplr([1 2 3])); disp(flipud([1;2]))
+@@OUT
+     3     2     1
+     2
+     1
+
+@@END
+@@CASE strict
+x=tril([1 2;3 4])
+@@OUT
+x =
+
+     1     0
+     3     4
+
+
+@@END
+@@CASE strict
+disp(isequal([1 2],[1 2])); disp(isequal('a','b'))
+@@OUT
+     1
+     0
+
+@@END
+@@CASE strict
+s.a=1; s.b=2; s=rmfield(s,'a'); f=fieldnames(s); disp(f{1})
+@@OUT
+b
+
+@@END
+@@CASE strict
+a=1; b='xy'; c=[1 2;3 4]; who
+whos
+@@OUT
+
+Your variables are:
+
+a  b  c
+
+  Name      Size            Bytes  Class     Attributes
+
+  a         1x1                8  double    
+  b         1x2                4  char      
+  c         2x2               32  double    
+
+
+@@END
+@@CASE strict
+disp(dot([1 2 3],[4 5 6])); disp(cross([1 0 0],[0 1 0]))
+@@OUT
+    32
+     0     0     1
+
+@@END
+@@CASE strict
+disp(logspace(0,2,3))
+@@OUT
+     1    10   100
+
+@@END
+@@CASE strict
+f=str2func('@(x) x+1'); disp(f(2)); disp(func2str(f))
+@@OUT
+     3
+@(x) x+1
+
+@@END
+@@CASE strict
+disp(factorial([0 3 5])); disp(gamma(5))
+@@OUT
+     1     6   120
+    24
+
+@@END
+@@CASE strict
+c=num2cell([1 2]); disp(class(c))
+@@OUT
+cell
+
+@@END
+@@CASE strict
+x=horzcat([1 2],[3]); y=vertcat([1 2],[3 4]); z=cat(1,x,x)
+@@OUT
+z =
+
+     1     2     3
+     1     2     3
+
+
+@@END
+@@CASE strict
+disp(isa(1,'numeric')); disp(asin(1)); disp(acos(1))
+@@OUT
+     1
+    1.5708
+     0
+
+@@END
+@@CASE strict
+x=triu([1 2;3 4])
+@@OUT
+x =
+
+     1     2
+     0     4
+
+
+@@END

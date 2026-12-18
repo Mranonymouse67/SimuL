@@ -1,0 +1,79 @@
+Model {
+  Name "statefb"
+  Version 7.5
+  SavedCharacterEncoding "windows-1252"
+  Simulink.ConfigSet {
+    $ObjectID 1
+    Version "1.7.0"
+    Simulink.SolverCC {
+      $ObjectID 2
+      Version "1.7.0"
+      StartTime "0.0"
+      StopTime "6"
+      AbsTol "auto"
+      FixedStep "0.002"
+      MaxStep "auto"
+      RelTol "1e-3"
+      Solver "ode4"
+    }
+  }
+  System {
+    Name "statefb"
+    Location [100, 100, 700, 400]
+    Open on
+    Block {
+      BlockType StateSpace
+      Name "Plant"
+      Position [40, 30, 100, 60]
+      A "A"
+      B "B"
+      C "eye(2)"
+      D "zeros(2,1)"
+      X0 "x0"
+    }
+    Block {
+      BlockType Gain
+      Name "K"
+      Position [150, 30, 210, 60]
+      Gain "-K"
+      Multiplication "Matrix(K*u)"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "x"
+      Position [260, 30, 320, 60]
+      VariableName "x"
+      SaveFormat "Array"
+      MaxDataPoints "inf"
+    }
+    Block {
+      BlockType Scope
+      Name "States"
+      Position [370, 30, 430, 60]
+    }
+    Line {
+      SrcBlock "Plant"
+      SrcPort 1
+      DstBlock "K"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "K"
+      SrcPort 1
+      DstBlock "Plant"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Plant"
+      SrcPort 1
+      DstBlock "x"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Plant"
+      SrcPort 1
+      DstBlock "States"
+      DstPort 1
+    }
+  }
+}

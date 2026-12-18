@@ -1,0 +1,173 @@
+Model {
+  Name "agc1"
+  Version 7.5
+  SavedCharacterEncoding "windows-1252"
+  Simulink.ConfigSet {
+    $ObjectID 1
+    Version "1.7.0"
+    Simulink.SolverCC {
+      $ObjectID 2
+      Version "1.7.0"
+      StartTime "0.0"
+      StopTime "20"
+      AbsTol "auto"
+      FixedStep "auto"
+      MaxStep "auto"
+      RelTol "1e-3"
+      Solver "ode45"
+    }
+  }
+  System {
+    Name "agc1"
+    Location [100, 100, 700, 400]
+    Open on
+    Block {
+      BlockType Step
+      Name "dPL"
+      Position [40, 30, 100, 60]
+      Time "1"
+      After "0.01"
+    }
+    Block {
+      BlockType Sum
+      Name "LoadSum"
+      Position [150, 30, 210, 60]
+      Inputs "|+-"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "Governor"
+      Position [260, 30, 320, 60]
+      Numerator "1"
+      Denominator "[Tg 1]"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "Turbine"
+      Position [370, 30, 430, 60]
+      Numerator "1"
+      Denominator "[Tt 1]"
+    }
+    Block {
+      BlockType Sum
+      Name "NetSum"
+      Position [480, 30, 540, 60]
+      Inputs "|+-"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "PowerSystem"
+      Position [590, 30, 650, 60]
+      Numerator "Kp"
+      Denominator "[Tp 1]"
+    }
+    Block {
+      BlockType Gain
+      Name "Droop"
+      Position [100, 30, 160, 60]
+      Gain "-1/R"
+    }
+    Block {
+      BlockType Integrator
+      Name "Integral"
+      Position [210, 30, 270, 60]
+    }
+    Block {
+      BlockType Gain
+      Name "Ki"
+      Position [320, 30, 380, 60]
+      Gain "-Ki"
+    }
+    Block {
+      BlockType Sum
+      Name "CtrlSum"
+      Position [430, 30, 490, 60]
+      Inputs "|++"
+    }
+    Block {
+      BlockType Scope
+      Name "Frequency deviation"
+      Position [540, 30, 600, 60]
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "df"
+      Position [50, 30, 110, 60]
+      VariableName "df"
+      SaveFormat "Array"
+      MaxDataPoints "inf"
+    }
+    Line {
+      SrcBlock "CtrlSum"
+      SrcPort 1
+      DstBlock "Governor"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Governor"
+      SrcPort 1
+      DstBlock "Turbine"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Turbine"
+      SrcPort 1
+      DstBlock "LoadSum"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "dPL"
+      SrcPort 1
+      DstBlock "LoadSum"
+      DstPort 2
+    }
+    Line {
+      SrcBlock "LoadSum"
+      SrcPort 1
+      DstBlock "PowerSystem"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "PowerSystem"
+      SrcPort 1
+      DstBlock "Frequency deviation"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "PowerSystem"
+      SrcPort 1
+      DstBlock "df"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "PowerSystem"
+      SrcPort 1
+      DstBlock "Droop"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "PowerSystem"
+      SrcPort 1
+      DstBlock "Integral"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Integral"
+      SrcPort 1
+      DstBlock "Ki"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Ki"
+      SrcPort 1
+      DstBlock "CtrlSum"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Droop"
+      SrcPort 1
+      DstBlock "CtrlSum"
+      DstPort 2
+    }
+  }
+}

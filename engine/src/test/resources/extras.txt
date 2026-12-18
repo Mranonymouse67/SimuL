@@ -1,0 +1,643 @@
+@@CASE strict
+z=0.5; wn=2; sys=tf(wn^2,[1 2*z*wn wn^2]);
+[y,t]=step(sys);
+yss=dcgain(sys); [ymax,i]=max(y); Mp=(ymax-yss)/yss*100; tp=t(i);
+i10=find(y>=0.1*yss,1); i90=find(y>=0.9*yss,1); tr=t(i90)-t(i10);
+idx=find(abs(y-yss)>0.02*yss); ts=t(idx(end)+1);
+td=t(find(y>=0.5*yss,1));
+fprintf('Mp=%.2f tp=%.3f tr=%.3f ts=%.3f td=%.3f\n',Mp,tp,tr,ts,td);
+wd=wn*sqrt(1-z^2); fprintf('theory tp=%.3f Mp=%.2f\n',pi/wd,100*exp(-pi*z/sqrt(1-z^2)));
+
+@@OUT
+Mp=16.30 tp=1.820 tr=0.812 ts=4.046 td=0.658
+theory tp=1.814 Mp=16.30
+
+@@END
+@@CASE strict
+G=tf(1,conv([1 0],conv([1 2],[1 4]))); [Gm,Pm,Wcg,Wcp]=margin(G); fprintf('Kcr=%.3f wcg=%.3f\n',Gm,Wcg)
+
+@@OUT
+Kcr=48.000 wcg=2.828
+
+@@END
+@@CASE strict
+G=tf(10,[1 1 0]); h=evalfr(G,j*3); disp(abs(h)); disp(angle(h)*180/pi)
+
+@@OUT
+    1.0541
+ -161.5651
+
+@@END
+@@CASE strict
+A=[0 1;-2 -3]; B=[0;1]; C=[1 0]; D=0; sys=ss(A,B,C,D);
+disp(rank(ctrb(A,B))); disp(rank(obsv(A,C))); disp(eig(A))
+
+@@OUT
+     2
+     2
+    -1
+    -2
+
+@@END
+@@CASE strict
+A=[0 1;-2 -3]; B=[0;1]; K=acker(A,B,[-4 -5])
+
+@@OUT
+K =
+
+    18     6
+
+
+@@END
+@@CASE strict
+A=[0 1;-2 -3]; B=[0;1]; C=[1 0]; D=0; t=0:0.01:5; u=ones(size(t)); [y,t,x]=lsim(ss(A,B,C,D),u,t); disp(y(end))
+
+@@OUT
+    0.4933
+
+@@END
+@@CASE strict
+[num,den]=ss2tf([0 1;-2 -3],[0;1],[1 0],0); disp(num); disp(den); [A,B,C,D]=tf2ss(num,den)
+
+@@OUT
+     0     0     1
+     1     3     2
+A =
+
+    -3    -2
+     1     0
+
+B =
+
+     1
+     0
+
+C =
+
+     0     1
+
+D =
+
+     0
+
+
+@@END
+@@CASE strict
+z=0.1+0.4j; yy=0.0+j*2.8e-6; l=150; Z=z*l; Y=yy*l;
+A=1+Z*Y/2; B=Z; C=Y*(1+Z*Y/4); D=A;
+fprintf('Pi: A=%.4f<%.3f B=%.3f<%.2f C=%.3e<%.2f\n',abs(A),angle(A)*180/pi,abs(B),angle(B)*180/pi,abs(C),angle(C)*180/pi);
+disp(A*D-B*C)
+At=1+Z*Y/2; Bt=Z*(1+Z*Y/4); Ct=Y; Dt=At;
+Vr=132e3/sqrt(3); Ir=(50e6/(sqrt(3)*132e3))*exp(-j*acos(0.8)); Vs=A*Vr+B*Ir; Is=C*Vr+D*Ir;
+reg=(abs(Vs)/abs(A)-Vr)/Vr*100; eff=real(3*Vr*Ir')/real(3*Vs*Is')*100; fprintf('reg=%.3f eff=%.3f\n',reg,eff)
+gam=sqrt(z*yy); Zc=sqrt(z/yy); Al=cosh(gam*l); Bl=Zc*sinh(gam*l); disp([abs(Al) abs(Bl)])
+
+@@OUT
+Pi: A=0.9874<0.183 B=61.847<75.96 C=4.174e-04<90.09
+    1.0000
+reg=14.544 eff=95.295
+    0.9874   61.5872
+
+@@END
+@@CASE strict
+Y=[10-30j -5+15j -5+15j; -5+15j 12.5-35j -7.5+20j; -5+15j -7.5+20j 12.5-35j];
+Pd=[0 2.566 0.5]; Qd=[0 1.102 0]; V=[1.05;1;1]; 
+Sch=[0; -2.566-1.102j; 0.2];
+type=[1 3 2]; Vm3=1.04; V(3)=Vm3;
+for it=1:200
+  Vold=V;
+  for n=2:3
+    if n==3
+      Q=-imag(conj(V(3))*(Y(3,:)*V)); S3=0.2+j*Q; Pn=S3;
+      V(3)=(conj(S3)/conj(V(3))-Y(3,[1 2])*V([1 2]))/Y(3,3); V(3)=Vm3*V(3)/abs(V(3));
+    else
+      V(2)=(conj(Sch(2))/conj(V(2))-Y(2,[1 3])*V([1 3]))/Y(2,2);
+    end
+  end
+  if max(abs(V-Vold))<1e-8, break; end
+end
+fprintf('iter=%d\n',it); fprintf('%8.5f %9.5f\n',[abs(V) angle(V)*180/pi]');
+S1=V(1)*conj(Y(1,:)*V); fprintf('Slack P=%.5f Q=%.5f\n',real(S1),imag(S1));
+
+@@OUT
+iter=18
+ 1.05000   0.00000
+ 0.99134  -4.66230
+ 1.04000  -2.81254
+Slack P=2.45712 Q=0.46183
+
+@@END
+@@CASE strict
+Y=[10-30j -5+15j -5+15j; -5+15j 12.5-35j -7.5+20j; -5+15j -7.5+20j 12.5-35j];
+B=-imag(Y); Bp=B(2:3,2:3); Bpp=B(2,2); V=[1.05 1 1.04]; th=[0 0 0];
+Psp=[0 -2.566 0.2]; Qsp=[0 -1.102 0];
+for it=1:100
+  V=V(:)'; P=zeros(1,3); Q=zeros(1,3);
+  for i=1:3, for k=1:3, P(i)=P(i)+V(i)*V(k)*(real(Y(i,k))*cos(th(i)-th(k))+imag(Y(i,k))*sin(th(i)-th(k))); Q(i)=Q(i)+V(i)*V(k)*(real(Y(i,k))*sin(th(i)-th(k))-imag(Y(i,k))*cos(th(i)-th(k))); end, end
+  dP=(Psp(2:3)-P(2:3))./V(2:3); dth=Bp\dP'; th(2:3)=th(2:3)+dth';
+  dQ=(Qsp(2)-Q(2))/V(2); dV=Bpp\dQ; V(2)=V(2)+dV;
+  if max(abs([dP dQ]))<1e-9, break; end
+end
+fprintf('FDLF iters=%d V2=%.5f th2=%.4f th3=%.4f\n',it,V(2),th(2)*180/pi,th(3)*180/pi);
+
+@@OUT
+FDLF iters=22 V2=0.99134 th2=-4.6623 th3=-2.8125
+
+@@END
+@@CASE strict
+Y=[10-30j -5+15j -5+15j; -5+15j 12.5-35j -7.5+20j; -5+15j -7.5+20j 12.5-35j]; Zb=inv(Y); Vf=1;
+If=Vf/Zb(2,2); disp(abs(If)); Vpost=1-Zb(:,2)*If; disp(abs(Vpost))
+Z1=0.2j; Z2=0.2j; Z0=0.1j; Zf=0; a=exp(j*2*pi/3); A=[1 1 1;1 a^2 a;1 a a^2];
+I0=Vf/(Z0+Z1+Z2+3*Zf); Iabc=A*[I0;I0;I0]; disp(abs(Iabc))
+Ia1=Vf/(Z1+Z2); Iabc=A*[0;Ia1;-Ia1]; disp(abs(Iabc))
+Ia1=Vf/(Z1+(Z2*Z0)/(Z2+Z0)); Ia2=-Ia1*Z0/(Z0+Z2); Ia0=-Ia1*Z2/(Z0+Z2); Iabc=A*[Ia0;Ia1;Ia2]; fprintf('%.4f ',abs(Iabc)); fprintf('\n'); disp(angle(Iabc)*180/pi)
+
+@@OUT
+
+Warning: Matrix is singular to working precision.
+     0
+   NaN
+   NaN
+   NaN
+    6.0000
+    0.0000
+    0.0000
+         0
+    4.3301
+    4.3301
+0.0000 5.7282 5.7282 
+  -90.0000
+  139.1066
+   40.8934
+
+@@END
+@@CASE strict
+Pm=0.9; Pmax1=0.4; Pmax2=1.8; Pmax3=1.2;
+d0=asin(Pm/Pmax3); dmax=pi-asin(Pm/Pmax2);
+dcr=acos((Pm*(dmax-d0)+Pmax2*cos(dmax)-Pmax1*cos(d0))/(Pmax2-Pmax1)); fprintf('dcr=%.3f deg\n',dcr*180/pi);
+
+@@OUT
+dcr=99.476 deg
+
+@@END
+@@CASE strict
+Tg=0.08; Tt=0.3; Tp=20; Kp=120; R=2.4; Ki=0.1;
+Gg=tf(1,[Tg 1]); Gt=tf(1,[Tt 1]); Gp=tf(Kp,[Tp 1]);
+T1=feedback(Gp,Gg*Gt/R); [y,t]=step(-0.01*T1); fprintf('final df=%.5f\n',y(end));
+Gc=tf(Ki,[1 0]); T2=feedback(Gp,Gg*Gt*(1/R+Gc)); [y,t]=step(-0.01*T2,0:0.05:30); fprintf('final df=%.5f\n',y(end));
+Kib=tf(Ki,[1 0]); Gs=Kib*Gg*Gt; T3=feedback(Gp*Gg*Gt, 1/R + Kib); 
+
+@@OUT
+final df=-0.02353
+final df=-0.00001
+
+@@END
+@@CASE strict
+Ka=10;Ta=0.1;Ke=1;Te=0.4;Kg=1;Tg=1;Kr=1;Tr=0.05;
+G=tf(Ka,[Ta 1])*tf(Ke,[Te 1])*tf(Kg,[Tg 1]); H=tf(Kr,[Tr 1]); T=feedback(G,H);
+[y,t]=step(T); fprintf('ss=%.4f peak=%.4f\n',y(end),max(y)); [Gm,Pm]=margin(G*H); fprintf('Gm=%.3f Pm=%.3f\n',Gm,Pm); rlocus(G*H); pole(T)
+
+@@OUT
+ss=0.9097 peak=1.6614
+Gm=1.216 Pm=7.042
+ans =
+
+   -16.5479 + 0.4681i
+   -16.5479 - 0.4681i
+    -0.2021 + 4.4753i
+    -0.2021 - 4.4753i
+
+
+@@END
+@@CASE strict
+z=0.05+0.4j; y=j*2.8e-6*0+1j*2.8e-6; Vs=220e3/sqrt(3); l=0:10:400; gam=sqrt(z*y);
+Vr=Vs./cosh(gam.*l); plot(l,abs(Vr)*sqrt(3)/1e3); xlabel('length (km)'); ylabel('V_R (kV)');
+Zc=sqrt(z/y); SIL=(220e3)^2/abs(Zc)/1e6; fprintf('Zc=%.2f SIL=%.2f MW  Vr(300km)=%.2f kV\n',abs(Zc),SIL,abs(Vs/cosh(gam*300))*sqrt(3)/1e3);
+
+@@OUT
+Zc=379.43 SIL=127.56 MW  Vr(300km)=231.57 kV
+
+@@END
+@@CASE strict
+z=0.05+0.4j; y=1j*2.8e-6; l=300; gam=sqrt(z*y); Zc=sqrt(z/y);
+M=[cosh(gam*l) Zc*sinh(gam*l); sinh(gam*l)/Zc cosh(gam*l)]; Ysh=-1j*1e-4; Ms=[1 0;Ysh 1]; Mt=M*Ms; Vs=127e3; Vr=Vs/Mt(1,1); disp(abs(Vr)*sqrt(3)/1e3)
+
+@@OUT
+  228.7000
+
+@@END
+@@CASE strict
+q=1.6e-19;k=1.38e-23;T=298;n=1.3;Iph=5;Io=1e-9;Rs=0.01;Rsh=100;Ns=36; Vt=n*k*T/q*Ns;
+V=0:0.1:22; I=zeros(size(V));
+for m=1:length(V)
+  i=Iph;
+  for it=1:50
+    e=exp((V(m)+i*Rs)/Vt); f=Iph-Io*(e-1)-(V(m)+i*Rs)/Rsh-i; df=-Io*e*Rs/Vt-Rs/Rsh-1; i=i-f/df;
+  end
+  I(m)=i;
+end
+P=V.*I; [Pm,idx]=max(P); fprintf('Pmax=%.4f W at V=%.2f I=%.4f\n',Pm,V(idx),I(idx));
+subplot(2,1,1); plot(V,I); subplot(2,1,2); plot(V,P); hold on; plot(V(idx),Pm,'ro');
+
+@@OUT
+Pmax=103.1435 W at V=22.00 I=4.6883
+
+@@END
+@@CASE strict
+P=100e3; pf1=0.7; pf2=0.95; V=415; f=50; Q1=P*tan(acos(pf1)); Q2=P*tan(acos(pf2)); Qc=Q1-Q2; C=Qc/(2*pi*f*V^2); fprintf('Qc=%.2f kVAr C=%.2f uF\n',Qc/1e3,C*1e6);
+
+@@OUT
+Qc=69.15 kVAr C=1278.08 uF
+
+@@END
+@@CASE strict
+Y=[10-30j -5+15j -5+15j; -5+15j 12.5-35j -7.5+20j; -5+15j -7.5+20j 12.5-35j];
+G=real(Y); B=imag(Y); V=[1.05 1 1.04]; th=zeros(1,3); Psp=[0 -2.566 0.2]; Qsp=[0 -1.102 0];
+for it=1:20
+  P=zeros(1,3); Q=zeros(1,3);
+  for i=1:3
+    for k=1:3
+      P(i)=P(i)+V(i)*V(k)*(G(i,k)*cos(th(i)-th(k))+B(i,k)*sin(th(i)-th(k)));
+      Q(i)=Q(i)+V(i)*V(k)*(G(i,k)*sin(th(i)-th(k))-B(i,k)*cos(th(i)-th(k)));
+    end
+  end
+  mis=[Psp(2)-P(2); Psp(3)-P(3); Qsp(2)-Q(2)];
+  if max(abs(mis))<1e-10, break; end
+  pvpq=[2 3]; J=zeros(3,3);
+  for r=1:2
+    i=pvpq(r);
+    for c=1:2
+      k=pvpq(c);
+      if i==k, J(r,c)=-Q(i)-B(i,i)*V(i)^2; else J(r,c)=V(i)*V(k)*(G(i,k)*sin(th(i)-th(k))-B(i,k)*cos(th(i)-th(k))); end
+    end
+    k=2; if i==k, J(r,3)=P(i)/V(i)+G(i,i)*V(i); else J(r,3)=V(i)*(G(i,k)*cos(th(i)-th(k))+B(i,k)*sin(th(i)-th(k))); end
+  end
+  i=2;
+  for c=1:2
+    k=pvpq(c);
+    if i==k, J(3,c)=P(i)-G(i,i)*V(i)^2; else J(3,c)=-V(i)*V(k)*(G(i,k)*cos(th(i)-th(k))+B(i,k)*sin(th(i)-th(k))); end
+  end
+  J(3,3)=Q(2)/V(2)-B(2,2)*V(2);
+  dx=J\mis; th(2)=th(2)+dx(1); th(3)=th(3)+dx(2); V(2)=V(2)+dx(3);
+end
+fprintf('NR iters=%d V2=%.6f th2=%.5f th3=%.5f\n',it,V(2),th(2)*180/pi,th(3)*180/pi);
+
+@@OUT
+NR iters=5 V2=0.991340 th2=-4.66230 th3=-2.81254
+
+@@END
+@@CASE strict
+Y=[10-30j -5+15j 0; -5+15j 12.5-35j -7.5+20j; 0 -7.5+20j 7.5-20j]; Zb=inv(Y(2:3,2:3)); fprintf('%.10f %.10f\n',[real(Zb(:)) imag(Zb(:))]');
+x=Y(2:3,2:3)\[1;2+1j]; fprintf('%.10f %.10f\n',[real(x) imag(x)]');
+d=det(Y(2:3,2:3)); fprintf('%.10f %.10f\n',real(d),imag(d));
+
+@@OUT
+0.0200000000 0.0600000000
+0.0200000000 0.0600000000
+0.0200000000 0.0600000000
+0.0364383562 0.1038356164
+0.0000000000 0.2000000000
+-0.0109589041 0.3041095890
+-262.5000000000 -212.5000000000
+
+@@END
+@@CASE strict
+z=0.05+0.4j; y=2.8e-6j; g=sqrt(z*y); l=300; fprintf('%.12g %.12g | %.12g %.12g\n',real(cosh(g*l)),imag(cosh(g*l)),real(sinh(g*l)),imag(sinh(g*l)));
+w=1+2j; fprintf('%.12g %.12g | %.12g %.12g | %.12g %.12g | %.12g %.12g | %.12g %.12g\n',real(sin(w)),imag(sin(w)),real(cos(w)),imag(cos(w)),real(tan(w)),imag(tan(w)),real(tanh(w)),imag(tanh(w)),real(log(w)),imag(log(w)));
+
+@@OUT
+0.950015391508 0.0061946893968 | 0.0188122545188 0.312830674638
+3.16577851322 1.95960104142 | 2.03272300702 -3.05189779915 | 0.0338128260799 1.01479361615 | 1.16673625724 -0.243458201186 | 0.804718956217 1.10714871779
+
+@@END
+@@CASE strict
+v=[1+2j 3-1j 2]; s=sum(v); p=prod(v); m=mean(v); c=cumsum(v); q=cumprod(v);
+fprintf('%g %g | %g %g | %g %g\n',real(s),imag(s),real(p),imag(p),real(m),imag(m)); disp(c); disp(q); disp(norm(v)); disp(any(v)); disp(all([0 1j]))
+
+@@OUT
+6 1 | 10 10 | 2 0.333333
+   1.0000 + 2.0000i   4.0000 + 1.0000i   6.0000 + 1.0000i
+    1.0000 +  2.0000i    5.0000 +  5.0000i   10.0000 + 10.0000i
+    4.3589
+     1
+     0
+
+@@END
+@@CASE strict
+a=complex(1,0); disp(isreal(a)); b=complex([1 2],[0 0]); disp(b); disp(complex(3,4))
+
+@@OUT
+     0
+   1.0000 +      0i   2.0000 +      0i
+   3.0000 + 4.0000i
+
+@@END
+@@CASE strict
+Y=[2+1j 1; 1 3-1j]; disp(Y'); disp(Y.'); disp(det(Y)); disp(sum(Y)); disp(sum(Y,2)); disp(diag(Y)')
+
+@@OUT
+   2.0000 - 1.0000i   1.0000 +      0i
+   1.0000 +      0i   3.0000 + 1.0000i
+   2.0000 + 1.0000i   1.0000 +      0i
+   1.0000 +      0i   3.0000 - 1.0000i
+   6.0000 + 1.0000i
+   3.0000 + 1.0000i   4.0000 - 1.0000i
+   3.0000 + 1.0000i
+   4.0000 - 1.0000i
+     2     3
+
+@@END
+@@CASE strict
+Y=[2+1j 1; 1 3-1j]; b=[1;2]; x=Y\b
+
+@@OUT
+x =
+
+   0.1351 - 0.1892i
+   0.5405 + 0.2432i
+
+
+@@END
+@@CASE strict
+fprintf('%g %g %g %g %.10f %.10f %.10f\n',sind(180),cosd(90),tand(45),asind(0.5),acosd(0.5),atand(1),sind(30));
+
+@@OUT
+0 0 1 30 60.0000000000 45.0000000000 0.5000000000
+
+@@END
+@@CASE strict
+G=tf(10,[1 2 0]); [m,p,w]=bode(G,logspace(-1,1,5)); m=squeeze(m); disp(size(m)); fprintf('%.6f\n',m(3));
+
+@@OUT
+     5     1
+4.472136
+
+@@END
+@@CASE strict
+A=[0 1;-2 -3]; E=expm(A*0.5); fprintf('%.10f %.10f %.10f %.10f\n',E(1,1),E(1,2),E(2,1),E(2,2));
+
+@@OUT
+0.8451818783 0.2386512185 -0.4773024371 0.1292282226
+
+@@END
+@@CASE strict
+A=[0 1;-2 -3]; B=[0;1]; K=place(A,B,[-4 -5]); fprintf('%.8f %.8f\n',K); K2=place([0 1 0;0 0 1;-6 -11 -6],[0;0;1],[-2 -1+1j -1-1j]); fprintf('%.8f ',K2); fprintf('\n');
+
+@@OUT
+18.00000000 6.00000000
+-2.00000000 -5.00000000 -2.00000000 
+
+@@END
+@@CASE strict
+place([0 1;-2 -3],[0;1],[-4 -4])
+
+@@OUT
+??? Error using ==> place
+Can't place eigenvalues there.
+
+@@END
+@@CASE strict
+sys=ss([0 1;-2 -3],[0;1],[1 0],0); [y,t,x]=initial(sys,[1;0],0:0.5:2); fprintf('%.8f ',y); fprintf('\n'); initial(sys,[1;0])
+
+@@OUT
+1.00000000 0.84518188 0.60042360 0.39647325 0.25235493 
+
+@@END
+@@CASE strict
+sys=tf(4,[1 2 4]); s=stepinfo(sys); fprintf('%.4f %.4f %.4f %.4f %.4f %.4f %.4f %.4f\n',s.RiseTime,s.SettlingTime,s.SettlingMin,s.SettlingMax,s.Overshoot,s.Undershoot,s.Peak,s.PeakTime); s
+
+@@OUT
+0.8188 4.0404 0.9008 1.1630 16.3033 0.0000 1.1630 1.8144
+s =
+
+    RiseTime: [0.81879]
+    SettlingTime: [4.0404]
+    SettlingMin: [0.900844]
+    SettlingMax: [1.16303]
+    Overshoot: [16.3033]
+    Undershoot: [0]
+    Peak: [1.16303]
+    PeakTime: [1.8144]
+
+
+@@END
+@@CASE strict
+fprintf('%.6f\n',bandwidth(tf(4,[1 1.2 4]))); fprintf('%.6f\n',bandwidth(tf(1,[1 1])));
+
+@@OUT
+2.906118
+0.997628
+
+@@END
+@@CASE strict
+G=tf(1,conv([1 0],conv([1 2],[1 4]))); s=allmargin(G); fprintf('%.5f %.5f %.5f %.5f %.5f %d\n',s.GainMargin,s.GMFrequency,s.PhaseMargin,s.PMFrequency,s.DelayMargin,s.Stable);
+
+@@OUT
+48.00000 2.82843 84.64673 0.12470 11.84762 1
+
+@@END
+@@CASE strict
+[n,d]=ord2(2,0.5); disp(n); disp(d)
+
+@@OUT
+     4
+     1     2     4
+
+@@END
+@@CASE strict
+G=tf(10,conv([1 1],conv([1 2],[1 3]))); nichols(G); ngrid
+
+@@OUT
+
+@@END
+@@CASE strict
+r=fzero(@(x) x^2-2,[0 2]); fprintf('%.12f\n',r); r=fzero(@cos,1); fprintf('%.12f\n',r); f=@(x) exp(x)-3; fprintf('%.12f\n',fzero(f,0));
+
+@@OUT
+1.414213562373
+1.570796326795
+1.098612288668
+
+@@END
+@@CASE strict
+[u,i,j]=unique([3 1 1 2 3]); disp(u); disp(i); disp(j); disp(ismember([1 5 2],[2 1])); disp(cumtrapz([0 1 2 3],[0 1 4 9]))
+
+@@OUT
+     1     2     3
+     3     4     5
+     3     1     1     2     3
+     1     0     1
+         0    0.5000    3.0000    9.5000
+
+@@END
+@@CASE strict
+g=inline('x^2+1'); disp(g(2)); h=inline('a*x+b','x','a','b'); disp(h(2,3,4)); k=inline('t.^2+u'); disp(k(2,1))
+
+@@OUT
+     5
+    10
+     5
+
+@@END
+@@CASE strict
+stairs([1 2 3],[4 5 6]); figure; stem(1:4,[1 4 2 3])
+
+@@OUT
+
+@@END
+@@CASE strict
+A=[1 2;3 4]; fprintf('%.8f ',svd(A)); fprintf('%.8f\n',cond(A));
+
+@@OUT
+5.46498570 0.36596619 14.93303437
+
+@@END
+@@CASE strict
+fprintf('%.8f %.8f %.8f %.8f\n',asinh(1),acosh(2),atanh(0.5),sec(1));
+
+@@OUT
+0.88137359 1.31695790 0.54930614 1.85081572
+
+@@END
+@@CASE strict
+Ra=1;La=0.5;Kt=0.01;Kb=0.01;J=0.01;bb=0.1; A=[-Ra/La -Kb/La; Kt/J -bb/J]; B=[1/La;0]; C=[0 1]; K=place(A,B,[-10 -12]); fprintf('%.6f %.6f\n',K); Ac=A-B*K; fprintf('%.6f ',eig(Ac)); fprintf('\n');
+
+@@OUT
+5.000000 -0.010000
+-12.000000 -10.000000 
+
+@@END
+@@CASE strict
+A=[0 1;-2 -3]; B=[0;1]; [K,P,E]=lqr(A,B,eye(2),1); fprintf('K %.8f %.8f\n',K); fprintf('P %.8f %.8f %.8f %.8f\n',P); fprintf('E %.8f %.8f\n',real(E));
+
+@@OUT
+K 0.23606798 0.23606798
+P 1.23606798 0.23606798 0.23606798 0.23606798
+E -1.00000000 -2.23606798
+
+@@END
+@@CASE strict
+A=[0 1 0;0 0 1;1 2 -1]; B=[0;0;1]; K=lqr(A,B,diag([10 1 1]),0.5); fprintf('K %.8f %.8f %.8f\n',K); fprintf('%.6f ',real(eig(A-B*K))); fprintf('\n');
+
+@@OUT
+K 5.58257569 9.08273584 3.60059471
+-1.049512 -1.049512 -2.501571 
+
+@@END
+@@CASE strict
+sys=ss([0 1;-2 -3],[0;1],[1 0],0); K=lqr(sys,eye(2),1); fprintf('K %.8f %.8f\n',K);
+
+@@OUT
+K 0.23606798 0.23606798
+
+@@END
+@@CASE strict
+C=zpk(-2,-6,1)
+G=zpk([],[0 -2],4)
+H=zpk([-1+2j -1-2j],[0 -3 -3],10)
+
+@@OUT
+
+Zero/pole/gain:
+(s+2)
+-----
+(s+6)
+
+
+Zero/pole/gain:
+   4
+-------
+s (s+2)
+
+
+Zero/pole/gain:
+10 (s^2 + 2s + 5)
+-----------------
+    s (s+3)^2
+
+
+@@END
+@@CASE strict
+C=zpk(-2,-6,1); G=zpk([],[0 -2],4); L=C*G
+T=feedback(L,1); disp(class(T)); disp(class(tf(1,[1 1]))); disp(class(C*tf(1,[1 1])))
+
+@@OUT
+
+Zero/pole/gain:
+   4 (s+2)
+-------------
+s (s+2) (s+6)
+
+zpk
+tf
+zpk
+
+@@END
+@@CASE strict
+G=zpk([],[0 -2],4); t=tf(G); disp(class(t)); t
+[z,p,k]=zpkdata(G); disp(z); disp(p'); disp(k)
+
+@@OUT
+tf
+
+Transfer function:
+    4
+---------
+s^2 + 2 s
+
+   Empty matrix: 0-by-1
+    -2     0
+     4
+
+@@END
+@@CASE strict
+G=zpk([-1],[-2 -3],1)
+G2=zpk([],[-2],-5)
+
+@@OUT
+
+Zero/pole/gain:
+   (s+1)
+-----------
+(s+2) (s+3)
+
+
+Zero/pole/gain:
+ -5
+-----
+(s+2)
+
+
+@@END
+
+@@CASE strict
+[y,t]=step(tf(16,[1 2.4 16])); S=stepinfo(y,t,1); fprintf('%.3f\n',S.Peak); fprintf('%.2f\n',S.Overshoot); S2=stepinfo(y,t); fprintf('%.2f\n',S2.Overshoot);
+
+@@OUT
+1.372
+37.23
+37.09
+
+@@END
+
+@@CASE strict
+try, G=zpk([],[-1 -2],3,'InputDelay',0.5); catch e, disp(e.message); end
+@@OUT
+Time delays are not supported in this build (property 'InputDelay').
+
+@@END
+
+@@CASE strict
+try, S=ss(-1,1,1,0,'OutputDelay',2); catch e, disp(e.message); end
+@@OUT
+Time delays are not supported in this build (property 'OutputDelay').
+
+@@END
+
+@@CASE strict
+G=zpk([],[-1 -2],3,'Name','m'); disp(dcgain(G)); H=tf(1,[1 1],'InputDelay',[0]); disp(dcgain(H))
+@@OUT
+    1.5000
+     1
+
+@@END

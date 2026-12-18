@@ -1,0 +1,85 @@
+Model {
+  Name			  "pid_zn"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StartTime		      "0.0"
+      StopTime		      "10"
+      Solver		      "ode45"
+      RelTol		      "1e-4"
+      MaxStep		      "0.02"
+    }
+  }
+  System {
+    Name		    "pid_zn"
+    Block {
+      BlockType		      Step
+      Name		      "Reference"
+      Time		      "0"
+    }
+    Block {
+      BlockType		      Sum
+      Name		      "Error"
+      Inputs		      "|+-"
+    }
+    Block {
+      BlockType		      PID
+      Name		      "PID Controller"
+      Controller	      "PID"
+      P			      "Kp"
+      I			      "Ki"
+      D			      "Kd"
+      N			      "100"
+    }
+    Block {
+      BlockType		      TransferFcn
+      Name		      "Plant"
+      Numerator		      "[1]"
+      Denominator	      "[1 6 5 0]"
+    }
+    Block {
+      BlockType		      Scope
+      Name		      "Output"
+    }
+    Block {
+      BlockType		      ToWorkspace
+      Name		      "y"
+      VariableName	      "y"
+      SaveFormat	      "Array"
+    }
+    Line {
+      SrcBlock		      "Reference"
+      SrcPort		      1
+      DstBlock		      "Error"
+      DstPort		      1
+    }
+    Line {
+      SrcBlock		      "Error"
+      SrcPort		      1
+      DstBlock		      "PID Controller"
+      DstPort		      1
+    }
+    Line {
+      SrcBlock		      "PID Controller"
+      SrcPort		      1
+      DstBlock		      "Plant"
+      DstPort		      1
+    }
+    Line {
+      SrcBlock		      "Plant"
+      SrcPort		      1
+      Points		      [0, 0]
+      Branch {
+	DstBlock		"Output"
+	DstPort			1
+      }
+      Branch {
+	DstBlock		"y"
+	DstPort			1
+      }
+      Branch {
+	DstBlock		"Error"
+	DstPort			2
+      }
+    }
+  }
+}

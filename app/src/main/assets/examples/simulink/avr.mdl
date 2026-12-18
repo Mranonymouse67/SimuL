@@ -1,0 +1,127 @@
+Model {
+  Name "avr"
+  Version 7.5
+  SavedCharacterEncoding "windows-1252"
+  Simulink.ConfigSet {
+    $ObjectID 1
+    Version "1.7.0"
+    Simulink.SolverCC {
+      $ObjectID 2
+      Version "1.7.0"
+      StartTime "0.0"
+      StopTime "5"
+      AbsTol "auto"
+      FixedStep "auto"
+      MaxStep "auto"
+      RelTol "1e-3"
+      Solver "ode45"
+    }
+  }
+  System {
+    Name "avr"
+    Location [100, 100, 700, 400]
+    Open on
+    Block {
+      BlockType Step
+      Name "Vref"
+      Position [40, 30, 100, 60]
+      Time "0"
+      After "1"
+    }
+    Block {
+      BlockType Sum
+      Name "Sum1"
+      Position [150, 30, 210, 60]
+      Inputs "|+-"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "Amplifier"
+      Position [260, 30, 320, 60]
+      Numerator "[Ka]"
+      Denominator "[Ta 1]"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "Exciter"
+      Position [370, 30, 430, 60]
+      Numerator "[1]"
+      Denominator "[Te 1]"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "Generator"
+      Position [480, 30, 540, 60]
+      Numerator "[1]"
+      Denominator "[Tg 1]"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "Sensor"
+      Position [590, 30, 650, 60]
+      Numerator "[1]"
+      Denominator "[Tr 1]"
+    }
+    Block {
+      BlockType Scope
+      Name "Terminal Voltage"
+      Position [100, 30, 160, 60]
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "Vt"
+      Position [210, 30, 270, 60]
+      VariableName "vt"
+      SaveFormat "Array"
+      MaxDataPoints "inf"
+    }
+    Line {
+      SrcBlock "Vref"
+      SrcPort 1
+      DstBlock "Sum1"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Sum1"
+      SrcPort 1
+      DstBlock "Amplifier"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Amplifier"
+      SrcPort 1
+      DstBlock "Exciter"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Exciter"
+      SrcPort 1
+      DstBlock "Generator"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Generator"
+      SrcPort 1
+      DstBlock "Terminal Voltage"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Generator"
+      SrcPort 1
+      DstBlock "Vt"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Generator"
+      SrcPort 1
+      DstBlock "Sensor"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Sensor"
+      SrcPort 1
+      DstBlock "Sum1"
+      DstPort 2
+    }
+  }
+}

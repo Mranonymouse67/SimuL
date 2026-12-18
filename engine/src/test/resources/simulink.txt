@@ -1,0 +1,2030 @@
+# Simulink cases for tools/check_simulink.sh (format: see SimulinkCheck.java)
+%%% first_order_step_ode45
+%@mdl fo
+Model {
+  Name "fo"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "10"
+    }
+  }
+  System {
+    Name "fo"
+    Block {
+      BlockType Step
+      Name "S"
+      Time "0"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "G"
+      Denominator "[1 1]"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "W"
+      VariableName "y"
+      SaveFormat "Array"
+    }
+    Line {
+      SrcBlock "S"
+      SrcPort 1
+      DstBlock "G"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "G"
+      SrcPort 1
+      DstBlock "W"
+      DstPort 1
+    }
+  }
+}
+%@end
+sim('fo');
+err = max(abs(y - (1 - exp(-tout))));
+if err < 2e-3 && tout(end) == 10 && tout(1) == 0 && size(y,1) == size(tout,1), disp('PASS'), else fprintf('err=%g\n', err), end
+
+%%% stop_time_argument
+%@mdl fo
+Model {
+  Name "fo"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "10"
+    }
+  }
+  System {
+    Name "fo"
+    Block {
+      BlockType Step
+      Name "S"
+      Time "0"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "G"
+      Denominator "[1 1]"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "W"
+      VariableName "y"
+      SaveFormat "Array"
+    }
+    Line {
+      SrcBlock "S"
+      SrcPort 1
+      DstBlock "G"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "G"
+      SrcPort 1
+      DstBlock "W"
+      DstPort 1
+    }
+  }
+}
+%@end
+sim('fo', 3);
+if tout(end) == 3, disp('PASS'), else disp(tout(end)), end
+
+%%% start_and_stop_time_vector
+%@mdl fo
+Model {
+  Name "fo"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "10"
+    }
+  }
+  System {
+    Name "fo"
+    Block {
+      BlockType Step
+      Name "S"
+      Time "0"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "G"
+      Denominator "[1 1]"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "W"
+      VariableName "y"
+      SaveFormat "Array"
+    }
+    Line {
+      SrcBlock "S"
+      SrcPort 1
+      DstBlock "G"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "G"
+      SrcPort 1
+      DstBlock "W"
+      DstPort 1
+    }
+  }
+}
+%@end
+sim('fo', [2 4]);
+if tout(1) == 2 && tout(end) == 4, disp('PASS'), else disp([tout(1) tout(end)]), end
+
+%%% param_value_options
+%@mdl fo
+Model {
+  Name "fo"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "10"
+    }
+  }
+  System {
+    Name "fo"
+    Block {
+      BlockType Step
+      Name "S"
+      Time "0"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "G"
+      Denominator "[1 1]"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "W"
+      VariableName "y"
+      SaveFormat "Array"
+    }
+    Line {
+      SrcBlock "S"
+      SrcPort 1
+      DstBlock "G"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "G"
+      SrcPort 1
+      DstBlock "W"
+      DstPort 1
+    }
+  }
+}
+%@end
+sim('fo', 'StopTime', '4');
+if tout(end) == 4, disp('PASS'), else disp(tout(end)), end
+
+%%% avr_fixed_step_matches_step_of_closed_loop
+%@mdlfile examples/simulink/avr.mdl
+Ka=10; Ta=0.1; Te=0.4; Tg=1; Tr=0.05;
+sim('avr', [0 5], simset('Solver','ode4','FixedStep',0.005));
+T = feedback(tf(Ka,[Ta 1])*tf(1,[Te 1])*tf(1,[Tg 1]), tf(1,[Tr 1]));
+ys = step(T, tout);
+err = max(abs(vt(:) - ys(:)));
+if err < 1e-6, disp('PASS'), else fprintf('err=%g n=%d %d\n', err, length(vt), length(ys)), end
+
+%%% avr_default_ode45_matches_step_interpolated
+%@mdlfile examples/simulink/avr.mdl
+Ka=10; Ta=0.1; Te=0.4; Tg=1; Tr=0.05;
+sim('avr');
+T = feedback(tf(Ka,[Ta 1])*tf(1,[Te 1])*tf(1,[Tg 1]), tf(1,[Tr 1]));
+tt = 0:0.005:5; ys = step(T, tt);
+err = max(abs(vt(:) - interp1(tt(:), ys(:), tout(:))));
+if err < 5e-3 && abs(tout(end)-5) < 1e-12, disp('PASS'), else fprintf('err=%g\n', err), end
+
+%%% avr_scope_becomes_a_named_figure
+%@mdlfile examples/simulink/avr.mdl
+Ka=10; Ta=0.1; Te=0.4; Tg=1; Tr=0.05;
+sim('avr'); disp('PASS')
+%expect-scope avr/Terminal Voltage
+
+%%% scope_does_not_take_ordinary_figure_numbers
+%@mdlfile examples/simulink/avr.mdl
+Ka=10; Ta=0.1; Te=0.4; Tg=1; Tr=0.05;
+sim('avr'); plot(1:3); h = gcf;
+if h == 1, disp('PASS'), else disp(h), end
+
+%%% agc_single_area_matches_closed_loop_tf
+%@mdlfile examples/simulink/agc1.mdl
+Tg=0.08; Tt=0.3; Tp=20; Kp=120; R=2.4; Ki=0.2;
+sim('agc1', [0 20], simset('Solver','ode4','FixedStep',0.01));
+Gp = tf(Kp,[Tp 1]); Gt = tf(1,[Tt 1]); Gg = tf(1,[Tg 1]);
+C = Ki*tf(1,[1 0]) + tf(1,R);
+T = feedback(-Gp, -Gt*Gg*C);
+ys = step(0.01*T, 0:0.01:19);
+err = max(abs(df(101:end) - ys(:)));
+pre = max(abs(df(1:100)));
+if err < 5e-4 && pre == 0, disp('PASS'), else fprintf('err=%g pre=%g\n', err, pre), end
+
+%%% swing_equation_matches_tight_ode45
+%@mdlfile examples/simulink/swing.mdl
+Pm=0.8; Pmax=2; M=0.1; D=0.2; d0=0.2;
+sim('swing');
+f = @(t,x) [ x(2); (Pm - Pmax*sin(x(1)) - D*x(2))/M ];
+[t,x] = ode45(f,[0 5],[d0;0],odeset('RelTol',1e-9,'AbsTol',1e-11));
+err = abs(delta(end) - x(end,1));
+if err < 1e-6, disp('PASS'), else fprintf('err=%g\n', err), end
+
+%%% state_feedback_matches_expm
+%@mdlfile examples/simulink/statefb.mdl
+A=[0 1;-2 -3]; B=[0;1]; K=[3 2]; x0=[1;0.5];
+sim('statefb');
+Acl = A - B*K; xe = zeros(size(x));
+for k = 1:length(tout), xe(k,:) = (expm(Acl*tout(k))*x0)'; end
+err = max(max(abs(x - xe)));
+if err < 1e-8 && size(x,2) == 2, disp('PASS'), else fprintf('err=%g\n', err), end
+
+%%% subsystem_and_goto_from_flatten
+%@mdl sg
+Model {
+  Name "sg"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "1"
+    }
+  }
+  System {
+    Name "sg"
+    Block {
+      BlockType Step
+      Name "S"
+      Time "0"
+    }
+    Block {
+      BlockType Constant
+      Name "C"
+      Value "2"
+    }
+    Block {
+      BlockType Goto
+      Name "G1"
+      GotoTag "B"
+    }
+    Block {
+      BlockType From
+      Name "F1"
+      GotoTag "B"
+    }
+    Block {
+      BlockType Sum
+      Name "Sum1"
+      Inputs "|++"
+    }
+    Block {
+      BlockType SubSystem
+      Name "Sub"
+      System {
+        Name "Sub"
+        Block {
+          BlockType Inport
+          Name "In1"
+        }
+        Block {
+          BlockType Gain
+          Name "G"
+          Gain "3"
+        }
+        Block {
+          BlockType Outport
+          Name "Out1"
+        }
+        Line {
+          SrcBlock "In1"
+          SrcPort 1
+          DstBlock "G"
+          DstPort 1
+        }
+        Line {
+          SrcBlock "G"
+          SrcPort 1
+          DstBlock "Out1"
+          DstPort 1
+        }
+      }
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "W"
+      VariableName "y"
+      SaveFormat "Array"
+    }
+    Line {
+      SrcBlock "S"
+      SrcPort 1
+      DstBlock "Sum1"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "C"
+      SrcPort 1
+      DstBlock "G1"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "F1"
+      SrcPort 1
+      DstBlock "Sum1"
+      DstPort 2
+    }
+    Line {
+      SrcBlock "Sum1"
+      SrcPort 1
+      DstBlock "Sub"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Sub"
+      SrcPort 1
+      DstBlock "W"
+      DstPort 1
+    }
+  }
+}
+%@end
+sim('sg');
+if all(y == 9) && length(y) > 2, disp('PASS'), else disp(y(1:3)'), end
+
+%%% vector_signals_mux_matrix_gain_demux
+%@mdl mx
+Model {
+  Name "mx"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "1"
+    }
+  }
+  System {
+    Name "mx"
+    Block {
+      BlockType Constant
+      Name "A"
+      Value "1"
+    }
+    Block {
+      BlockType Constant
+      Name "B"
+      Value "2"
+    }
+    Block {
+      BlockType Mux
+      Name "Mx"
+      Inputs "2"
+    }
+    Block {
+      BlockType Gain
+      Name "K"
+      Gain "[1 1; 1 -1]"
+      Multiplication "Matrix(K*u)"
+    }
+    Block {
+      BlockType Demux
+      Name "Dm"
+      Outputs "2"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "Wa"
+      VariableName "ya"
+      SaveFormat "Array"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "Wb"
+      VariableName "yb"
+      SaveFormat "Array"
+    }
+    Line {
+      SrcBlock "A"
+      SrcPort 1
+      DstBlock "Mx"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "B"
+      SrcPort 1
+      DstBlock "Mx"
+      DstPort 2
+    }
+    Line {
+      SrcBlock "Mx"
+      SrcPort 1
+      DstBlock "K"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "K"
+      SrcPort 1
+      DstBlock "Dm"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Dm"
+      SrcPort 1
+      DstBlock "Wa"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Dm"
+      SrcPort 2
+      DstBlock "Wb"
+      DstPort 1
+    }
+  }
+}
+%@end
+sim('mx');
+if all(ya == 3) && all(yb == -1), disp('PASS'), else disp([ya(1) yb(1)]), end
+
+%%% saturation_and_dead_zone_defaults
+%@mdl sd
+Model {
+  Name "sd"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "2"
+      Solver "ode1"
+      FixedStep "0.5"
+    }
+  }
+  System {
+    Name "sd"
+    Block {
+      BlockType Ramp
+      Name "R"
+    }
+    Block {
+      BlockType DeadZone
+      Name "DZ"
+    }
+    Block {
+      BlockType Constant
+      Name "Big"
+      Value "5"
+    }
+    Block {
+      BlockType Saturation
+      Name "Sat"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "Wd"
+      VariableName "yd"
+      SaveFormat "Array"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "Ws"
+      VariableName "ys"
+      SaveFormat "Array"
+    }
+    Line {
+      SrcBlock "R"
+      SrcPort 1
+      DstBlock "DZ"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "DZ"
+      SrcPort 1
+      DstBlock "Wd"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Big"
+      SrcPort 1
+      DstBlock "Sat"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Sat"
+      SrcPort 1
+      DstBlock "Ws"
+      DstPort 1
+    }
+  }
+}
+%@end
+sim('sd');
+if all(ys == 0.5) && yd(2) == 0 && abs(yd(end) - 1.5) < 1e-12 && length(tout) == 5, disp('PASS'), else disp([tout yd]), end
+
+%%% fixed_step_solvers_converge_in_order
+%@mdl fo
+Model {
+  Name "fo"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "10"
+    }
+  }
+  System {
+    Name "fo"
+    Block {
+      BlockType Step
+      Name "S"
+      Time "0"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "G"
+      Denominator "[1 1]"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "W"
+      VariableName "y"
+      SaveFormat "Array"
+    }
+    Line {
+      SrcBlock "S"
+      SrcPort 1
+      DstBlock "G"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "G"
+      SrcPort 1
+      DstBlock "W"
+      DstPort 1
+    }
+  }
+}
+%@end
+e = zeros(1,5);
+for k = 1:5
+  s = sprintf('ode%d', k);
+  sim('fo', [0 2], simset('Solver', s, 'FixedStep', 0.1));
+  e(k) = max(abs(y - (1 - exp(-tout))));
+end
+if e(1) > e(2) && e(2) > e(3) && e(3) > e(4) && e(4) > e(5) && e(4) < 1e-5 && e(5) < 1e-6, disp('PASS'), else disp(e), end
+
+%%% t_x_y_outputs
+%@mdl op
+Model {
+  Name "op"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "4"
+    }
+  }
+  System {
+    Name "op"
+    Block {
+      BlockType Step
+      Name "S"
+      Time "0"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "G"
+      Denominator "[1 1]"
+    }
+    Block {
+      BlockType Outport
+      Name "Out1"
+    }
+    Line {
+      SrcBlock "S"
+      SrcPort 1
+      DstBlock "G"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "G"
+      SrcPort 1
+      DstBlock "Out1"
+      DstPort 1
+    }
+  }
+}
+%@end
+[t,x,y] = sim('op');
+if size(t,2) == 1 && size(x,2) == 1 && size(y,2) == 1 && size(t,1) == size(y,1) && abs(y(end) - (1 - exp(-4))) < 2e-3, disp('PASS'), else disp(size(y)), end
+
+%%% single_output_is_a_struct
+%@mdl op
+Model {
+  Name "op"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "4"
+    }
+  }
+  System {
+    Name "op"
+    Block {
+      BlockType Step
+      Name "S"
+      Time "0"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "G"
+      Denominator "[1 1]"
+    }
+    Block {
+      BlockType Outport
+      Name "Out1"
+    }
+    Line {
+      SrcBlock "S"
+      SrcPort 1
+      DstBlock "G"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "G"
+      SrcPort 1
+      DstBlock "Out1"
+      DstPort 1
+    }
+  }
+}
+%@end
+r = sim('op');
+if isstruct(r) && isfield(r, 'tout') && isfield(r, 'yout'), disp('PASS'), else disp('no'), end
+
+%%% zero_arg_output_writes_tout_and_yout
+%@mdl op
+Model {
+  Name "op"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "4"
+    }
+  }
+  System {
+    Name "op"
+    Block {
+      BlockType Step
+      Name "S"
+      Time "0"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "G"
+      Denominator "[1 1]"
+    }
+    Block {
+      BlockType Outport
+      Name "Out1"
+    }
+    Line {
+      SrcBlock "S"
+      SrcPort 1
+      DstBlock "G"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "G"
+      SrcPort 1
+      DstBlock "Out1"
+      DstPort 1
+    }
+  }
+}
+%@end
+sim('op');
+if exist('tout','var') && exist('yout','var'), disp('PASS'), else disp('no'), end
+
+%%% to_workspace_default_structure_and_max_points
+%@mdl tw
+Model {
+  Name "tw"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "10"
+    }
+  }
+  System {
+    Name "tw"
+    Block {
+      BlockType Step
+      Name "S"
+      Time "0"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "W"
+      MaxDataPoints "5"
+    }
+    Line {
+      SrcBlock "S"
+      SrcPort 1
+      DstBlock "W"
+      DstPort 1
+    }
+  }
+}
+%@end
+sim('tw');
+if size(simout.signals.values,1) == 5 && isempty(simout.time) && simout.signals.dimensions == 1, disp('PASS'), else disp(size(simout.signals.values)), end
+
+%%% script_api_builds_and_runs_a_model
+new_system('mdl1');
+add_block('simulink/Sources/Step','mdl1/Step','Time','0');
+add_block('simulink/Continuous/Transfer Fcn','mdl1/TF','Denominator','[1 2 1]');
+add_block('simulink/Sinks/To Workspace','mdl1/Out','VariableName','yy','SaveFormat','Array');
+add_line('mdl1','Step/1','TF/1');
+add_line('mdl1','TF/1','Out/1');
+set_param('mdl1','StopTime','8');
+sim('mdl1');
+err = max(abs(yy - (1 - (1+tout).*exp(-tout))));
+st = get_param('mdl1','StopTime'); bt = get_param('mdl1/TF','BlockType');
+if err < 2e-3 && strcmp(st,'8') && strcmp(bt,'TransferFcn'), disp('PASS'), else fprintf('err=%g\n', err), end
+
+%%% set_param_changes_a_block
+new_system('m2');
+add_block('simulink/Sources/Constant','m2/C','Value','2');
+add_block('simulink/Math Operations/Gain','m2/K');
+add_block('simulink/Sinks/To Workspace','m2/W','VariableName','y','SaveFormat','Array');
+add_line('m2','C/1','K/1'); add_line('m2','K/1','W/1');
+set_param('m2/K','Gain','5'); set_param('m2','StopTime','1');
+sim('m2');
+if all(y == 10), disp('PASS'), else disp(y(1)), end
+
+%%% subsystem_built_by_script
+new_system('m3');
+add_block('simulink/Sources/Constant','m3/C','Value','4');
+add_block('simulink/Ports & Subsystems/Subsystem','m3/S');
+add_block('simulink/Math Operations/Gain','m3/S/G','Gain','0.5');
+delete_line('m3/S','In1/1','Out1/1');
+add_line('m3/S','In1/1','G/1'); add_line('m3/S','G/1','Out1/1');
+add_block('simulink/Sinks/To Workspace','m3/W','VariableName','y','SaveFormat','Array');
+add_line('m3','C/1','S/1'); add_line('m3','S/1','W/1'); set_param('m3','StopTime','1');
+sim('m3');
+if all(y == 2), disp('PASS'), else disp(y(1)), end
+
+%%% algebraic_loop_is_an_error
+%@mdl lp
+Model {
+  Name "lp"
+  System {
+    Name "lp"
+    Block {
+      BlockType Step
+      Name "S"
+      Time "0"
+    }
+    Block {
+      BlockType Sum
+      Name "Sm"
+      Inputs "|+-"
+    }
+    Block {
+      BlockType Gain
+      Name "K"
+      Gain "2"
+    }
+    Line {
+      SrcBlock "S"
+      SrcPort 1
+      DstBlock "Sm"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Sm"
+      SrcPort 1
+      DstBlock "K"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "K"
+      SrcPort 1
+      DstBlock "Sm"
+      DstPort 2
+    }
+  }
+}
+%@end
+sim('lp');
+%expect-error algebraic loop
+
+%%% undefined_workspace_variable_is_an_error
+%@mdl uv
+Model {
+  Name "uv"
+  System {
+    Name "uv"
+    Block {
+      BlockType Step
+      Name "S"
+    }
+    Block {
+      BlockType Gain
+      Name "K"
+      Gain "Kzz"
+    }
+    Block {
+      BlockType Terminator
+      Name "T"
+    }
+    Line {
+      SrcBlock "S"
+      SrcPort 1
+      DstBlock "K"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "K"
+      SrcPort 1
+      DstBlock "T"
+      DstPort 1
+    }
+  }
+}
+%@end
+sim('uv');
+%expect-error Kzz
+
+%%% unsupported_block_is_an_error
+%@mdl bk
+Model {
+  Name "bk"
+  System {
+    Name "bk"
+    Block {
+      BlockType Step
+      Name "S"
+    }
+    Block {
+      BlockType Backlash
+      Name "B"
+    }
+    Block {
+      BlockType Terminator
+      Name "T"
+    }
+    Line {
+      SrcBlock "S"
+      SrcPort 1
+      DstBlock "B"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "B"
+      SrcPort 1
+      DstBlock "T"
+      DstPort 1
+    }
+  }
+}
+%@end
+sim('bk');
+%expect-error not supported
+
+%%% derivative_of_sine_matches_cosine_fixed_step
+%@mdl dv
+Model {
+  Name "dv"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "6"
+      Solver "ode4"
+      FixedStep "0.001"
+    }
+  }
+  System {
+    Name "dv"
+    Block {
+      BlockType Sin
+      Name "S"
+    }
+    Block {
+      BlockType Derivative
+      Name "D"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "W"
+      VariableName "y"
+      SaveFormat "Array"
+      MaxDataPoints "inf"
+    }
+    Line {
+      SrcBlock "S"
+      SrcPort 1
+      DstBlock "D"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "D"
+      SrcPort 1
+      DstBlock "W"
+      DstPort 1
+    }
+  }
+}
+%@end
+sim('dv');
+% Simulink's rule: slope against the last accepted point, so the value belongs to the middle of the step; the first output is 0
+e = max(abs(y(2:end) - cos(tout(1:end-1) + 0.0005)));
+if y(1) == 0 && e < 1e-6 && size(y,1) == 6001, disp('PASS'), else fprintf('first=%g e=%g n=%d\n', y(1), e, size(y,1)), end
+
+%%% derivative_of_sine_default_solver
+%@mdl dv2
+Model {
+  Name "dv2"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "6"
+      MaxStep "0.01"
+    }
+  }
+  System {
+    Name "dv2"
+    Block {
+      BlockType Sin
+      Name "S"
+    }
+    Block {
+      BlockType Derivative
+      Name "D"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "W"
+      VariableName "y"
+      SaveFormat "Array"
+      MaxDataPoints "inf"
+    }
+    Line {
+      SrcBlock "S"
+      SrcPort 1
+      DstBlock "D"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "D"
+      SrcPort 1
+      DstBlock "W"
+      DstPort 1
+    }
+  }
+}
+%@end
+sim('dv2');
+k = 2:numel(tout); e = max(abs(y(k) - cos(0.5*(tout(k)+tout(k-1)))));
+if y(1) == 0 && e < 2e-3, disp('PASS'), else fprintf('e=%g\n', e), end
+
+%%% derivative_of_vector_signal
+%@mdl dv3
+Model {
+  Name "dv3"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "2"
+      Solver "ode4"
+      FixedStep "0.001"
+    }
+  }
+  System {
+    Name "dv3"
+    Block {
+      BlockType Clock
+      Name "C"
+    }
+    Block {
+      BlockType Gain
+      Name "G2"
+      Gain "2"
+    }
+    Block {
+      BlockType Mux
+      Name "M"
+      Inputs "2"
+    }
+    Block {
+      BlockType Derivative
+      Name "D"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "W"
+      VariableName "y"
+      SaveFormat "Array"
+      MaxDataPoints "inf"
+    }
+    Line {
+      SrcBlock "C"
+      SrcPort 1
+      DstBlock "M"
+      DstPort 1
+      Branch {
+        DstBlock "G2"
+        DstPort 1
+      }
+    }
+    Line {
+      SrcBlock "G2"
+      SrcPort 1
+      DstBlock "M"
+      DstPort 2
+    }
+    Line {
+      SrcBlock "M"
+      SrcPort 1
+      DstBlock "D"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "D"
+      SrcPort 1
+      DstBlock "W"
+      DstPort 1
+    }
+  }
+}
+%@end
+sim('dv3');
+if size(y,2) == 2 && abs(y(end,1) - 1) < 1e-9 && abs(y(end,2) - 2) < 1e-9 && all(y(1,:) == 0), disp('PASS'), else disp(y(end,:)), end
+
+%%% pid_block_pid_matches_closed_loop_tf
+%@mdl pc
+Model {
+  Name "pc"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "20"
+      RelTol "1e-6"
+      AbsTol "1e-9"
+      MaxStep "0.05"
+    }
+  }
+  System {
+    Name "pc"
+    Block {
+      BlockType Step
+      Name "R"
+      Time "0"
+    }
+    Block {
+      BlockType Sum
+      Name "E"
+      Inputs "|+-"
+    }
+    Block {
+      BlockType PID
+      Name "C"
+      Controller "PID"
+      P "4"
+      I "2"
+      D "1.5"
+      N "50"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "G"
+      Denominator "[1 3 2]"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "W"
+      VariableName "y"
+      SaveFormat "Array"
+    }
+    Line {
+      SrcBlock "R"
+      SrcPort 1
+      DstBlock "E"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "E"
+      SrcPort 1
+      DstBlock "C"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "C"
+      SrcPort 1
+      DstBlock "G"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "G"
+      SrcPort 1
+      DstBlock "W"
+      DstPort 1
+      Branch {
+        DstBlock "E"
+        DstPort 2
+      }
+    }
+  }
+}
+%@end
+sim('pc');
+T = feedback((4 + 2*tf(1,[1 0]) + 75*tf([1 0],[1 50]))*tf(1,[1 3 2]), 1);
+e = max(abs(y - step(T, tout)));
+if e < 1e-6, disp('PASS'), else fprintf('e=%g\n', e), end
+
+%%% pid_block_pi_matches_closed_loop_tf
+%@mdl pc
+Model {
+  Name "pc"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "20"
+      RelTol "1e-6"
+      AbsTol "1e-9"
+      MaxStep "0.05"
+    }
+  }
+  System {
+    Name "pc"
+    Block {
+      BlockType Step
+      Name "R"
+      Time "0"
+    }
+    Block {
+      BlockType Sum
+      Name "E"
+      Inputs "|+-"
+    }
+    Block {
+      BlockType PID
+      Name "C"
+      Controller "PI"
+      P "4"
+      I "2"
+      D "1.5"
+      N "50"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "G"
+      Denominator "[1 3 2]"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "W"
+      VariableName "y"
+      SaveFormat "Array"
+    }
+    Line {
+      SrcBlock "R"
+      SrcPort 1
+      DstBlock "E"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "E"
+      SrcPort 1
+      DstBlock "C"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "C"
+      SrcPort 1
+      DstBlock "G"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "G"
+      SrcPort 1
+      DstBlock "W"
+      DstPort 1
+      Branch {
+        DstBlock "E"
+        DstPort 2
+      }
+    }
+  }
+}
+%@end
+sim('pc');
+T = feedback((4 + 2*tf(1,[1 0]))*tf(1,[1 3 2]), 1);
+e = max(abs(y - step(T, tout)));
+if e < 1e-6, disp('PASS'), else fprintf('e=%g\n', e), end
+
+%%% pid_block_pd_matches_closed_loop_tf
+%@mdl pc
+Model {
+  Name "pc"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "20"
+      RelTol "1e-6"
+      AbsTol "1e-9"
+      MaxStep "0.05"
+    }
+  }
+  System {
+    Name "pc"
+    Block {
+      BlockType Step
+      Name "R"
+      Time "0"
+    }
+    Block {
+      BlockType Sum
+      Name "E"
+      Inputs "|+-"
+    }
+    Block {
+      BlockType PID
+      Name "C"
+      Controller "PD"
+      P "4"
+      I "2"
+      D "1.5"
+      N "50"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "G"
+      Denominator "[1 3 2]"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "W"
+      VariableName "y"
+      SaveFormat "Array"
+    }
+    Line {
+      SrcBlock "R"
+      SrcPort 1
+      DstBlock "E"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "E"
+      SrcPort 1
+      DstBlock "C"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "C"
+      SrcPort 1
+      DstBlock "G"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "G"
+      SrcPort 1
+      DstBlock "W"
+      DstPort 1
+      Branch {
+        DstBlock "E"
+        DstPort 2
+      }
+    }
+  }
+}
+%@end
+sim('pc');
+T = feedback((4 + 75*tf([1 0],[1 50]))*tf(1,[1 3 2]), 1);
+e = max(abs(y - step(T, tout)));
+if e < 1e-6, disp('PASS'), else fprintf('e=%g\n', e), end
+
+%%% pid_block_p_matches_closed_loop_tf
+%@mdl pc
+Model {
+  Name "pc"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "20"
+      RelTol "1e-6"
+      AbsTol "1e-9"
+      MaxStep "0.05"
+    }
+  }
+  System {
+    Name "pc"
+    Block {
+      BlockType Step
+      Name "R"
+      Time "0"
+    }
+    Block {
+      BlockType Sum
+      Name "E"
+      Inputs "|+-"
+    }
+    Block {
+      BlockType PID
+      Name "C"
+      Controller "P"
+      P "4"
+      I "2"
+      D "1.5"
+      N "50"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "G"
+      Denominator "[1 3 2]"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "W"
+      VariableName "y"
+      SaveFormat "Array"
+    }
+    Line {
+      SrcBlock "R"
+      SrcPort 1
+      DstBlock "E"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "E"
+      SrcPort 1
+      DstBlock "C"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "C"
+      SrcPort 1
+      DstBlock "G"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "G"
+      SrcPort 1
+      DstBlock "W"
+      DstPort 1
+      Branch {
+        DstBlock "E"
+        DstPort 2
+      }
+    }
+  }
+}
+%@end
+sim('pc');
+T = feedback((tf(4,1))*tf(1,[1 3 2]), 1);
+e = max(abs(y - step(T, tout)));
+if e < 1e-6, disp('PASS'), else fprintf('e=%g\n', e), end
+
+%%% pid_block_i_matches_closed_loop_tf
+%@mdl pc
+Model {
+  Name "pc"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "20"
+      RelTol "1e-6"
+      AbsTol "1e-9"
+      MaxStep "0.05"
+    }
+  }
+  System {
+    Name "pc"
+    Block {
+      BlockType Step
+      Name "R"
+      Time "0"
+    }
+    Block {
+      BlockType Sum
+      Name "E"
+      Inputs "|+-"
+    }
+    Block {
+      BlockType PID
+      Name "C"
+      Controller "I"
+      P "4"
+      I "2"
+      D "1.5"
+      N "50"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "G"
+      Denominator "[1 3 2]"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "W"
+      VariableName "y"
+      SaveFormat "Array"
+    }
+    Line {
+      SrcBlock "R"
+      SrcPort 1
+      DstBlock "E"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "E"
+      SrcPort 1
+      DstBlock "C"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "C"
+      SrcPort 1
+      DstBlock "G"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "G"
+      SrcPort 1
+      DstBlock "W"
+      DstPort 1
+      Branch {
+        DstBlock "E"
+        DstPort 2
+      }
+    }
+  }
+}
+%@end
+sim('pc');
+T = feedback((2*tf(1,[1 0]))*tf(1,[1 3 2]), 1);
+e = max(abs(y - step(T, tout)));
+if e < 1e-6, disp('PASS'), else fprintf('e=%g\n', e), end
+
+%%% pid_block_defaults
+%@mdl pd0
+Model {
+  Name "pd0"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "15"
+      RelTol "1e-6"
+      AbsTol "1e-9"
+      MaxStep "0.05"
+    }
+  }
+  System {
+    Name "pd0"
+    Block {
+      BlockType Step
+      Name "R"
+      Time "0"
+    }
+    Block {
+      BlockType Sum
+      Name "E"
+      Inputs "|+-"
+    }
+    Block {
+      BlockType PID
+      Name "C"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "G"
+      Denominator "[1 3 2]"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "W"
+      VariableName "y"
+      SaveFormat "Array"
+    }
+    Line {
+      SrcBlock "R"
+      SrcPort 1
+      DstBlock "E"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "E"
+      SrcPort 1
+      DstBlock "C"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "C"
+      SrcPort 1
+      DstBlock "G"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "G"
+      SrcPort 1
+      DstBlock "W"
+      DstPort 1
+      Branch {
+        DstBlock "E"
+        DstPort 2
+      }
+    }
+  }
+}
+%@end
+sim('pd0');
+T = feedback((1 + tf(1,[1 0]) + 100*0*tf([1 0],[1 100]))*tf(1,[1 3 2]), 1);
+e = max(abs(y - step(T, tout)));
+if e < 1e-6, disp('PASS'), else fprintf('e=%g\n', e), end
+
+%%% pid_integrator_initial_condition
+%@mdl pi0
+Model {
+  Name "pi0"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "2"
+      Solver "ode4"
+      FixedStep "0.001"
+    }
+  }
+  System {
+    Name "pi0"
+    Block {
+      BlockType Constant
+      Name "Z"
+      Value "0"
+    }
+    Block {
+      BlockType PID
+      Name "C"
+      Controller "I"
+      I "3"
+      InitialConditionForIntegrator "2"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "W"
+      VariableName "y"
+      SaveFormat "Array"
+      MaxDataPoints "inf"
+    }
+    Line {
+      SrcBlock "Z"
+      SrcPort 1
+      DstBlock "C"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "C"
+      SrcPort 1
+      DstBlock "W"
+      DstPort 1
+    }
+  }
+}
+%@end
+sim('pi0');
+if abs(y(1) - 6) < 1e-12 && abs(y(end) - 6) < 1e-12, disp('PASS'), else fprintf('y1=%g\n', y(1)), end
+
+%%% derivative_block_in_pd_loop_ode4
+%@mdl pl
+Model {
+  Name "pl"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "10"
+      Solver "ode4"
+      FixedStep "0.001"
+      MaxStep "0.01"
+    }
+  }
+  System {
+    Name "pl"
+    Block {
+      BlockType Sin
+      Name "R"
+    }
+    Block {
+      BlockType Sum
+      Name "E"
+      Inputs "|+-"
+    }
+    Block {
+      BlockType Gain
+      Name "Kp"
+      Gain "3"
+    }
+    Block {
+      BlockType Derivative
+      Name "D"
+    }
+    Block {
+      BlockType Gain
+      Name "Kd"
+      Gain "0.5"
+    }
+    Block {
+      BlockType Sum
+      Name "U"
+      Inputs "|++"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "G"
+      Denominator "[1 2 5]"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "W"
+      VariableName "y"
+      SaveFormat "Array"
+      MaxDataPoints "inf"
+    }
+    Line {
+      SrcBlock "R"
+      SrcPort 1
+      DstBlock "E"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "E"
+      SrcPort 1
+      DstBlock "Kp"
+      DstPort 1
+      Branch {
+        DstBlock "D"
+        DstPort 1
+      }
+    }
+    Line {
+      SrcBlock "D"
+      SrcPort 1
+      DstBlock "Kd"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Kp"
+      SrcPort 1
+      DstBlock "U"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Kd"
+      SrcPort 1
+      DstBlock "U"
+      DstPort 2
+    }
+    Line {
+      SrcBlock "U"
+      SrcPort 1
+      DstBlock "G"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "G"
+      SrcPort 1
+      DstBlock "W"
+      DstPort 1
+      Branch {
+        DstBlock "E"
+        DstPort 2
+      }
+    }
+  }
+}
+%@end
+sim('pl');
+T = feedback(tf([0.5 3],1)*tf(1,[1 2 5]), 1);
+e = max(abs(y - lsim(T, sin(tout), tout)));
+if e < 1e-4, disp('PASS'), else fprintf('e=%g\n', e), end
+
+%%% derivative_block_in_pd_loop_ode45
+%@mdl pl
+Model {
+  Name "pl"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "10"
+      Solver "ode45"
+      FixedStep "0.001"
+      MaxStep "0.01"
+    }
+  }
+  System {
+    Name "pl"
+    Block {
+      BlockType Sin
+      Name "R"
+    }
+    Block {
+      BlockType Sum
+      Name "E"
+      Inputs "|+-"
+    }
+    Block {
+      BlockType Gain
+      Name "Kp"
+      Gain "3"
+    }
+    Block {
+      BlockType Derivative
+      Name "D"
+    }
+    Block {
+      BlockType Gain
+      Name "Kd"
+      Gain "0.5"
+    }
+    Block {
+      BlockType Sum
+      Name "U"
+      Inputs "|++"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "G"
+      Denominator "[1 2 5]"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "W"
+      VariableName "y"
+      SaveFormat "Array"
+      MaxDataPoints "inf"
+    }
+    Line {
+      SrcBlock "R"
+      SrcPort 1
+      DstBlock "E"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "E"
+      SrcPort 1
+      DstBlock "Kp"
+      DstPort 1
+      Branch {
+        DstBlock "D"
+        DstPort 1
+      }
+    }
+    Line {
+      SrcBlock "D"
+      SrcPort 1
+      DstBlock "Kd"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Kp"
+      SrcPort 1
+      DstBlock "U"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Kd"
+      SrcPort 1
+      DstBlock "U"
+      DstPort 2
+    }
+    Line {
+      SrcBlock "U"
+      SrcPort 1
+      DstBlock "G"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "G"
+      SrcPort 1
+      DstBlock "W"
+      DstPort 1
+      Branch {
+        DstBlock "E"
+        DstPort 2
+      }
+    }
+  }
+}
+%@end
+sim('pl');
+T = feedback(tf([0.5 3],1)*tf(1,[1 2 5]), 1);
+e = max(abs(y - lsim(T, sin(tout), tout)));
+if e < 1e-3, disp('PASS'), else fprintf('e=%g\n', e), end
+
+%%% pid_block_script_api
+new_system('pidm');
+add_block('simulink/Sources/Step','pidm/R','Time','0');
+add_block('simulink/Continuous/PID Controller','pidm/C','P','2','I','0.5','D','0','Controller','PI');
+add_block('simulink/Continuous/Transfer Fcn','pidm/G','Denominator','[1 1]');
+add_block('simulink/Math Operations/Sum','pidm/E','Inputs','|+-');
+add_block('simulink/Sinks/To Workspace','pidm/W','VariableName','yy','SaveFormat','Array');
+add_line('pidm','R/1','E/1'); add_line('pidm','E/1','C/1'); add_line('pidm','C/1','G/1'); add_line('pidm','G/1','W/1'); add_line('pidm','G/1','E/2');
+set_param('pidm','StopTime','12','RelTol','1e-6','AbsTol','1e-9','MaxStep','0.05');
+sim('pidm');
+T = feedback((2 + 0.5*tf(1,[1 0]))*tf(1,[1 1]), 1);
+e = max(abs(yy - step(T, tout)));
+if e < 1e-6 && strcmp(get_param('pidm/C','BlockType'),'PID'), disp('PASS'), else fprintf('e=%g\n', e), end
+
+%%% pid_discrete_time_is_an_error
+%@mdl pe
+Model {
+  Name "pe"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "1"
+    }
+  }
+  System {
+    Name "pe"
+    Block {
+      BlockType Step
+      Name "R"
+    }
+    Block {
+      BlockType PID
+      Name "C"
+      TimeDomain "Discrete-time"
+    }
+    Block {
+      BlockType Terminator
+      Name "T"
+    }
+    Line {
+      SrcBlock "R"
+      SrcPort 1
+      DstBlock "C"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "C"
+      SrcPort 1
+      DstBlock "T"
+      DstPort 1
+    }
+  }
+}
+%@end
+sim('pe');
+%expect-error continuous-time
+
+%%% pid_filter_coefficient_must_be_positive
+%@mdl pe2
+Model {
+  Name "pe2"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "1"
+    }
+  }
+  System {
+    Name "pe2"
+    Block {
+      BlockType Step
+      Name "R"
+    }
+    Block {
+      BlockType PID
+      Name "C"
+      D "1"
+      N "0"
+    }
+    Block {
+      BlockType Terminator
+      Name "T"
+    }
+    Line {
+      SrcBlock "R"
+      SrcPort 1
+      DstBlock "C"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "C"
+      SrcPort 1
+      DstBlock "T"
+      DstPort 1
+    }
+  }
+}
+%@end
+sim('pe2');
+%expect-error filter coefficient
+
+%%% pid_unknown_controller_type_is_an_error
+%@mdl pe3
+Model {
+  Name "pe3"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "1"
+    }
+  }
+  System {
+    Name "pe3"
+    Block {
+      BlockType Step
+      Name "R"
+    }
+    Block {
+      BlockType PID
+      Name "C"
+      Controller "PIDF"
+    }
+    Block {
+      BlockType Terminator
+      Name "T"
+    }
+    Line {
+      SrcBlock "R"
+      SrcPort 1
+      DstBlock "C"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "C"
+      SrcPort 1
+      DstBlock "T"
+      DstPort 1
+    }
+  }
+}
+%@end
+sim('pe3');
+%expect-error not supported
+
+%%% derivative_in_algebraic_loop_is_reported
+%@mdl al
+Model {
+  Name "al"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "1"
+    }
+  }
+  System {
+    Name "al"
+    Block {
+      BlockType Sum
+      Name "S"
+      Inputs "|++"
+    }
+    Block {
+      BlockType Derivative
+      Name "D"
+    }
+    Line {
+      SrcBlock "S"
+      SrcPort 1
+      DstBlock "D"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "D"
+      SrcPort 1
+      DstBlock "S"
+      DstPort 1
+    }
+  }
+}
+%@end
+sim('al');
+%expect-error algebraic loop
+
+%%% example_cs14_ziegler_nichols_pid
+%@mdlfile examples/simulink/pid_zn.mdl
+G = tf(1, [1 6 5 0]);                 % plant, 1/(s(s+1)(s+5))
+[Gm, Pm, Wg, Wp] = margin(G);         % ultimate gain Kcr = Gm and ultimate frequency Wg
+Kcr = Gm; Pcr = 2*pi/Wg;
+fprintf('Kcr = %.4f, Pcr = %.4f s\n', Kcr, Pcr);
+Kp = 0.6*Kcr; Ti = 0.5*Pcr; Td = 0.125*Pcr;   % Ziegler-Nichols closed-loop rules
+Ki = Kp/Ti; Kd = Kp*Td;
+fprintf('Kp = %.4f, Ki = %.4f, Kd = %.4f\n', Kp, Ki, Kd);
+sim('pid_zn');                        % block parameters Kp, Ki, Kd come from the workspace; the scope opens as a figure
+C = Kp + Ki*tf(1,[1 0]) + Kd*100*tf([1 0],[1 100]);   % the PID block's transfer function with filter N = 100
+T = feedback(C*G, 1);
+e = max(abs(y - step(T, tout)));
+if abs(Kcr-30) < 1e-6 && e < 1e-6 && 100*(max(y)-1) > 50, disp('PASS'), else fprintf('e=%g\n', e), end
+
+%%% missing_model_is_an_error
+sim('nosuchmodel');
+%expect-error not found
+
+%%% improper_transfer_function_is_an_error
+%@mdl im
+Model {
+  Name "im"
+  System {
+    Name "im"
+    Block {
+      BlockType Step
+      Name "S"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "G"
+      Numerator "[1 0 0]"
+      Denominator "[1 1]"
+    }
+    Block {
+      BlockType Terminator
+      Name "T"
+    }
+    Line {
+      SrcBlock "S"
+      SrcPort 1
+      DstBlock "G"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "G"
+      SrcPort 1
+      DstBlock "T"
+      DstPort 1
+    }
+  }
+}
+%@end
+sim('im');
+%expect-error denominator
