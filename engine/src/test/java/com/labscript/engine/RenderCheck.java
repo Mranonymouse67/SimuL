@@ -50,7 +50,7 @@ public final class RenderCheck {
             }
         }
         check(n > 50, "enough scene scripts rendered (" + n + ")");
-        transforms(); zoomPanPick(); richText(); jsonRoundTrip();
+        transforms(); bars(); zoomPanPick(); richText(); jsonRoundTrip();
         System.out.println((checks - fails) + "/" + checks + " render checks pass (" + n + " figures rendered at 3 sizes)"); return fails;
     }
     static void transforms() {
@@ -74,6 +74,17 @@ public final class RenderCheck {
         Frame.Pick p = k.pick(b3.px(4) + 5, b3.py(8) - 4, 60); check(p != null && Math.abs(p.x - 4) < 1e-9 && Math.abs(p.y - 8) < 1e-9, "pick selects the nearest vertex");
         check(k.pick(b3.x + 2, b3.y + 2, 20) == null, "pick returns null when nothing is near");
         check(k.boxAt(1, 1) == null && k.boxAt(b3.x + 5, b3.y + 5) != null, "boxAt hit test");
+    }
+    static void bars() {
+        Session s = new Session(true, new File(".")); Session.Result r = s.run("bar(1:4,[3 -1 2 5; 1 2 3 4]'); legend('a','b')");
+        Frame f = FigureRenderer.render(Scene.parse(s.scene(r.figs[0])), 720, 480, 2f, null); Frame.Box b = f.boxes.get(0);
+        int filled = 0, inside = 0; float zero = b.py(0);
+        for (Op o : f.ops) if (o.t == Op.T.RECT && o.fill != 0 && o.w < b.w * 0.5f && o.w > 0 && filled < 8) {   // the 8 bars come before the legend box and swatches
+            filled++; if (o.x >= b.x - 0.5f && o.x + o.w <= b.x + b.w + 0.5f) inside++;
+            check(Math.abs(o.y - zero) < 0.5f || Math.abs(o.y + o.h - zero) < 0.5f, "every bar starts at the zero line");
+        }
+        check(filled == 8, "8 bars are drawn as filled rectangles, got " + filled); check(inside == filled, "bars stay inside the axes");
+        check(b.xlo == 0 && b.xhi >= 5, "bar axis reaches one spacing past the outer bars"); check(b.ylo <= -1 && b.yhi >= 5, "bar axis holds negative and tallest bars");
     }
     static void richText() {
         List<RichText.Run> r = RichText.parse("10^{-1}"); check(r.size() == 2 && r.get(0).text.equals("10") && r.get(1).level == 1 && r.get(1).text.equals("-1"), "superscript run");

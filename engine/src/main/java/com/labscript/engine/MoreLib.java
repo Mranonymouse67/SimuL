@@ -4,6 +4,7 @@ import com.labscript.engine.Values.CellA;
 import com.labscript.engine.Values.FH;
 import com.labscript.engine.Values.Mat;
 import com.labscript.engine.Values.Struct;
+import com.labscript.engine.Values.StructA;
 import com.labscript.engine.Values.Value;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -358,24 +359,31 @@ final class MoreLib {
         return Double.parseDouble(s);
     }
 
-    private static Struct struct(Value v, String fn) {
-        if (v instanceof Struct) return (Struct) v;
+    private static List<String> fieldKeys(Value v, String fn) {
+        if (v instanceof Struct) return new ArrayList<>(((Struct) v).f.keySet());
+        if (v instanceof StructA) return new ArrayList<>(((StructA) v).names);
         throw new MError("Input must be a structure.", fn);
     }
 
     private void containers() {
         def("fieldnames", a -> {
-            Struct s = struct(a[0], "fieldnames");
-            CellA o = new CellA(s.f.size(), 1);
-            int i = 0;
-            for (String k : s.f.keySet()) o.v[i++] = Mat.str(k);
+            List<String> keys = fieldKeys(a[0], "fieldnames");
+            CellA o = new CellA(keys.size(), 1);
+            for (int i = 0; i < keys.size(); i++) o.v[i] = Mat.str(keys.get(i));
             return o;
         });
         def("rmfield", a -> {
-            Map<String, Value> f = new LinkedHashMap<>(struct(a[0], "rmfield").f);
+            List<String> keys = fieldKeys(a[0], "rmfield");
             Value[] names = a[1] instanceof CellA ? ((CellA) a[1]).v : new Value[]{a[1]};
             for (Value name : names)
-                if (f.remove(str(name)) == null) throw new MError("A field named '" + str(name) + "' doesn't exist.", "rmfield");
+                if (!keys.contains(str(name))) throw new MError("A field named '" + str(name) + "' doesn't exist.", "rmfield");
+            if (a[0] instanceof StructA) {
+                StructA o = ((StructA) a[0]).copy();
+                for (Value name : names) { o.names.remove(str(name)); for (Struct e : o.el) e.f.remove(str(name)); }
+                return o.norm();
+            }
+            Map<String, Value> f = new LinkedHashMap<>(((Struct) a[0]).f);
+            for (Value name : names) f.remove(str(name));
             return new Struct(f);
         });
         def("num2cell", a -> {
@@ -416,6 +424,12 @@ final class MoreLib {
         }
         if (x instanceof CellA && y instanceof CellA) {
             for (int i = 0; i < x.size(); i++) if (!equal(((CellA) x).v[i], ((CellA) y).v[i])) return false;
+            return true;
+        }
+        if (x instanceof StructA && y instanceof StructA) {
+            StructA p = (StructA) x, q = (StructA) y;
+            if (!p.names.containsAll(q.names) || !q.names.containsAll(p.names)) return false;
+            for (int i = 0; i < p.el.length; i++) if (!equal(p.el[i], q.el[i])) return false;
             return true;
         }
         if (x instanceof Struct && y instanceof Struct) {

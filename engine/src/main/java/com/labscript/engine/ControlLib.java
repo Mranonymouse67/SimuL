@@ -95,6 +95,57 @@ final class ControlLib {
     private static Value[] ret(Tf t, boolean legacy, Value... in) { return legacy ? padded(t) : new Value[]{mark(t, in)}; }
     private static Value[] v(Value... x) { return x; }
 
+
+    // ================================================================ model properties (sys.num, sys.a, sys.Ts, get(sys,'den'))
+    private static CellA cell1(Value x) { CellA c = new CellA(1, 1); c.v[0] = x; return c; }
+    private static CellA blankNames(int n) {
+        CellA c = new CellA(n, 1); for (int i = 0; i < n; i++) c.v[i] = Mat.str(""); return c;
+    }
+    /** Value of a model property for {@code sys.name}; property names are case-insensitive. Only the properties of the model's own type exist, as in MATLAB. */
+    static Value property(LtiValue lv, String name) {
+        Model m = lv.m; String q = name.toLowerCase();
+        switch (q) {
+            case "ts": return Mat.of(m.ts);
+            case "name": return Mat.str(m.name);
+            case "notes": return new CellA(0, 1);
+            case "userdata": return Mat.empty();
+            case "inputdelay": case "outputdelay": case "iodelay": return Mat.of(0);
+            case "inputname": case "outputname": return blankNames(1);
+            default: break;
+        }
+        if (m instanceof Ss) {
+            Ss s = (Ss) m; int n = s.a.length;
+            switch (q) {
+                case "a": return fromRows(s.a, n);
+                case "b": return fromRows(s.b, 1);
+                case "c": return fromRows(s.c, n);
+                case "d": return fromRows(s.d);
+                case "e": return Mat.empty();
+                case "statename": return blankNames(n);
+                default: break;
+            }
+        } else {
+            Tf t = (Tf) m;
+            if (q.equals("variable")) return Mat.str(t.ts != 0 ? "z" : "s");
+            if (t.zpk) {
+                double k = t.num[0] / t.den[0];
+                switch (q) {
+                    case "z": return cell1(t.num.length > 1 ? cplxCol(Poly.roots(t.num)) : new Mat(0, 1));
+                    case "p": return cell1(t.den.length > 1 ? cplxCol(Poly.roots(t.den)) : new Mat(0, 1));
+                    case "k": return Mat.of(k);
+                    default: break;
+                }
+            } else {
+                switch (q) {
+                    case "num": return cell1(row(Poly.pad(t.num, t.den.length)));
+                    case "den": return cell1(row(t.den));
+                    default: break;
+                }
+            }
+        }
+        throw new MError("Reference to non-existent field '" + name + "'.");
+    }
+
     // ================================================================ install
     void install() {
         poly(); models(); algebra(); queries(); timeResponses(); freqResponses(); locus(); ode();
@@ -277,23 +328,27 @@ final class ControlLib {
         b.put("odeset", (a, n) -> {
             Struct s = new Struct(); for (int k = 0; k + 1 < a.length; k += 2) s.f.put(str(a[k]), a[k + 1]); return v(s);
         });
-        b.put("ode45", (a, n) -> guard(() -> {
-            need(a, 3, "ode45"); Value f = a[0]; Struct o = a.length > 3 && a[3] instanceof Struct ? (Struct) a[3] : null; Ode45.Options opt = new Ode45.Options();
-            if (o != null) {
-                opt.rtol = opt(o, "RelTol", opt.rtol); opt.atol = opt(o, "AbsTol", opt.atol); opt.hmax = opt(o, "MaxStep", Double.NaN); opt.h0 = opt(o, "InitialStep", Double.NaN); opt.refine = (int) opt(o, "Refine", 4);
-            }
-            Ode45.Rhs rhs = (t, y) -> {
-                Value[] args = {Mat.of(t), col(y)}; Value[] r = f instanceof FH ? in.callHandle((FH) f, args, 1) : in.call(str(f), args, 1);
-                if (r.length == 0) throw new MError("ODE function returned no value.", "ode45");
-                return vec(r[0], "ode45");
-            };
-            Ode45.Result r = Ode45.solve(rhs, vec(a[1], "ode45"), vec(a[2], "ode45"), opt); Mat T = col(r.t), Y = new Mat(r.t.length, r.y.length == 0 ? 0 : r.y[0].length);
-            for (int i = 0; i < Y.r; i++) for (int j = 0; j < Y.c; j++) Y.re[j * Y.r + i] = r.y[i][j];
-            if (n == 0) {
-                List<PlotArg> args = new ArrayList<>(Arrays.asList(PlotArg.num(rowsOf(T)), PlotArg.num(rows(Y, "ode45")))); in.plot.plot(args, "linear", "linear"); return new Value[0];
-            }
-            return v(T, Y);
-        }));
+        b.put("ode45", (a, n) -> guard(() -> solveOde(a, n, "ode45")));
+        b.put("ode23", (a, n) -> guard(() -> solveOde(a, n, "ode23")));
+    }
+    private Value[] solveOde(Value[] a, int n, String fn) {
+        need(a, 3, fn); Value f = a[0]; Struct o = a.length > 3 && a[3] instanceof Struct ? (Struct) a[3] : null; Ode45.Options opt = new Ode45.Options();
+        if (fn.equals("ode23")) opt.refine = 1;
+        if (o != null) {
+            opt.rtol = opt(o, "RelTol", opt.rtol); opt.atol = opt(o, "AbsTol", opt.atol); opt.hmax = opt(o, "MaxStep", Double.NaN); opt.h0 = opt(o, "InitialStep", Double.NaN); opt.refine = (int) opt(o, "Refine", opt.refine);
+        }
+        Ode45.Rhs rhs = (t, y) -> {
+            Value[] args = {Mat.of(t), col(y)}; Value[] r = f instanceof FH ? in.callHandle((FH) f, args, 1) : in.call(str(f), args, 1);
+            if (r.length == 0) throw new MError("ODE function returned no value.", fn);
+            return vec(r[0], fn);
+        };
+        Ode45.Result r = fn.equals("ode23") ? com.labscript.engine.ode.Ode23.solve(rhs, vec(a[1], fn), vec(a[2], fn), opt) : Ode45.solve(rhs, vec(a[1], fn), vec(a[2], fn), opt);
+        Mat T = col(r.t), Y = new Mat(r.t.length, r.y.length == 0 ? 0 : r.y[0].length);
+        for (int i = 0; i < Y.r; i++) for (int j = 0; j < Y.c; j++) Y.re[j * Y.r + i] = r.y[i][j];
+        if (n == 0) {
+            List<PlotArg> args = new ArrayList<>(Arrays.asList(PlotArg.num(rowsOf(T)), PlotArg.num(rows(Y, fn)))); in.plot.plot(args, "linear", "linear"); return new Value[0];
+        }
+        return v(T, Y);
     }
     private static double[][] rowsOf(Mat m) { return rows(m, "ode45"); }
     private static double opt(Struct o, String k, double d) { Value x = o.f.get(k); return x != null && x.size() > 0 ? scalar(x, "ode45") : d; }

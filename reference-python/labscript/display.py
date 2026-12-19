@@ -34,8 +34,13 @@ def _cplx_cells(a, F):
     dec = 15 if F.long else 4
     dc = lambda x: _special(x) if not np.isfinite(x) else f'{x:.{dec}f}'
     sh = lambda x: '0' if x == 0 else dc(x)
-    wr = max(len(dc(z.real)) for z in a.ravel()); wi = max(len(dc(abs(z.imag))) for z in a.ravel())
-    cells = [['   ' + sh(z.real).rjust(wr) + ' ' + ('-' if z.imag < 0 else '+') + ' ' + sh(abs(z.imag)).rjust(wi) + 'i' for z in r] for r in a]
+    # [V] checked against R2010a photos: 2 spaces + real part in a field with a sign slot; zero-imaginary elements print as plain reals
+    wr = max(len(dc(abs(z.real))) for z in a.ravel()) + 1; wi = max(len(dc(abs(z.imag))) for z in a.ravel())
+    def one(z):
+        re = '  ' + sh(z.real).rjust(wr)
+        if z.imag == 0: return re.ljust(len(re) + 3 + wi + 1)
+        return re + ' ' + ('-' if z.imag < 0 else '+') + ' ' + dc(abs(z.imag)).rjust(wi) + 'i'
+    cells = [[one(z) for z in r] for r in a]
     return cells, len(cells[0][0]), None
 
 def _assemble(cells, w, hdr):

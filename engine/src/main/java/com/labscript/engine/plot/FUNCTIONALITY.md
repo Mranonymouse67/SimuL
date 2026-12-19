@@ -6,7 +6,7 @@
 | `Curve.java`, `BodeCurve.java` | data handed over by control and ODE code |
 | `Json.java` | tiny JSON writer (`NaN` and `Inf` become `null`) |
 
-Not implemented: bar, stairs, stem, hist, pie, polar, 3-D, handle graphics (`gca`, `set`, `get`), legend location, `print`, `saveas`. Tested through `Session` by `tools/check_kernels.sh`.
+`bar(y)`, `bar(x, y)` and `bar(x, Y, width)` draw one filled series per column of `Y`, grouped; each series is a scene line with `meta.bar` and the axis reaches one spacing past the outer bars and down to zero. Not implemented: stacked or histogram bars, hist, pie, polar, 3-D, handle graphics (`gca`, `set`, `get`), legend location, `print`, `saveas`. Tested through `Session` by `tools/check_kernels.sh`.
 
 ## Scope figures
 `Fig.name` (null for ordinary figures) is written to the scene JSON as `"name"` only when set; the Simulink scopes use it as the window title. Figure numbers from `Plotter.SCOPE_BASE` (1000) up are reserved for scopes: `figure`/`plot` never allocate them and closing a figure returns to the highest ordinary figure.

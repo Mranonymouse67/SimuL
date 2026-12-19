@@ -60,6 +60,7 @@ public final class Responses {
     }
     /** spec == null: automatic; one value: final time; otherwise the user's time vector. */
     public static double[] tgrid(List<Named> systems, double[] spec) {
+        for (Named s : systems) if (s.model.ts != 0) throw new ControlException("Discrete-time models are not supported by step, impulse and lsim in this build.", "step");
         if (spec == null || spec.length == 0) return autoT(systems);
         if (spec.length > 1) return spec;
         double[] base = autoT(systems); double dt = base.length > 1 ? base[1] - base[0] : spec[0] / 500;
@@ -76,6 +77,7 @@ public final class Responses {
         return o;
     }
     public static TimeResult lsim(Model m, double[] uvec, double[] t, double[] x0) {
+        if (m.ts != 0) throw new ControlException("Discrete-time models are not supported by step, impulse and lsim in this build.", "lsim");
         double[][][] s = Lti.toSs(m); double[][] u = new double[t.length][1]; for (int i = 0; i < t.length; i++) u[i][0] = uvec[i];
         double[][][] r = simulate(s[0], s[1], s[2], s[3], u, t, x0); TimeResult o = new TimeResult(); o.t = t; o.x = r[1]; o.y = new double[t.length];
         for (int i = 0; i < t.length; i++) o.y[i] = r[0][i][0];

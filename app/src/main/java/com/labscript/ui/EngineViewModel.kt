@@ -56,6 +56,7 @@ class EngineViewModel(app: Application) : AndroidViewModel(app) {
     private val lock = Any()
     private val console = StringBuilder()
     private val scenes = HashMap<Int, String>()
+    private var workspace: List<Array<String>> = emptyList()
     private val inputReplies = LinkedBlockingQueue<Reply<String>>()
     private val pointReplies = LinkedBlockingQueue<Reply<DoubleArray>>()
 
@@ -158,7 +159,10 @@ class EngineViewModel(app: Application) : AndroidViewModel(app) {
             prefs.edit().putBoolean("strict", value).apply()
             engine.execute {
                 session = makeSession()
-                synchronized(lock) { scenes.clear() }
+                synchronized(lock) {
+                    scenes.clear()
+                    workspace = emptyList()
+                }
                 main.post { listener?.onFigures(IntArray(0)) }
             }
         }
@@ -182,6 +186,14 @@ class EngineViewModel(app: Application) : AndroidViewModel(app) {
             console.append(s)
             if (console.length > 200000) console.delete(0, console.length - 150000)
         }
+    }
+
+    // ---- workspace and command history
+    /** Rows {name, value, min, max, class} of the base workspace as it was after the last run, sorted by name. */
+    fun workspaceRows(): List<Array<String>> = synchronized(lock) { workspace }
+
+    fun clearHistory() {
+        history.clear()
     }
 
     // ---- figures
@@ -228,6 +240,8 @@ class EngineViewModel(app: Application) : AndroidViewModel(app) {
             }
             append(out)
             refreshScenes(figs)
+            val rows = try { session.workspace().toList() } catch (t: Throwable) { emptyList() }
+            synchronized(lock) { workspace = rows }
             busy = false
             main.post {
                 listener?.onConsole()
@@ -268,6 +282,24 @@ class EngineViewModel(app: Application) : AndroidViewModel(app) {
     fun files(): List<String> =
         scriptsDir.listFiles()?.filter { it.isFile && it.name.endsWith(".m") }?.map { it.name }?.sorted() ?: emptyList()
 
+    /** Every script and Simulink model in the folder, A to Z ignoring case: what the Current Folder panel lists. */
+    fun allFiles(): List<String> =
+        scriptsDir.listFiles()?.filter { it.isFile && (it.name.endsWith(".m") || it.name.endsWith(".mdl")) }
+            ?.map { it.name }?.sortedBy { it.lowercase() } ?: emptyList()
+
+    /** The files opened or saved most recently, newest first (File > Open Recent). */
+    fun recentFiles(): List<String> {
+        val have = files().toSet()
+        return (prefs.getString("recent", "") ?: "").split('\n').filter { it.isNotEmpty() && it in have }
+    }
+
+    fun addRecent(name: String) {
+        val list = ArrayList<String>()
+        list.add(name)
+        for (n in (prefs.getString("recent", "") ?: "").split('\n')) if (n.isNotEmpty() && n != name) list.add(n)
+        prefs.edit().putString("recent", list.take(MAX_RECENT).joinToString("\n")).apply()
+    }
+
     fun readFile(name: String): String = File(scriptsDir, name).readText()
 
     fun saveFile(name: String, text: String) {
@@ -285,5 +317,6 @@ class EngineViewModel(app: Application) : AndroidViewModel(app) {
     companion object {
         /** Bump when the bundled examples change, so the new ones are copied on the next start. */
         const val EXAMPLES_VERSION = 1
+        const val MAX_RECENT = 8
     }
 }

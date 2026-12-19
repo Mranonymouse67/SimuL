@@ -1,6 +1,6 @@
 # Java engine (`:engine`)
 
-**Status: stages 1-4 done.** Interpreter, numerics, control, plotting model and ODE are ported and wired into `Session`. Golden score: **226/226**; kernel score: **592/592** (`tools/check_kernels.sh`). The Kotlin UI is not built yet.
+**Status: stages 1-4 done.** Interpreter, numerics, control, plotting model and ODE are ported and wired into `Session`. Golden score: **236/236**; kernel score: **592/592** (`tools/check_kernels.sh`). The Kotlin UI is not built yet.
 
 ## Files
 | File | Functionality |
@@ -14,6 +14,7 @@
 | `Ops.java` | operators, linear and least squares solve with warnings, ranges, indexing, deletion, concatenation |
 | `Linalg.java` | eigenvalues and eigenvectors, singular values, rank, least squares, polynomial roots |
 | `Builtins.java` | constants, elementary maths, reductions, `sort find max min`, linear algebra and polynomials, strings and printing, cells, structs, workspace commands |
+| `WorkspaceView.java` | rows for the Workspace panel `{name, value, min, max, class}` sorted capitals first; `Session.workspace()` returns them (value rules in `docs/R2010A_CAPTURES.md`) |
 | `Display.java`, `Format.java` | `format short/long/compact/loose` output and C-style number formatting; shows `tf`/`ss` models |
 | `MError.java` | runtime and syntax error text |
 | `LtiValue.java` | interpreter value (class `tf` or `ss`) wrapping a control `Model` |
@@ -43,6 +44,15 @@
 - `rlocfind(G, s0)` returns the real gain K >= 0 whose closed-loop poles come closest to `s0` (exact when `s0` is on the locus) [V against R2010a].
 
 ## Strict and extended mode
+## Struct arrays, model properties and other additions (engine-gaps pass)
+- **Struct arrays** (`Values.StructA`; a 1x1 struct stays a `Struct`). Built with `s(k).f = v` (any `k`, fields added to every element as in MATLAB), `s(end+1) = struct(...)`, `struct('f', {a, b, c})` (cell arguments of equal size give a struct array, size-1 cells and plain values are repeated, `struct('f', {})` is 0x0), `[s1 s2]`. Read with `s(k)`, `s(k).f`, `s(k).f(i)`, `s(k).a.b`, cs-lists `[s.f]` and `{s.f}`, deletion `s(k) = []`. `size numel length isempty isstruct isfield fieldnames rmfield isequal arrayfun` accept them. `s.f` on a larger array returns the first element's field (R2010a behaviour) [V].
+  Errors: `Subscripted assignment between dissimilar structures.` (different field sets), `Reference to non-existent field 'x'.`, `Concatenation operator is not allowed for structures with different field names.` [V wording]. Display is `1x3 struct array with fields:` followed by the field names [V layout].
+- **Model properties** (read only): `G.num{1}` (padded to the denominator length), `G.den{1}`, `Z.z{1}`, `Z.p{1}`, `Z.k`, `S.a S.b S.c S.d S.e S.StateName`, and for all models `Ts Variable Name Notes UserData InputDelay OutputDelay ioDelay InputName OutputName`. Names are case-insensitive. Only the properties of the model's own type exist (`G.a` on a `tf` is an error, as in MATLAB). Assigning to a property (`G.Ts = 1`) and `get`/`set` on models are not built.
+- `ode23` (Bogacki-Shampine, MATLAB step control, same options as `ode45`, default Refine 1, cubic Hermite output at requested times) in `ode/Ode23.java`.
+- `bar(y)`, `bar(x, y)`, `bar(x, Y, width)`: one filled series per column of `Y`, grouped bars, default width 0.8, axis one spacing past the outer bars and down to zero. `'stacked'`, `'hist'`, `'histc'` raise an error. Bars are scene lines with `meta.bar` and are drawn as filled rectangles by `FigureRenderer`.
+- `magic(n)` (all n; `magic(2)` is `[4 3; 1 2]` [V]), `cell2mat` (numeric, logical and char blocks), `bsxfun(f, A, B)` (singleton expansion, then one call of `f`, so `f` must be element-wise).
+- `step`, `impulse` and `lsim` on a discrete model (`Ts ~= 0`) now raise `Discrete-time models are not supported...`. Before this they treated `z` as `s` and returned wrong numbers without an error. `strsplit` was deliberately not added: it does not exist in R2010a.
+
 Strict (default) rejects `"..."`, `!=`, implicit expansion, functions in scripts, and `isrow`/`iscolumn` (registered always, hidden at lookup time in strict mode; extended mode has them).
 
 ## Simulink (`SimLib.java`, package `simulink`, see its own FUNCTIONALITY.md)

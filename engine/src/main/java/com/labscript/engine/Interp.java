@@ -5,6 +5,7 @@ import com.labscript.engine.Values.CellA;
 import com.labscript.engine.Values.FH;
 import com.labscript.engine.Values.Mat;
 import com.labscript.engine.Values.Struct;
+import com.labscript.engine.Values.StructA;
 import com.labscript.engine.Values.Value;
 import java.io.File;
 import java.io.IOException;
@@ -72,6 +73,8 @@ final class Interp {
     void write(String s) { out.append(s); }
     void warn(String msg) { write("\nWarning: " + msg + "\n"); }
     Scope scope() { return stack.get(stack.size() - 1); }
+    /** The base workspace (the one the Command Window works in). */
+    Map<String, Value> baseVariables() { return stack.get(0).v; }
     Value get(Scope sc, String n) { return sc.g.contains(n) ? globals.get(n) : sc.v.get(n); }
     private void set(Scope sc, String n, Value v) { (sc.g.contains(n) ? globals : sc.v).put(n, v); }
     private void show(String name, Value v) { write(display.show(name, v)); }
@@ -84,7 +87,7 @@ final class Interp {
     // ---- entry points
     void execText(String src) {
         try { run(src); }
-        catch (MError e) { write(e.text() + "\n"); }
+        catch (MError e) { write(e.text() + "\n\n"); } // [V] R2010a leaves a blank line after every error message
         catch (Jump ignored) { /* break/return at top level */ }
         catch (Cancel.Stop e) { write("??? Operation terminated by user\n"); }
         catch (StackOverflowError e) { write("??? Maximum recursion limit of 500 reached. Use set(0,'RecursionLimit',N)\nto change the limit.\n"); }
@@ -234,17 +237,32 @@ final class Interp {
         Node op = ch.get(at);
         boolean last = at == ch.size() - 1;
         if (op.k.equals("fld")) {
-            if (cur != null && !(cur instanceof Struct)) throw new MError("Attempt to reference field of non-structure array.");
-            Struct s = new Struct(cur == null ? new LinkedHashMap<String, Value>() : new LinkedHashMap<>(((Struct) cur).f));
+            boolean fresh = cur == null || (cur instanceof Mat && cur.size() == 0 && !((Mat) cur).isChar());
+            if (!fresh && !(cur instanceof Struct)) throw new MError("Attempt to reference field of non-structure array.");
+            Struct s = new Struct(fresh ? new LinkedHashMap<String, Value>() : new LinkedHashMap<>(((Struct) cur).f));
             s.f.put(op.s, last ? rhs : chain(s.f.get(op.s), ch, at + 1, rhs, sc));
             return s;
         }
-        List<Value> args = evalArgs(op.body, sc, cur);
+        List<Value> args = evalArgs(op.body, sc, cur == null ? Mat.empty() : cur);
         if (op.k.equals("idx")) {
+            if (!last && ch.get(at + 1).k.equals("fld")) {
+                // s(k).field... = rhs: update (or create) element k of a struct array
+                Value sub = null;
+                if (cur instanceof Struct || cur instanceof StructA) {
+                    try { sub = Ops.index(cur, args); }
+                    catch (MError | ArrayIndexOutOfBoundsException missing) { sub = null; }
+                    if (sub instanceof StructA) throw new MError("Incorrect number of right hand side elements in dot name assignment.");
+                } else if (cur != null && !(cur instanceof Mat && cur.size() == 0))
+                    throw new MError("Attempt to reference field of non-structure array.");
+                Value nv = chain(sub, ch, at + 1, rhs, sc);
+                return Ops.structElemSet(cur, args, (Struct) nv);
+            }
             if (!last) throw new MError("Struct/cell array element chains are not supported in this build.");
             if (rhs instanceof Mat && rhs.r == 0 && rhs.c == 0 && cur != null && ((Mat) rhs).type != Mat.LOGICAL) return Ops.delete(cur, args);
             if (cur instanceof CellA)
                 return Ops.cellSet(cur, args, rhs instanceof CellA && rhs.size() == 1 ? ((CellA) rhs).v[0] : rhs);
+            if (rhs instanceof Struct || rhs instanceof StructA || cur instanceof Struct || cur instanceof StructA)
+                return Ops.structSet(cur, args, rhs);
             return Ops.assign(cur, args, rhs);
         }
         if (cur != null && !(cur instanceof CellA))
@@ -277,7 +295,26 @@ final class Interp {
             Value v = ev(e.a.get(0), sc);
             if (!(v instanceof CellA)) throw new MError("Cell contents reference from a non-cell array object.");
             into.addAll(Arrays.asList(((CellA) Ops.index(v, evalArgs(e.body, sc, v))).v));
+        } else if (e.k.equals("fld")) {
+            Value v = ev(e.a.get(0), sc);
+            if (v instanceof StructA) {
+                for (Struct el : ((StructA) v).el) into.add(fieldOf(el, e.s));
+            } else into.add(fieldOf(v, e.s));
         } else into.add(ev(e, sc));
+    }
+
+    /** s.name for a struct, a one-element struct array, or a control model (properties such as num, den, a, b, Ts). */
+    private static Value fieldOf(Value v, String name) {
+        if (v instanceof LtiValue) return ControlLib.property((LtiValue) v, name);
+        if (v instanceof StructA) {
+            StructA a = (StructA) v;
+            if (a.size() == 0) throw new MError("Attempt to reference field of non-structure array.");
+            return fieldOf(a.el[0], name);
+        }
+        if (!(v instanceof Struct)) throw new MError("Attempt to reference field of non-structure array.");
+        Value f = ((Struct) v).f.get(name);
+        if (f == null) throw new MError("Reference to non-existent field '" + name + "'.");
+        return f;
     }
 
     private Value[] evm(Node e, Scope sc, int nargout) {
@@ -372,13 +409,7 @@ final class Interp {
                 if (l.isEmpty()) throw new MError("Index exceeds matrix dimensions.");
                 return l.get(0);
             }
-            case "fld": {
-                Value v = ev(e.a.get(0), sc);
-                if (!(v instanceof Struct)) throw new MError("Attempt to reference field of non-structure array.");
-                Value f = ((Struct) v).f.get(e.s);
-                if (f == null) throw new MError("Reference to non-existent field '" + e.s + "'.");
-                return f;
-            }
+            case "fld": return fieldOf(ev(e.a.get(0), sc), e.s);
             case "anon": {
                 Map<String, Value> env = new HashMap<>();
                 capture(e.a.get(0), e.names, sc, env);

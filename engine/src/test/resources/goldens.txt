@@ -259,12 +259,14 @@ x=undefined_var
 @@OUT
 ??? Undefined function or variable 'undefined_var'.
 
+
 @@END
 @@CASE strict
 [1 2 3]+[1 2]
 @@OUT
 ??? Error using ==> plus
 Matrix dimensions must agree.
+
 
 @@END
 @@CASE strict
@@ -273,11 +275,13 @@ Matrix dimensions must agree.
 ??? Error using ==> mtimes
 Inner matrix dimensions must agree.
 
+
 @@END
 @@CASE strict
 x=[1 2 3];x(5)
 @@OUT
 ??? Index exceeds matrix dimensions.
+
 
 @@END
 @@CASE strict
@@ -285,11 +289,13 @@ x=[1 2 3];x(0)
 @@OUT
 ??? Subscript indices must either be real positive integers or logicals.
 
+
 @@END
 @@CASE strict
 foo(1)
 @@OUT
 ??? Undefined function or method 'foo' for input arguments of type 'double'.
+
 
 @@END
 @@CASE strict
@@ -299,6 +305,7 @@ x = = 3
         |
 Error: Expression or statement is incorrect--possibly unbalanced (, {, or [.
 
+
 @@END
 @@CASE strict
 x="a"
@@ -307,6 +314,7 @@ x="a"
       |
 Error: The input character is not valid in MATLAB statements or expressions.
 
+
 @@END
 @@CASE strict
 [1 2 3]+[1;2]
@@ -314,11 +322,13 @@ Error: The input character is not valid in MATLAB statements or expressions.
 ??? Error using ==> plus
 Matrix dimensions must agree.
 
+
 @@END
 @@CASE extended
 error("boom")
 @@OUT
 ??? boom
+
 
 @@END
 @@CASE strict
@@ -326,11 +336,13 @@ error('abc %d', 5)
 @@OUT
 ??? abc 5
 
+
 @@END
 @@CASE strict
 x=[1 2 3]; x(1.5)
 @@OUT
 ??? Subscript indices must either be real positive integers or logicals.
+
 
 @@END
 @@CASE strict
@@ -339,11 +351,13 @@ ones(2,3)\ones(3,1)
 ??? Error using ==> mldivide
 Matrix dimensions must agree.
 
+
 @@END
 @@CASE strict
 [1 2;3 4](3,3)
 @@OUT
 ??? Index exceeds matrix dimensions.
+
 
 @@END
 @@CASE strict
@@ -351,17 +365,20 @@ a={1}; a+1
 @@OUT
 ??? Undefined function or method 'plus' for input arguments of type 'cell'.
 
+
 @@END
 @@CASE strict
 x=isrow([1 2 3])
 @@OUT
 ??? Undefined function or method 'isrow' for input arguments of type 'double'.
 
+
 @@END
 @@CASE strict
 x=iscolumn([1;2])
 @@OUT
 ??? Undefined function or method 'iscolumn' for input arguments of type 'double'.
+
 
 @@END
 @@CASE extended
@@ -384,6 +401,7 @@ rlocfind()
 @@OUT
 ??? Error using ==> rlocfind
 Not enough input arguments.
+
 
 @@END
 @@CASE strict
@@ -714,6 +732,7 @@ Matrix dimensions must agree.
 Error in ==> bad at 2
 y = x + [1 2 3];
 
+
 @@END
 @@CASE strict
 @@FILE scr.m
@@ -747,6 +766,7 @@ mo(1,2)
 @@OUT
 ??? Error using ==> mo
 Too many input arguments.
+
 
 @@END
 @@CASE strict
@@ -828,8 +848,8 @@ x=roots([1 2 5])
 @@OUT
 x =
 
-   -1.0000 + 2.0000i
-   -1.0000 - 2.0000i
+  -1.0000 + 2.0000i
+  -1.0000 - 2.0000i
 
 
 @@END
@@ -1410,6 +1430,7 @@ G=tf(1,[1 2 1]); [mag,ph,w]=bode(G,[0.1 1 10]); disp(size(mag)); fprintf("%.5f %
                                                                              |
 Error: The input character is not valid in MATLAB statements or expressions.
 
+
 @@END
 @@CASE strict
 G=tf(1,[1 2 1]); [re,im,w]=nyquist(G,[1 2]); fprintf("%.5f %.5f\n", re(1), im(1))
@@ -1417,6 +1438,7 @@ G=tf(1,[1 2 1]); [re,im,w]=nyquist(G,[1 2]); fprintf("%.5f %.5f\n", re(1), im(1)
 ??? G=tf(1,[1 2 1]); [re,im,w]=nyquist(G,[1 2]); fprintf("%.5f %.5f\n", re(1), im(1))
                                                          |
 Error: The input character is not valid in MATLAB statements or expressions.
+
 
 @@END
 @@CASE strict
@@ -1484,12 +1506,14 @@ tf(1,[0 0])
 ??? Error using ==> tf
 Denominator must not be zero.
 
+
 @@END
 @@CASE strict
 step()
 @@OUT
 ??? Error using ==> step
 Not enough input arguments.
+
 
 @@END
 @@CASE strict
@@ -1498,6 +1522,7 @@ plot()
 ??? Error using ==> plot
 Not enough input arguments.
 
+
 @@END
 @@CASE strict
 tf2ss([1 2 3],[1 1])
@@ -1505,11 +1530,13 @@ tf2ss([1 2 3],[1 1])
 ??? Error using ==> tf2ss
 Transfer function is not proper.
 
+
 @@END
 @@CASE strict
 G=tf(1,[1 1]); G+[1 2]
 @@OUT
 ??? MIMO/matrix operands are not supported in this build.
+
 
 @@END
 @@CASE strict
@@ -1517,11 +1544,13 @@ G=tf(1,[1 1]); G<1
 @@OUT
 ??? Undefined function or method 'lt' for input arguments of type 'tf'.
 
+
 @@END
 @@CASE strict
 G=tf(1,[1 1]); ~G
 @@OUT
 ??? Undefined function or method 'not' for input arguments of type 'tf'.
+
 
 @@END
 @@CASE strict
@@ -1529,6 +1558,7 @@ plot([1 2 3],[1 2])
 @@OUT
 ??? Error using ==> plot
 Vectors must be the same lengths.
+
 
 @@END
 @@CASE strict
@@ -1562,7 +1592,7 @@ z=[1+2i 3]'
 z =
 
    1.0000 - 2.0000i
-   3.0000 +      0i
+   3.0000          
 
 
 @@END
@@ -1583,6 +1613,7 @@ text(1,2)
 ??? Error using ==> text
 Not enough input arguments.
 
+
 @@END
 @@CASE strict
 legend
@@ -1599,6 +1630,7 @@ opt=odeset('RelTol',1e-6,'AbsTol',1e-9); [t,y]=ode45(@(t,y) -y,[0 1],1,opt); fpr
 [t,y]=ode45('sq',[0 1],1)
 @@OUT
 ??? Undefined function or method 'sq' for input arguments of type 'double'.
+
 
 @@END
 @@CASE strict

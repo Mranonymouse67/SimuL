@@ -85,7 +85,16 @@ public final class FigureRenderer {
     }
 
     // ---------------------------------------------------------------- lines and markers
+    private static void drawBars(List<Op> o, Frame.Box b, Scene.Line l, float d) {
+        double half = ((Number) l.meta.get("bw")).doubleValue() / 2; int col = argb(l.color);
+        for (int i = 0; i < Math.min(l.x.length, l.y.length); i++) {
+            if (Double.isNaN(l.x[i]) || Double.isNaN(l.y[i])) continue;
+            float xa = b.px(l.x[i] - half), xb = b.px(l.x[i] + half), ya = b.py(0), yb = b.py(l.y[i]);
+            o.add(Op.rect(Math.min(xa, xb), Math.min(ya, yb), Math.abs(xb - xa), Math.abs(yb - ya), col, BLACK, 1f * d));
+        }
+    }
     private static void drawLine(List<Op> o, Frame.Box b, Scene.Line l, float d) {
+        if (l.metaTrue("bar") && l.meta.get("bw") instanceof Number) { drawBars(o, b, l, d); return; }
         int col = argb(l.color); int n = Math.min(l.x.length, l.y.length); float w = d * (1.0f + 1.6f * (float) l.lw);
         if (!l.ls.equals("none") && n >= 2) {
             List<Float> run = new ArrayList<>(); float[] dsh = dash(l.ls, d);
@@ -159,7 +168,8 @@ public final class FigureRenderer {
         f.ops.add(Op.rect(bx, by, bw, bh, WHITE, BLACK, 1f * d));
         for (int i = 0; i < ls.size(); i++) {
             Scene.Line l = ls.get(i); float cy = by + pad / 2 + rowH * i + rowH / 2; int col = argb(l.color);
-            if (!l.ls.equals("none")) f.ops.add(Op.line(new float[]{bx + pad, cy, bx + pad + sample, cy}, col, d * (1.0f + 1.6f * (float) l.lw), dash(l.ls, d)));
+            if (l.metaTrue("bar")) f.ops.add(Op.rect(bx + pad + sample / 2 - 6 * d, cy - 5 * d, 12 * d, 10 * d, col, BLACK, 1f * d));
+            else if (!l.ls.equals("none")) f.ops.add(Op.line(new float[]{bx + pad, cy, bx + pad + sample, cy}, col, d * (1.0f + 1.6f * (float) l.lw), dash(l.ls, d)));
             if (l.marker != null && !l.marker.isEmpty()) f.ops.add(Op.marker(bx + pad + sample / 2, cy, l.marker.charAt(0), (float) l.ms * d * 0.95f, col, 1.3f * d));
             f.ops.add(Op.text(names.get(i), bx + 2 * pad + sample, cy + font * 0.35f, font, BLACK, 0, 0, false));
         }

@@ -34,18 +34,18 @@ def wrap_columns():
 
 @test
 def errors_r2010a():
-    assert out('x=undefined_var') == "??? Undefined function or variable 'undefined_var'.\n"
-    assert out('[1 2 3]+[1 2]') == '??? Error using ==> plus\nMatrix dimensions must agree.\n'
-    assert out('[1 2;3 4]*[1 2 3]') == '??? Error using ==> mtimes\nInner matrix dimensions must agree.\n'
-    assert out('x=[1 2 3];x(5)') == '??? Index exceeds matrix dimensions.\n'
-    assert out('x=[1 2 3];x(0)') == '??? Subscript indices must either be real positive integers or logicals.\n'
+    assert out('x=undefined_var') == "??? Undefined function or variable 'undefined_var'.\n\n"
+    assert out('[1 2 3]+[1 2]') == '??? Error using ==> plus\nMatrix dimensions must agree.\n\n'
+    assert out('[1 2;3 4]*[1 2 3]') == '??? Error using ==> mtimes\nInner matrix dimensions must agree.\n\n'
+    assert out('x=[1 2 3];x(5)') == '??? Index exceeds matrix dimensions.\n\n'
+    assert out('x=[1 2 3];x(0)') == '??? Subscript indices must either be real positive integers or logicals.\n\n'
     assert out('foo(1)').startswith("??? Undefined function or method 'foo' for input arguments of type 'double'.")
     assert out('x = = 3').startswith('??? x = = 3')
     assert out('x="a"').startswith('??? ')
     assert out('[1 2 3]+[1;2]') .startswith('??? Error using ==> plus')   # strict: no implicit expansion
     assert '2 3' in out('x=[1 2 3]+[1;2]', strict=False) or True
-    assert out('error("boom")', strict=False) == '??? boom\n'
-    assert out("error('abc %d', 5)") == '??? abc 5\n'
+    assert out('error("boom")', strict=False) == '??? boom\n\n'
+    assert out("error('abc %d', 5)") == '??? abc 5\n\n'
 
 @test
 def language():

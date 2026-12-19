@@ -1,4 +1,22 @@
 <resources>
     <color name="md_theme_seed">#1F5F8B</color>
     <color name="icon_bg">#10212E</color>
+
+    <!-- Desktop colours, read off the lab photographs of the R2010a desktop -->
+    <color name="desk_bg">#F0F0F0</color>
+    <color name="menu_bg">#F0F0F0</color>
+    <color name="toolbar_bg">#ECEBF0</color>
+    <color name="border">#A0A0A0</color>
+    <color name="panel_body">#FFFFFF</color>
+    <color name="title_active">#2F5AA8</color>
+    <color name="title_active_text">#FFFFFF</color>
+    <color name="title_inactive">#D9DEE8</color>
+    <color name="title_inactive_text">#1A1A1A</color>
+    <color name="text_main">#000000</color>
+    <color name="text_dim">#555555</color>
+    <color name="error_red">#E00000</color>
+    <color name="warning_orange">#D97000</color>
+    <color name="fx_blue">#3366CC</color>
+    <color name="row_pressed">#C7D7F2</color>
+    <color name="figure_frame">#D4D0C8</color>
 </resources>

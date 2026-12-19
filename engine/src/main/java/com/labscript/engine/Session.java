@@ -40,4 +40,7 @@ public final class Session {
     public String tip(int fig, int axis, int line, double x, double y) { return interp.plot.tip(fig, axis, line, x, y); }
     public String characteristics(int fig, int axis, int line, String item) { return interp.plot.characteristics(fig, axis, line, item); }
     public void setFile(String name, String source) { interp.setFile(name, source); }
+
+    /** Rows for the Workspace panel: {name, value summary, min, max, class}, sorted by name. Call only while no run is in progress. */
+    public String[][] workspace() { return WorkspaceView.rows(interp.baseVariables()); }
 }

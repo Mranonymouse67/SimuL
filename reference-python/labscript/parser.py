@@ -1,5 +1,5 @@
 from .errors import MSyntax
-from .lexer import lex, UNBAL
+from .lexer import lex, UNBAL, BADBR, UNEXP
 from .values import Char
 
 LEVELS = [('||',), ('&&',), ('|',), ('&',), ('<', '<=', '>', '>=', '==', '~='), None, ('+', '-'), ('*', '/', '\\', '.*', './', '.\\')]
@@ -11,8 +11,11 @@ class P:
     def nx(s): t = s.t[s.i]; s.i += min(1, len(s.t) - 1 - s.i) or 0; return t
     def isop(s, *v): t = s.pk(); return t.t == 'op' and t.v in v
     def iskw(s, *v): t = s.pk(); return t.t == 'kw' and t.v in v
-    def err(s, tok=None, msg=UNBAL):
-        tok = tok or s.pk(); raise MSyntax(msg, s.lines[tok.ln - 1] if tok.ln <= len(s.lines) else '', tok.col)
+    def err(s, tok=None, msg=None):
+        tok = tok or s.pk()
+        if msg is None:
+            msg = BADBR if tok.t == 'op' and tok.v in ('(', '[', '{') else UNEXP if tok.t in ('num', 'imag', 'str', 'id') else UNBAL
+        raise MSyntax(msg, s.lines[tok.ln - 1] if tok.ln <= len(s.lines) else '', tok.col)
     def eat(s, v):
         if not s.isop(v): s.err()
         return s.nx()

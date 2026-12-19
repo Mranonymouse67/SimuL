@@ -2,6 +2,7 @@ package com.labscript.engine;
 
 import static com.labscript.engine.Glue.*;
 
+import com.labscript.engine.Values.CellA;
 import com.labscript.engine.Values.FH;
 import com.labscript.engine.Values.Mat;
 import com.labscript.engine.Values.Struct;
@@ -25,7 +26,79 @@ final class ExtraLib {
     ExtraLib(Interp in, Builtins b) { this.in = in; this.b = b; }
     private static Value[] v(Value... x) { return x; }
 
-    void install() { elementary(); linear(); design(); analysis(); plots(); utilities(); }
+    void install() { elementary(); linear(); design(); analysis(); plots(); utilities(); arrayTools(); }
+
+
+    // ================================================================ magic, cell2mat, bsxfun
+    private static int[][] magicSquare(int n) {
+        int[][] m = new int[n][n];
+        if (n == 1) { m[0][0] = 1; return m; }
+        if (n == 2) { return new int[][]{{4, 3}, {1, 2}}; }
+        if (n % 2 == 1) {
+            for (int k = 0; k < n * n; k++) {
+                int shift = k / n, c = Math.floorMod(k + 1 - shift + (n - 3) / 2, n), r = Math.floorMod(n * n - k + 2 * shift, n);
+                m[r][c] = k + 1;
+            }
+        } else if (n % 4 == 0) {
+            for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) m[i][j] = i * n + j + 1;
+            for (int blk = 0; blk < 2; blk++) {
+                List<Integer> idx = new ArrayList<>();
+                for (int i = blk; i < n; i += 4) idx.add(i);
+                for (int i = 3 - blk; i < n; i += 4) idx.add(i);
+                for (int i : idx) for (int j : idx) m[i][j] = n * n + 1 - m[i][j];
+            }
+        } else {
+            int p = n / 2, k = (n - 2) / 4; int[][] q = magicSquare(p); int pp = p * p;
+            for (int i = 0; i < p; i++) for (int j = 0; j < p; j++) {
+                m[i][j] = q[i][j]; m[i][j + p] = q[i][j] + 2 * pp; m[i + p][j] = q[i][j] + 3 * pp; m[i + p][j + p] = q[i][j] + pp;
+            }
+            List<Integer> cols = new ArrayList<>();
+            for (int j = 0; j < k; j++) cols.add(j);
+            for (int j = n - k + 1; j < n; j++) cols.add(j);
+            for (int i = 0; i < p; i++) for (int j : cols) { int t = m[i][j]; m[i][j] = m[i + p][j]; m[i + p][j] = t; }
+            for (int j : new int[]{0, k}) { int t = m[k][j]; m[k][j] = m[k + p][j]; m[k + p][j] = t; }
+        }
+        return m;
+    }
+    private static Mat expandTo(Mat x, int r, int c) {
+        Mat o = new Mat(r, c); o.type = x.type; if (x.im != null) o.im = new double[o.size()];
+        for (int j = 0; j < c; j++) for (int i = 0; i < r; i++) {
+            int src = (x.c == 1 ? 0 : j) * x.r + (x.r == 1 ? 0 : i);
+            o.re[j * r + i] = x.re[src]; if (x.im != null) o.im[j * r + i] = x.im[src];
+        }
+        return o;
+    }
+    private void arrayTools() {
+        b.put("magic", (a, n) -> {
+            need(a, 1, "magic"); int k = (int) Math.floor(scalar(a[0], "magic"));
+            if (k < 1) return v(Mat.empty());
+            int[][] m = magicSquare(k); Mat o = new Mat(k, k);
+            for (int i = 0; i < k; i++) for (int j = 0; j < k; j++) o.re[j * k + i] = m[i][j];
+            return v(o);
+        });
+        b.put("cell2mat", (a, n) -> {
+            need(a, 1, "cell2mat");
+            if (!(a[0] instanceof CellA)) throw new MError("Input argument must be a cell array.", "cell2mat");
+            CellA c = (CellA) a[0]; if (c.size() == 0) return v(Mat.empty());
+            for (Value e : c.v) if (!(e instanceof Mat)) throw new MError("All contents of the input cell array must be of the same data type.", "cell2mat");
+            List<Value> rowsOut = new ArrayList<>();
+            for (int i = 0; i < c.r; i++) {
+                List<Value> items = new ArrayList<>();
+                for (int j = 0; j < c.c; j++) items.add(c.v[j * c.r + i]);
+                rowsOut.add(Ops.cat(items, true));
+            }
+            return v(rowsOut.size() == 1 ? rowsOut.get(0) : Ops.cat(rowsOut, false));
+        });
+        b.put("bsxfun", (a, n) -> {
+            need(a, 3, "bsxfun");
+            FH f = a[0] instanceof FH ? (FH) a[0] : new FH(str(a[0]), null, null, null, str(a[0]));
+            Mat x = mat(a[1], "bsxfun"), y = mat(a[2], "bsxfun");
+            if ((x.r != y.r && x.r != 1 && y.r != 1) || (x.c != y.c && x.c != 1 && y.c != 1))
+                throw new MError("Non-singleton dimensions of the two input arrays must match each other.", "bsxfun");
+            int r = x.r == 1 ? y.r : x.r, c = x.c == 1 ? y.c : x.c;
+            return in.callHandle(f, new Value[]{expandTo(x, r, c), expandTo(y, r, c)}, 1);
+        });
+    }
 
     // ================================================================ elementary
     private void map1(String name, DoubleUnaryOperator f) {
@@ -269,6 +342,21 @@ final class ExtraLib {
             in.plot.ltiPlot("nichols", cs, null, null, null); return new Value[0];
         }));
         b.put("ngrid", (a, n) -> guard(() -> { in.plot.ngrid(); return new Value[0]; }));
+        b.put("bar", (a, n) -> guard(() -> {
+            need(a, 1, "bar"); Mat x = null, y; int at = 1;
+            if (a.length >= 2 && numeric(a[1])) { x = mat(a[0], "bar"); y = mat(a[1], "bar"); at = 2; } else y = mat(a[0], "bar");
+            double width = 0.8;
+            if (at < a.length && numeric(a[at])) { width = scalar(a[at], "bar"); at++; }
+            if (at < a.length && isChar(a[at])) {
+                String sty = str(a[at]).toLowerCase();
+                if (sty.equals("stacked") || sty.equals("hist") || sty.equals("histc")) throw new MError("Bar style '" + sty + "' is not supported in this build.", "bar");
+            }
+            double[][] ym = y.r == 1 ? new double[][]{} : rows(y, "bar");
+            if (y.r == 1) { ym = new double[y.c][1]; for (int i = 0; i < y.c; i++) ym[i][0] = y.re[i]; }
+            double[] xv; if (x != null) { xv = vec(x, "bar"); } else { xv = new double[ym.length]; for (int i = 0; i < xv.length; i++) xv[i] = i + 1; }
+            if (xv.length != ym.length) throw new MError("X must be same length as Y.", "bar");
+            in.plot.bar(xv, ym, width); return new Value[0];
+        }));
         b.put("stairs", (a, n) -> guard(() -> {
             need(a, 1, "stairs"); double[] x, y; int at;
             if (a.length >= 2 && numeric(a[1])) { x = vec(a[0], "stairs"); y = vec(a[1], "stairs"); at = 2; }

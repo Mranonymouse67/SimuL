@@ -1,5 +1,6 @@
 package com.labscript.engine;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -62,6 +63,35 @@ final class Values {
         final Map<String, Value> f;
         Struct() { this(new LinkedHashMap<String, Value>()); }
         Struct(Map<String, Value> f) { this.f = f; r = 1; c = 1; }
+        @Override String cls() { return "struct"; }
+    }
+
+
+    /** Struct array (any size other than a scalar struct, which stays a {@link Struct}). Every element has the fields in {@code names}, in that order. */
+    static final class StructA extends Value {
+        final Struct[] el; final List<String> names;
+        StructA(int r, int c, List<String> names) {
+            this.r = r; this.c = c; this.names = names; el = new Struct[r * c];
+            for (int i = 0; i < el.length; i++) el[i] = blankStruct(names);
+        }
+        static Struct blankStruct(List<String> names) {
+            Struct s = new Struct();
+            for (String n : names) s.f.put(n, Mat.empty());
+            return s;
+        }
+        static StructA of(Struct s) {
+            StructA a = new StructA(1, 1, new ArrayList<>(s.f.keySet()));
+            a.el[0] = s;
+            return a;
+        }
+        /** Copy that owns its element maps, so fields can be added without touching other variables. */
+        StructA copy() {
+            StructA a = new StructA(r, c, new ArrayList<>(names));
+            for (int i = 0; i < el.length; i++) a.el[i] = new Struct(new LinkedHashMap<>(el[i].f));
+            return a;
+        }
+        /** The scalar struct when the array has one element, otherwise the array. */
+        Value norm() { return el.length == 1 ? el[0] : this; }
         @Override String cls() { return "struct"; }
     }
 

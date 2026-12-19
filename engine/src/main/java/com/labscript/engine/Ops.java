@@ -2,6 +2,8 @@ package com.labscript.engine;
 
 import com.labscript.engine.Values.CellA;
 import com.labscript.engine.Values.Mat;
+import com.labscript.engine.Values.Struct;
+import com.labscript.engine.Values.StructA;
 import com.labscript.engine.Values.Value;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -291,6 +293,7 @@ final class Ops {
     /** An empty array of the same element kind as src. */
     private static Value blank(Value src, int r, int c) {
         if (src instanceof CellA) return new CellA(r, c);
+        if (src instanceof StructA) return new StructA(r, c, ((StructA) src).names);
         Mat s = (Mat) src, o = new Mat(r, c);
         o.type = s.type;
         if (s.im != null) o.im = new double[o.size()];
@@ -298,6 +301,7 @@ final class Ops {
     }
     private static void put(Value dst, int di, Value src, int si) {
         if (dst instanceof CellA) ((CellA) dst).v[di] = ((CellA) src).v[si];
+        else if (dst instanceof StructA) ((StructA) dst).el[di] = ((StructA) src).el[si];
         else {
             Mat d = (Mat) dst, s = (Mat) src;
             d.re[di] = s.re[si];
@@ -306,7 +310,13 @@ final class Ops {
     }
 
     static Value index(Value v, List<Value> args) {
-        if (!(v instanceof Mat || v instanceof CellA))
+        if (v instanceof Struct) v = StructA.of((Struct) v);
+        Value o = indexRaw(v, args);
+        return o instanceof StructA ? ((StructA) o).norm() : o;
+    }
+
+    private static Value indexRaw(Value v, List<Value> args) {
+        if (!(v instanceof Mat || v instanceof CellA || v instanceof StructA))
             throw new MError("Undefined function or method 'subsref' for input arguments of type '" + v.cls() + "'.");
         if (args.isEmpty()) return v;
         if (args.size() == 1) {
@@ -387,6 +397,57 @@ final class Ops {
         return o;
     }
 
+
+    private static StructA asStructArray(Value v, String what) {
+        if (v == null || (v instanceof Mat && v.size() == 0)) return null;
+        if (v instanceof Struct) return StructA.of((Struct) v).copy();
+        if (v instanceof StructA) return ((StructA) v).copy();
+        throw new MError("Conversion to " + what + " from struct is not possible.");
+    }
+
+    /** Element {@code e} rewritten with the fields of {@code names} in that order. */
+    private static Struct fitFields(Struct e, List<String> names) {
+        Struct o = new Struct();
+        for (String n : names) o.f.put(n, e.f.get(n));
+        return o;
+    }
+
+    private static boolean sameFields(List<String> a, java.util.Collection<String> b) {
+        return a.size() == b.size() && a.containsAll(b);
+    }
+
+    /** a(args) = rhs where rhs is a struct or struct array (whole-element assignment). */
+    static Value structSet(Value cur, List<Value> args, Value rhs) {
+        if (!(rhs instanceof Struct || rhs instanceof StructA))
+            throw new MError("Conversion to struct from " + rhs.cls() + " is not possible.");
+        StructA src = rhs instanceof Struct ? StructA.of((Struct) rhs) : (StructA) rhs;
+        StructA a = asStructArray(cur, "double");
+        if (a == null || (a.size() == 0 && a.names.isEmpty())) a = new StructA(a == null ? 0 : a.r, a == null ? 0 : a.c, new ArrayList<>(src.names));
+        if (!sameFields(a.names, src.names)) throw new MError("Subscripted assignment between dissimilar structures.");
+        StructA fitted = new StructA(src.r, src.c, a.names);
+        for (int i = 0; i < src.el.length; i++) fitted.el[i] = fitFields(src.el[i], a.names);
+        Value o = store(a, args, fitted);
+        return o instanceof StructA ? ((StructA) o).norm() : o;
+    }
+
+    /** a(args).field... = value: {@code elem} is the updated element; fields it adds are added to every element of a. */
+    static Value structElemSet(Value cur, List<Value> args, Struct elem) {
+        if (cur != null && !(cur instanceof Struct || cur instanceof StructA || (cur instanceof Mat && cur.size() == 0)))
+            throw new MError("Attempt to reference field of non-structure array.");
+        StructA a = asStructArray(cur, "double");
+        if (a == null) a = new StructA(0, 0, new ArrayList<>());
+        for (String k : elem.f.keySet()) {
+            if (a.names.contains(k)) continue;
+            a.names.add(k);
+            for (Struct e : a.el) e.f.put(k, Mat.empty());
+        }
+        Struct e = new Struct();
+        for (String n : a.names) e.f.put(n, elem.f.containsKey(n) ? elem.f.get(n) : Mat.empty());
+        StructA one = StructA.of(e);
+        Value o = store(a, args, one);
+        return o instanceof StructA ? ((StructA) o).norm() : o;
+    }
+
     static CellA cellSet(Value cur, List<Value> args, Value val) {
         CellA a = new CellA(cur == null ? 0 : cur.r, cur == null ? 0 : cur.c);
         if (cur != null) System.arraycopy(((CellA) cur).v, 0, a.v, 0, a.v.length);
@@ -395,6 +456,12 @@ final class Ops {
     }
 
     static Value delete(Value v, List<Value> args) {
+        if (v instanceof Struct) v = StructA.of((Struct) v);
+        Value d = deleteRaw(v, args);
+        return d instanceof StructA ? ((StructA) d).norm() : d;
+    }
+
+    private static Value deleteRaw(Value v, List<Value> args) {
         if (args.size() == 1) {
             boolean[] drop = new boolean[v.size()];
             int[] p = positions(args.get(0), v.size());
@@ -426,8 +493,9 @@ final class Ops {
 
     static Value cat(List<Value> vals, boolean horizontal) {
         String fn = horizontal ? "horzcat" : "vertcat";
-        boolean cell = false, chars = false, cplx = false, logical = true;
+        boolean cell = false, chars = false, cplx = false, logical = true, structs = false;
         for (Value v : vals) {
+            if (v instanceof Struct || v instanceof StructA) structs = true;
             if (v instanceof CellA) cell = true;
             else if (v instanceof Mat) {
                 Mat m = (Mat) v;
@@ -442,6 +510,13 @@ final class Ops {
                     CellA w = new CellA(1, 1); w.v[0] = v; v = w;
                 }
                 if (v.size() > 0) parts.add(v);
+            } else if (structs) {
+                if (v instanceof Mat && v.size() == 0) continue;
+                if (!(v instanceof Struct || v instanceof StructA)) throw new MError("CAT arguments are not consistent: cannot concatenate struct and " + v.cls() + ".", fn);
+                StructA w = v instanceof Struct ? StructA.of((Struct) v) : (StructA) v;
+                if (!parts.isEmpty() && !sameFields(((StructA) parts.get(0)).names, w.names))
+                    throw new MError("Concatenation operator is not allowed for structures with different field names.", fn);
+                if (w.size() > 0) parts.add(w);
             } else {
                 if (!(v instanceof Mat)) {
                     if (vals.size() == 1) return v;
@@ -459,7 +534,15 @@ final class Ops {
             if (horizontal) { r = p.r; c += p.c; } else { r += p.r; c = p.c; }
         }
         Value o;
-        if (cell) o = new CellA(r, c);
+        if (structs) {
+            StructA h = (StructA) head; o = new StructA(r, c, h.names);
+            for (int i = 0; i < parts.size(); i++) {
+                StructA w = (StructA) parts.get(i), fitted = new StructA(w.r, w.c, h.names);
+                for (int k = 0; k < w.el.length; k++) fitted.el[k] = fitFields(w.el[k], h.names);
+                parts.set(i, fitted);
+            }
+        }
+        else if (cell) o = new CellA(r, c);
         else {
             Mat m = new Mat(r, c);
             if (cplx) m.im = new double[m.size()];
@@ -474,6 +557,6 @@ final class Ops {
                     put(o, (horizontal ? off + j : j) * r + (horizontal ? i : off + i), p, j * p.r + i);
             off += horizontal ? p.c : p.r;
         }
-        return o;
+        return o instanceof StructA ? ((StructA) o).norm() : o;
     }
 }

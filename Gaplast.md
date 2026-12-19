@@ -9,7 +9,7 @@ Snapshot of 18 December 2026. Update it when a gap closes (see `WHAT_TO_BUILD.md
 ## Status
 | Part | Where it stands |
 |---|---|
-| Engine | Ported. Matches the Python reference on 236/236 golden and 592/592 kernel cases; the lab-coverage additions have their own 54 regression cases (`tools/check_extras.sh`), checked against NumPy/SciPy |
+| Engine | Ported. Matches the Python reference on 236/236 golden and 592/592 kernel cases; the lab-coverage additions have their own 64 regression cases (`tools/check_extras.sh`), checked against NumPy/SciPy |
 | Match with real MATLAB R2010a | **Unknown.** Nothing has been compared with it yet |
 | Android app | Four-tab UI written (console, figures with tips and zoom, editor, settings). The drawing logic is tested in Java; the Kotlin code has **never been compiled or run** |
 | APK | Not yet seen to build or run on a phone |
@@ -20,8 +20,8 @@ Snapshot of 18 December 2026. Update it when a gap closes (see `WHAT_TO_BUILD.md
 
 ## Commands tried that fail as undefined
 - [ ] Control: `c2d`, `canon`, `pid`, `pidtune` (the last two did not exist in R2010a), MIMO models
-- [ ] Plots: `bar`, `plotyy`, `mesh`/`surf`, `gca`/`set`/`get`, `print`/`saveas`
-- [ ] Other: `ode23`, `bsxfun`, `strsplit`, `magic`, `cell2mat`, struct arrays (`bus(1).V`), `sys.a` field access on models
+- [ ] Plots: `plotyy`, `mesh`/`surf`, `gca`/`set`/`get`, `print`/`saveas` (`bar` done)
+- [x] Added in the engine-gaps pass: `ode23`, `bsxfun`, `magic`, `cell2mat`, `bar`, struct arrays (`bus(1).V`), `sys.a` / `G.num` field access on models. `strsplit` is not in R2010a and stays undefined.
 - [x] Added in the lab-coverage pass (see `docs/LAB_COVERAGE.md`): complex linear algebra and trig, `squeeze`, `sind`/`cosd`/`tand`/`asind`/`acosd`/`atand`, `expm`, `svd`, `cond`, `place`, `lqr`, `ord2`, `zpk`, `zpkdata`, `initial`, `stepinfo`, `bandwidth`, `allmargin`, `nichols`, `ngrid`, `fzero`, `unique`, `ismember`, `cumtrapz`, `inline`, `stairs`, `stem`
 
 This is a sample, not a complete list. More are listed in `WHAT_LEFT.md` and `docs/SPEC_MATLAB2010a_COMPAT.md`.
@@ -42,4 +42,4 @@ This is a sample, not a complete list. More are listed in `WHAT_LEFT.md` and `do
 - `MAKE.md`, `FEATURE_MAP.md` and `TEXTBOOK_FINDINGS.md`, which the spec refers to, are not in the project, so the list of lab experiments is unknown.
 - Speed on a phone is unmeasured (a 1e6-iteration loop takes about 0.7 s on a desktop JVM). Load flow, `ode45` and Simulink runs are the heaviest cases.
 - The Python reference lacks the lab-coverage functions (`place`, `lqr`, `zpk`, `initial` and others); they are covered only by `engine/src/test/resources/extras.txt`.
-- Not yet in the engine: time delays (`InputDelay` now raises an error), `ode23`, `bsxfun`, `strsplit`, `cell2mat`, `magic`, `sys.a` field access on models.
+- Not yet in the engine: time delays (`InputDelay` raises an error), `c2d`, `canon`, discrete-time responses (`step` on a model with a sample time raises an error).

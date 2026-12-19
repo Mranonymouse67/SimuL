@@ -4,6 +4,7 @@ import com.labscript.engine.Values.CellA;
 import com.labscript.engine.Values.FH;
 import com.labscript.engine.Values.Mat;
 import com.labscript.engine.Values.Struct;
+import com.labscript.engine.Values.StructA;
 import com.labscript.engine.Values.Value;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -599,7 +600,7 @@ final class Builtins {
         def("isreal", a -> Mat.bool(a[0] instanceof Mat && ((Mat) a[0]).im == null));
         def("ischar", a -> Mat.bool(isStr(a[0])));
         def("iscell", a -> Mat.bool(a[0] instanceof CellA));
-        def("isstruct", a -> Mat.bool(a[0] instanceof Struct));
+        def("isstruct", a -> Mat.bool(a[0] instanceof Struct || a[0] instanceof StructA));
         def("islogical", a -> Mat.bool(a[0] instanceof Mat && ((Mat) a[0]).type == Mat.LOGICAL));
         def("double", a -> { Mat m = mat(a[0], "double").copy(); m.type = Mat.DOUBLE; return m; });
         def("logical", a -> {
@@ -773,14 +774,39 @@ final class Builtins {
     // ---- cells, structs, handles, workspace
     private void workspace() {
         def("struct", a -> {
-            Struct s = new Struct(new LinkedHashMap<String, Value>());
+            if (a.length == 1 && (a[0] instanceof Struct || a[0] instanceof StructA)) return a[0];
+            if (a.length % 2 != 0) throw new MError("Wrong number of arguments.", "struct");
+            int r = 1, c = 1; boolean sized = false;
+            List<String> names = new ArrayList<>();
             for (int k = 0; k + 1 < a.length; k += 2) {
+                String nm = str(a[k]); if (!names.contains(nm)) names.add(nm);
                 Value v = a[k + 1];
-                s.f.put(str(a[k]), v instanceof CellA && v.size() == 1 ? ((CellA) v).v[0] : v);
+                if (v instanceof CellA && v.size() != 1) {
+                    if (!sized) { r = v.r; c = v.c; sized = true; }
+                    else if (v.r != r || v.c != c) throw new MError("Array dimensions of the cell array value arguments must match.", "struct");
+                }
             }
-            return s;
+            if (!sized) {
+                Struct s = new Struct(new LinkedHashMap<String, Value>());
+                for (int k = 0; k + 1 < a.length; k += 2) {
+                    Value v = a[k + 1];
+                    s.f.put(str(a[k]), v instanceof CellA && v.size() == 1 ? ((CellA) v).v[0] : v);
+                }
+                return s;
+            }
+            StructA o = new StructA(r, c, names);
+            for (int i = 0; i < o.el.length; i++)
+                for (int k = 0; k + 1 < a.length; k += 2) {
+                    Value v = a[k + 1];
+                    o.el[i].f.put(str(a[k]), v instanceof CellA ? (v.size() == 1 ? ((CellA) v).v[0] : ((CellA) v).v[i]) : v);
+                }
+            return o.norm();
         });
-        def("isfield", a -> Mat.bool(a[0] instanceof Struct && ((Struct) a[0]).f.containsKey(str(a[1]))));
+        def("isfield", a -> {
+            if (a[0] instanceof Struct) return Mat.bool(((Struct) a[0]).f.containsKey(str(a[1])));
+            if (a[0] instanceof StructA) return Mat.bool(((StructA) a[0]).names.contains(str(a[1])));
+            return Mat.bool(false);
+        });
         map.put("cellfun", (a, n) -> apply(a, true));
         map.put("arrayfun", (a, n) -> apply(a, false));
         map.put("feval", (a, n) -> a[0] instanceof FH

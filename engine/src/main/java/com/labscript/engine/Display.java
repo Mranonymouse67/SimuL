@@ -6,6 +6,7 @@ import com.labscript.engine.Values.CellA;
 import com.labscript.engine.Values.FH;
 import com.labscript.engine.Values.Mat;
 import com.labscript.engine.Values.Struct;
+import com.labscript.engine.Values.StructA;
 import com.labscript.engine.Values.Value;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,6 +42,10 @@ final class Display {
                 for (int j = 0; j < c.c; j++) b.append("    ").append(brief(c.v[j * c.r + i]));
                 out.add(b.toString());
             }
+        } else if (v instanceof StructA) {
+            StructA sa = (StructA) v;
+            out.add(sa.r + "x" + sa.c + " struct array with fields:");
+            for (String k : sa.names) out.add("    " + k);
         } else if (v instanceof Struct) {
             for (Map.Entry<String, Value> e : ((Struct) v).f.entrySet()) out.add("    " + e.getKey() + ": " + brief(e.getValue()));
         } else {
@@ -59,7 +64,7 @@ final class Display {
             return "[" + m.r + "x" + m.c + " " + m.cls() + "]";
         }
         if (e instanceof CellA) return "{" + e.r + "x" + e.c + " cell}";
-        return "[1x1 " + e.cls() + "]";
+        return "[" + e.r + "x" + e.c + " " + e.cls() + "]";
     }
 
     private String part(double x) {
@@ -72,15 +77,19 @@ final class Display {
         String header = null;
         int w;
         if (m.im != null) {
+            // [V] checked against R2010a photos (pole() output): two spaces, then the real part in a field that always keeps a
+            // sign slot (so positives get three spaces and negatives two), and elements whose imaginary part is zero print as
+            // plain reals with the imaginary column left blank
             int wr = 0, wi = 0;
             for (int i = 0; i < m.size(); i++) {
-                wr = Math.max(wr, part(m.re[i]).length());
+                wr = Math.max(wr, part(Math.abs(m.re[i])).length() + 1);
                 wi = Math.max(wi, part(Math.abs(m.im[i])).length());
             }
             for (int i = 0; i < m.size(); i++) {
                 double a = m.re[i], b = Math.abs(m.im[i]);
-                cells[i] = "   " + padLeft(a == 0 ? "0" : part(a), wr) + " " + (m.im[i] < 0 ? "-" : "+") + " "
-                        + padLeft(b == 0 ? "0" : part(b), wi) + "i";
+                String re = "  " + padLeft(a == 0 ? "0" : part(a), wr);
+                cells[i] = m.im[i] == 0 ? Format.padRight(re, re.length() + 3 + wi + 1)
+                        : re + " " + (m.im[i] < 0 ? "-" : "+") + " " + padLeft(part(b), wi) + "i";
             }
             w = cells[0].length();
         } else {

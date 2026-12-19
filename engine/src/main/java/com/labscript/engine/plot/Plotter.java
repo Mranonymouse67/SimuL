@@ -211,6 +211,23 @@ public final class Plotter {
         }
     }
 
+
+    /** bar(x, Y, width): one filled-bar series per column of Y, grouped side by side; x are the group centres. */
+    public void bar(double[] x, double[][] y, double width) {
+        int n = y.length, k = cols(y);
+        double dx = Double.POSITIVE_INFINITY; double[] sx = x.clone(); Arrays.sort(sx);
+        for (int i = 1; i < sx.length; i++) if (sx[i] - sx[i - 1] > 0) dx = Math.min(dx, sx[i] - sx[i - 1]);
+        if (Double.isInfinite(dx)) dx = 1;
+        double group = width * dx, bw = group / k;
+        Ax ax = fresh(null); ax.xscale = "linear"; ax.yscale = "linear";
+        for (int j = 0; j < k; j++) {
+            Line l = new Line(); l.x = new double[n]; l.y = col(y, j); l.color = ax.color(); l.ls = "none"; l.marker = null; l.lw = 0.5; l.ms = 6; l.name = "";
+            for (int i = 0; i < n; i++) l.x[i] = x[i] - group / 2 + bw * (j + 0.5);
+            l.meta.put("bar", Boolean.TRUE); l.meta.put("bw", bw); l.meta.put("cx0", sx[0]); l.meta.put("cx1", sx[sx.length - 1]); l.meta.put("dx", dx);
+            ax.lines.add(l);
+        }
+    }
+
     // ================================================================ response plots
     private static Line line(double[] x, double[] y, double[] color, String ls, String marker, double ms, String name) {
         Line l = new Line(); l.x = x; l.y = y; l.color = color; l.ls = ls; l.lw = 0.5; l.marker = marker; l.ms = ms; l.name = name; return l;
@@ -286,7 +303,13 @@ public final class Plotter {
     }
     /** {{xlo, xhi, ticks...}...} as two arrays: result[0] = {lo, hi, t0, t1, ...} for x, result[1] for y. */
     public double[][] lims(Ax ax) {
-        List<double[]> xs = new ArrayList<>(), ys = new ArrayList<>(); for (Line l : ax.lines) { xs.add(l.x); ys.add(l.y); }
+        List<double[]> xs = new ArrayList<>(), ys = new ArrayList<>();
+        for (Line l : ax.lines) {
+            if (Boolean.TRUE.equals(l.meta.get("bar")) && l.x.length > 0) {   // the axis reaches one bar spacing past the outer bars, and down to zero
+                double dx = ((Number) l.meta.get("dx")).doubleValue();
+                xs.add(new double[]{((Number) l.meta.get("cx0")).doubleValue() - dx, ((Number) l.meta.get("cx1")).doubleValue() + dx}); ys.add(l.y); ys.add(new double[]{0});
+            } else { xs.add(l.x); ys.add(l.y); }
+        }
         double[][] out = new double[2][];
         for (int idx = 0; idx < 2; idx++) {
             List<double[]> v = idx == 0 ? xs : ys; String sc = idx == 0 ? ax.xscale : ax.yscale; double[] man = idx == 0 ? ax.xlim : ax.ylim; double lo, hi; double[] ticks;

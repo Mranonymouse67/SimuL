@@ -8,6 +8,7 @@ Two suites compare the Java engine with the Python reference engine (the oracle)
 - Run offline with `tools/check_engine.sh`. **Current result: 236/236.**
 
 ## Kernel tests (numerics, control, plotting, ODE)
+- **extras.txt** (`tools/check_extras.sh`, 64 cases, same runner as the goldens): lab-coverage additions including struct arrays, model properties, `magic`, `cell2mat`, `bsxfun`, `ode23` and the discrete-model error. Expected text was written by hand or snapshotted from the engine, not taken from MATLAB.
 - **KernelCheck.java**: reads `engine/src/test/resources/kernels.txt` (592 cases, one per line: `name|inputs|expected outputs`) and compares numbers with a relative tolerance of 1e-9 (a `tol=...:` name prefix loosens it; a `~sorted` suffix compares complex lists in sorted order), strings exactly and JSON structurally with numeric tolerance.
 - **Kernels.java**: maps case names to calls: direct kernel calls (`inv`, `eig`, `roots`, `tf2ss`, `margins`, `locus`, `ode45_*`, ...) and Session-driven cases (`scene`, `tip`, `chars`) that run a script through `Session` and compare the figure JSON with the oracle's.
 - **KernelTest.java**: JUnit wrapper (`./gradlew :engine:test`). Run offline with `tools/check_kernels.sh`. **Current result: 592/592.**
@@ -17,6 +18,7 @@ Two suites compare the Java engine with the Python reference engine (the oracle)
 Both suites show parity with the Python engine only, not with real MATLAB. CI runs `:engine:test` before building the debug APK.
 
 ## Renderer tests (figure drawing)
+- **WorkspaceCheck.java**: Workspace panel rows (`tools/check_workspace.sh`, 3 checks).
 - **RenderCheck.java**: renders every scene script of the kernel suite (74 figures) at three sizes and checks that all coordinates are finite and data lines stay inside their axes box; also tests data-to-pixel round trips (linear and log), zoom (the point under the finger stays fixed), pan, `pick`, `boxAt`, rich text parsing and the JSON reader/writer. Run with `tools/check_render.sh`.
 - **RenderTest.java**: JUnit wrapper.
 - **RenderPng.java**: development tool, not a test. Runs a script and paints the figure to a PNG with Java2D (test code only, AWT is never used by the engine). Usage: `java tools/CompileRun.java com.labscript.engine.RenderPng out.png "script" [width height density [tapX tapY]]`; the optional tap fractions add the data tip nearest to that point.

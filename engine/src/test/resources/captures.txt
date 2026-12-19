@@ -1,0 +1,108 @@
+@@CASE strict
+G = tf([2 6],[1 4 13]); z = zero(G); p = pole(G)
+@@OUT
+p =
+
+  -2.0000 + 3.0000i
+  -2.0000 - 3.0000i
+
+
+@@END
+@@CASE strict
+G = tf([2 6],[1 4 13]); G_zpk = zpk(G); G_zpk
+@@OUT
+
+Zero/pole/gain:
+    2 (s+3)
+---------------
+(s^2 + 4s + 13)
+
+
+@@END
+@@CASE strict
+G = tf([2 6],[1 4 13]); [z,p,k] = zpkdata(G,'v'); disp(z)
+disp(p)
+@@OUT
+    -3
+  -2.0000 + 3.0000i
+  -2.0000 - 3.0000i
+
+@@END
+@@CASE strict
+ans = [0; 1.2728+0.6873i; 1.2728-0.6873i; 0.6617+1.4881i; 0.6617-1.4881i; -0.3784+1.6545i; -0.3784-1.6545i; -1.2928+1.0869i; -1.2928-1.0869i; -1.6274; -0.9749; 0.0378+0.2602i; 0.0378-0.2602i]
+@@OUT
+ans =
+
+        0          
+   1.2728 + 0.6873i
+   1.2728 - 0.6873i
+   0.6617 + 1.4881i
+   0.6617 - 1.4881i
+  -0.3784 + 1.6545i
+  -0.3784 - 1.6545i
+  -1.2928 + 1.0869i
+  -1.2928 - 1.0869i
+  -1.6274          
+  -0.9749          
+   0.0378 + 0.2602i
+   0.0378 - 0.2602i
+
+
+@@END
+@@CASE strict
+stepg
+@@OUT
+??? Undefined function or variable 'stepg'.
+
+
+@@END
+@@CASE strict
+G = tf([2 6],[1 4 13]); ramp(G)
+@@OUT
+??? Undefined function or method 'ramp' for input arguments of type 'tf'.
+
+
+@@END
+@@CASE strict
+G = tf([2 6],[1 4 13]); sine(G)
+@@OUT
+??? Undefined function or method 'sine' for input arguments of type 'tf'.
+
+
+@@END
+@@CASE strict
+G = tf([2 6][1 4 13]);
+@@OUT
+??? G = tf([2 6][1 4 13]);
+                |
+Error: Unbalanced or unexpected parenthesis or bracket.
+
+
+@@END
+@@CASE strict
+G = tf([2 6],[1 4 13]); [z,p,k] = zpkdata[G,'v'];
+@@OUT
+??? G = tf([2 6],[1 4 13]); [z,p,k] = zpkdata[G,'v'];
+                                             |
+Error: Unbalanced or unexpected parenthesis or bracket.
+
+
+@@END
+@@CASE strict
+disp(''z p form:);
+@@OUT
+??? disp(''z p form:);
+           |
+Error: Unexpected MATLAB expression.
+
+
+@@END
+@@CASE strict
+step(H
+@@OUT
+??? step(H
+          |
+Error: Expression or statement is incorrect--possibly unbalanced (, {, or [.
+
+
+@@END

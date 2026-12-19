@@ -1,6 +1,8 @@
 <resources>
-    <style name="Theme.LabScript" parent="Theme.Material3.DayNight.NoActionBar">
+    <!-- The desktop copies a light R2010a window, so the app is light whatever the system theme is (the figure has its own dark option). -->
+    <style name="Theme.LabScript" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/md_theme_seed</item>
         <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="android:windowBackground">@color/desk_bg</item>
     </style>
 </resources>

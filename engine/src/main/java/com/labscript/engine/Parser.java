@@ -46,7 +46,10 @@ final class Parser {
     private boolean isop(String... v) { return is(pk(), "op", v); }
     private boolean iskw(String... v) { return is(pk(), "kw", v); }
     private MError err(Lexer.Tok t) {
-        return new MError.Syntax(Lexer.UNBAL, t.ln <= lines.length ? lines[t.ln - 1] : "", t.col);
+        String msg = Lexer.UNBAL;
+        if (t.t.equals("op") && (t.v.equals("(") || t.v.equals("[") || t.v.equals("{"))) msg = Lexer.BADBR;
+        else if (t.t.equals("num") || t.t.equals("imag") || t.t.equals("str") || t.t.equals("id")) msg = Lexer.UNEXP;
+        return new MError.Syntax(msg, t.ln <= lines.length ? lines[t.ln - 1] : "", t.col);
     }
     private void eat(String v) { if (!isop(v)) throw err(pk()); nx(); }
     private void eatkw(String v) { if (!iskw(v)) throw err(pk()); nx(); }

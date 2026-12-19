@@ -17,6 +17,9 @@ final class Lexer {
         }
     }
     static final String UNBAL = "Expression or statement is incorrect--possibly unbalanced (, {, or [.";
+    // [V] both checked against R2010a photos: a stray or mismatched bracket, and two operands side by side
+    static final String BADBR = "Unbalanced or unexpected parenthesis or bracket.";
+    static final String UNEXP = "Unexpected MATLAB expression.";
     private static final String BADCHAR = "The input character is not valid in MATLAB statements or expressions.";
     private static final String UNTERM = "A MATLAB string constant is not terminated properly.";
     private static final Set<String> KW = set("if elseif else end for while switch case otherwise break continue return function try catch global persistent");
@@ -153,7 +156,7 @@ final class Lexer {
             if (kind.equals("op") && (v.equals("(") || v.equals("[") || v.equals("{"))) {
                 br.add(v.charAt(0)); atParen.add(prev != null && prev.t.equals("op") && prev.v.equals("@"));
             } else if (kind.equals("op") && (v.equals(")") || v.equals("]") || v.equals("}"))) {
-                if (br.isEmpty() || "([{".indexOf(br.get(br.size() - 1)) != ")]}".indexOf(v)) throw err(UNBAL, st);
+                if (br.isEmpty() || "([{".indexOf(br.get(br.size() - 1)) != ")]}".indexOf(v)) throw err(BADBR, st);
                 br.remove(br.size() - 1); flag = atParen.remove(atParen.size() - 1);
             }
             Tok tk = add(kind, v, st, e);

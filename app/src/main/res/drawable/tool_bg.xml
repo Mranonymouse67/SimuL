@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Toolbar button: ripple normally, a pressed-in look while it is the active figure tool (isActivated) -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_activated="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/row_pressed" />
+            <stroke android:width="1dp" android:color="@color/border" />
+        </shape>
+    </item>
+    <item android:drawable="?attr/selectableItemBackgroundBorderless" />
+</selector>

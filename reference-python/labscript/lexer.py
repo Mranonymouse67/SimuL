@@ -11,6 +11,9 @@ OPS2 = ('==', '~=', '<=', '>=', '&&', '||', '.*', './', '.\\', '.^', ".'")
 OPS1 = '+-*/\\^<>=&|~:()[]{},;@.'
 BADCHAR = 'The input character is not valid in MATLAB statements or expressions.'
 UNBAL = 'Expression or statement is incorrect--possibly unbalanced (, {, or [.'
+# [V] both checked against R2010a photos: a stray or mismatched bracket, and two operands side by side
+BADBR = 'Unbalanced or unexpected parenthesis or bracket.'
+UNEXP = 'Unexpected MATLAB expression.'
 
 class Tok:
     __slots__ = ('t', 'v', 'ln', 'col', 'sp', 'pos', 'end', 'noend')
@@ -105,7 +108,7 @@ def lex(src, strict=True):
         if kind == 'op' and v in ('(', '[', '{'):
             br.append((v, prev is not None and prev.t == 'op' and prev.v == '@'))
         elif kind == 'op' and v in (')', ']', '}'):
-            if not br or '([{'.index(br[-1][0]) != ')]}'.index(v): err(UNBAL, st)
+            if not br or '([{'.index(br[-1][0]) != ')]}'.index(v): err(BADBR, st)
             flag = br.pop()[1]
         tk = add(kind, Char(v) if kind == 'str' else v, st, e)
         if kind == 'op' and v == ')' and flag: tk.noend = True

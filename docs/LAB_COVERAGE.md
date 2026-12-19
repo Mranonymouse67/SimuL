@@ -29,8 +29,8 @@ The probe scripts were written for this review, not taken from the college lab m
 | PS 10 PV characteristic | script route, or a Fcn-block model of the diode equation | no PV Array block, no `plotyy` |
 
 ## Still missing (found by the probes)
-Simulink: diagram viewer, discrete blocks, SimPowerSystems; MIMO models, struct arrays (`bus(1).V`), `sys.a` / `G.num` on models, `plotyy`, `bar`, `mesh`/`surf`,
-`gca`/`set`/`get`, `print`/`saveas`, `magic`, `cell2mat`, `c2d`, multi-input `place`/`lqr`.
+Simulink: diagram viewer, discrete blocks, SimPowerSystems; MIMO models, assigning to model properties, `plotyy`, `mesh`/`surf`,
+`gca`/`set`/`get`, `print`/`saveas`, `c2d`, multi-input `place`/`lqr`. Done since: struct arrays, `sys.a` / `G.num` reads, `bar`, `magic`, `cell2mat`, `bsxfun`, `ode23`.
 
 ## Not verified
 Everything here is checked against numerical references, not against a real MATLAB R2010a. Display layouts added in this pass

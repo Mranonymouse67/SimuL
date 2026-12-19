@@ -46,7 +46,7 @@ class Interp:
     # ---- entry points
     def exec_text(s, src):
         try: s.run(src)
-        except MError as e: s.w(e.text() + '\n')
+        except MError as e: s.w(e.text() + '\n\n')  # [V] R2010a leaves a blank line after every error message
         except (_Brk, _Cont, _Ret): pass
         except RecursionError: s.w('??? Maximum recursion limit of 500 reached. Use set(0,\'RecursionLimit\',N)\nto change the limit.\n')
         except Exception as e: s.w(f'??? Internal error: {type(e).__name__}: {e}\n')

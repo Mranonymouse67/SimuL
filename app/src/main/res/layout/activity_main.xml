@@ -1,121 +1,572 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Copy of the R2010a desktop: menu bar, toolbar, shortcuts bar, docked panels, status bar with a Start button.
+     The panel title bars are added by MainActivity (addHeader). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/desk_bg"
     android:orientation="vertical">
 
-    <LinearLayout
+    <!-- Menu bar: filled in by MainActivity (File Edit Desktop Window Help, or the figure menus) -->
+    <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
+        android:background="@color/menu_bg"
+        android:scrollbars="none">
 
-        <Button
-            android:id="@+id/btnTabConsole"
-            style="?attr/borderlessButtonStyle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/tab_console" />
+        <LinearLayout
+            android:id="@+id/menuBar"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
 
-        <Button
-            android:id="@+id/btnTabFigure"
-            style="?attr/borderlessButtonStyle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/tab_figure" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/border" />
 
-        <Button
-            android:id="@+id/btnTabEditor"
-            style="?attr/borderlessButtonStyle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/tab_editor" />
+    <!-- Desktop toolbar -->
+    <HorizontalScrollView
+        android:id="@+id/toolbarDesktopScroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/toolbar_bg"
+        android:scrollbars="none">
 
-        <Button
-            android:id="@+id/btnTabSettings"
-            style="?attr/borderlessButtonStyle"
-            android:layout_width="0dp"
+        <LinearLayout
+            android:id="@+id/toolbarDesktop"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/tab_settings" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="2dp">
+
+            <ImageButton
+                android:id="@+id/tbNew"
+                style="@style/ToolButton"
+                android:contentDescription="@string/new_file"
+                android:src="@drawable/ic_new" />
+
+            <ImageButton
+                android:id="@+id/tbOpen"
+                style="@style/ToolButton"
+                android:contentDescription="@string/open_file"
+                android:src="@drawable/ic_open" />
+
+            <View style="@style/ToolSeparator" />
+
+            <ImageButton
+                android:id="@+id/tbCut"
+                style="@style/ToolButton"
+                android:contentDescription="Cut"
+                android:src="@drawable/ic_cut" />
+
+            <ImageButton
+                android:id="@+id/tbCopy"
+                style="@style/ToolButton"
+                android:contentDescription="Copy"
+                android:src="@drawable/ic_copy" />
+
+            <ImageButton
+                android:id="@+id/tbPaste"
+                style="@style/ToolButton"
+                android:contentDescription="Paste"
+                android:src="@drawable/ic_paste" />
+
+            <ImageButton
+                android:id="@+id/tbUndo"
+                style="@style/ToolButton"
+                android:contentDescription="Undo"
+                android:src="@drawable/ic_undo" />
+
+            <ImageButton
+                android:id="@+id/tbRedo"
+                style="@style/ToolButton"
+                android:contentDescription="Redo"
+                android:src="@drawable/ic_redo" />
+
+            <View style="@style/ToolSeparator" />
+
+            <ImageButton
+                android:id="@+id/tbHelp"
+                style="@style/ToolButton"
+                android:contentDescription="@string/menu_help"
+                android:src="@drawable/ic_help" />
+
+            <View style="@style/ToolSeparator" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="@string/current_folder_label"
+                android:textColor="@color/text_main"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/folderPath"
+                android:layout_width="180dp"
+                android:layout_height="28dp"
+                android:background="@drawable/field_bg"
+                android:ellipsize="start"
+                android:gravity="center_vertical"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:singleLine="true"
+                android:textColor="@color/text_main"
+                android:textSize="12sp" />
+
+            <ImageButton
+                android:id="@+id/tbUp"
+                style="@style/ToolButton"
+                android:contentDescription="@string/files"
+                android:src="@drawable/ic_folder_up" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <!-- Figure toolbar -->
+    <HorizontalScrollView
+        android:id="@+id/toolbarFigureScroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/toolbar_bg"
+        android:scrollbars="none"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/toolbarFigure"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="2dp">
+
+            <ImageButton
+                android:id="@+id/tbfSave"
+                style="@style/ToolButton"
+                android:contentDescription="@string/export_figure"
+                android:src="@drawable/ic_save" />
+
+            <ImageButton
+                android:id="@+id/tbfPrint"
+                style="@style/ToolButton"
+                android:contentDescription="@string/export_figure"
+                android:src="@drawable/ic_print" />
+
+            <View style="@style/ToolSeparator" />
+
+            <ImageButton
+                android:id="@+id/tbfSelect"
+                style="@style/ToolButton"
+                android:contentDescription="Edit Plot"
+                android:src="@drawable/ic_arrow" />
+
+            <ImageButton
+                android:id="@+id/tbfZoomIn"
+                style="@style/ToolButton"
+                android:contentDescription="Zoom In"
+                android:src="@drawable/ic_zoom_in" />
+
+            <ImageButton
+                android:id="@+id/tbfZoomOut"
+                style="@style/ToolButton"
+                android:contentDescription="Zoom Out"
+                android:src="@drawable/ic_zoom_out" />
+
+            <ImageButton
+                android:id="@+id/tbfPan"
+                style="@style/ToolButton"
+                android:contentDescription="Pan"
+                android:src="@drawable/ic_pan" />
+
+            <ImageButton
+                android:id="@+id/tbfCursor"
+                style="@style/ToolButton"
+                android:contentDescription="Data Cursor"
+                android:src="@drawable/ic_cursor" />
+
+            <View style="@style/ToolSeparator" />
+
+            <ImageButton
+                android:id="@+id/tbfReset"
+                style="@style/ToolButton"
+                android:contentDescription="@string/reset_zoom"
+                android:src="@drawable/ic_reset" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <!-- Shortcuts bar -->
+    <LinearLayout
+        android:id="@+id/shortcutsBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/toolbar_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingEnd="6dp"
+            android:text="@string/shortcuts"
+            android:textColor="@color/text_main"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/scExamples"
+            style="@style/ShortcutItem"
+            android:text="@string/sc_examples" />
+
+        <TextView
+            android:id="@+id/scClear"
+            style="@style/ShortcutItem"
+            android:text="@string/sc_clear" />
+
+        <TextView
+            android:id="@+id/scSettings"
+            style="@style/ShortcutItem"
+            android:text="@string/sc_settings" />
     </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/border" />
 
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <!-- Command Window -->
+        <!-- Desktop: Current Folder | Command Window or Editor | Workspace over Command History -->
         <LinearLayout
-            android:id="@+id/paneConsole"
+            android:id="@+id/desktopPane"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:orientation="vertical">
+            android:orientation="horizontal">
 
-            <ScrollView
-                android:id="@+id/scroll"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
+            <!-- Current Folder -->
+            <LinearLayout
+                android:id="@+id/dockFolder"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:fillViewport="true">
+                android:background="@color/panel_body"
+                android:orientation="vertical">
 
                 <TextView
-                    android:id="@+id/console"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="8dp"
-                    android:fontFamily="monospace"
-                    android:textSize="13sp"
-                    android:textIsSelectable="true" />
-            </ScrollView>
+                    android:background="@color/toolbar_bg"
+                    android:paddingStart="8dp"
+                    android:paddingTop="3dp"
+                    android:paddingBottom="3dp"
+                    android:text="@string/col_name"
+                    android:textColor="@color/text_main"
+                    android:textSize="12sp" />
 
+                <ScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1">
+
+                    <LinearLayout
+                        android:id="@+id/folderList"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </ScrollView>
+
+                <TextView
+                    android:id="@+id/folderHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/toolbar_bg"
+                    android:padding="4dp"
+                    android:text="@string/hint_folder"
+                    android:textColor="@color/text_dim"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <!-- Centre: Command Window or Editor -->
+            <FrameLayout
+                android:id="@+id/dockCenter"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="2">
+
+                <!-- Command Window -->
+                <LinearLayout
+                    android:id="@+id/dockCommand"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@color/panel_body"
+                    android:orientation="vertical">
+
+                    <ScrollView
+                        android:id="@+id/scroll"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:fillViewport="true">
+
+                        <TextView
+                            android:id="@+id/console"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="serif-monospace"
+                            android:padding="8dp"
+                            android:textColor="@color/text_main"
+                            android:textIsSelectable="true"
+                            android:textSize="14sp" />
+                    </ScrollView>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="4dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingEnd="4dp"
+                            android:text="fx"
+                            android:textColor="@color/fx_blue"
+                            android:textSize="14sp"
+                            android:textStyle="bold|italic" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="serif-monospace"
+                            android:text="@string/prompt"
+                            android:textColor="@color/text_main"
+                            android:textSize="14sp" />
+
+                        <EditText
+                            android:id="@+id/cmd"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:background="@null"
+                            android:fontFamily="serif-monospace"
+                            android:importantForAutofill="no"
+                            android:inputType="textMultiLine|textNoSuggestions"
+                            android:maxLines="4"
+                            android:minHeight="44dp"
+                            android:paddingStart="6dp"
+                            android:paddingEnd="6dp"
+                            android:textColor="@color/text_main"
+                            android:textSize="14sp" />
+
+                        <Button
+                            android:id="@+id/btnHistUp"
+                            style="?attr/borderlessButtonStyle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minWidth="0dp"
+                            android:text="@string/hist_up" />
+
+                        <Button
+                            android:id="@+id/btnHistDown"
+                            style="?attr/borderlessButtonStyle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minWidth="0dp"
+                            android:text="@string/hist_down" />
+
+                        <Button
+                            android:id="@+id/btnRun"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/run" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Editor -->
+                <LinearLayout
+                    android:id="@+id/dockEditor"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@color/panel_body"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@color/toolbar_bg"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <EditText
+                            android:id="@+id/fileName"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="monospace"
+                            android:hint="@string/file_hint"
+                            android:importantForAutofill="no"
+                            android:inputType="textNoSuggestions"
+                            android:singleLine="true"
+                            android:textSize="14sp" />
+
+                        <Button
+                            android:id="@+id/btnFiles"
+                            style="?attr/borderlessButtonStyle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minWidth="0dp"
+                            android:text="@string/files" />
+
+                        <Button
+                            android:id="@+id/btnImport"
+                            style="?attr/borderlessButtonStyle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minWidth="0dp"
+                            android:text="@string/import_file" />
+
+                        <Button
+                            android:id="@+id/btnSave"
+                            style="?attr/borderlessButtonStyle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minWidth="0dp"
+                            android:text="@string/save" />
+
+                        <Button
+                            android:id="@+id/btnEditorRun"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/run" />
+                    </LinearLayout>
+
+                    <EditText
+                        android:id="@+id/editor"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:fontFamily="serif-monospace"
+                        android:gravity="top|start"
+                        android:importantForAutofill="no"
+                        android:inputType="textMultiLine|textNoSuggestions"
+                        android:padding="8dp"
+                        android:textColor="@color/text_main"
+                        android:textSize="14sp" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- Right: Workspace over Command History -->
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:id="@+id/dockRight"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1.4"
+                android:orientation="vertical">
 
-                <Button
-                    android:id="@+id/btnHistUp"
-                    style="?attr/borderlessButtonStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minWidth="0dp"
-                    android:text="@string/hist_up" />
-
-                <Button
-                    android:id="@+id/btnHistDown"
-                    style="?attr/borderlessButtonStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minWidth="0dp"
-                    android:text="@string/hist_down" />
-
-                <EditText
-                    android:id="@+id/cmd"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                <LinearLayout
+                    android:id="@+id/dockWorkspace"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
                     android:layout_weight="1"
-                    android:hint="@string/prompt"
-                    android:fontFamily="monospace"
-                    android:inputType="textMultiLine|textNoSuggestions"
-                    android:importantForAutofill="no" />
+                    android:background="@color/panel_body"
+                    android:orientation="vertical">
 
-                <Button
-                    android:id="@+id/btnRun"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/run" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@color/toolbar_bg"
+                        android:orientation="horizontal"
+                        android:paddingTop="3dp"
+                        android:paddingBottom="3dp">
+
+                        <TextView
+                            style="@style/WsCell"
+                            android:layout_width="0dp"
+                            android:layout_weight="2.2"
+                            android:paddingStart="24dp"
+                            android:text="@string/col_name" />
+
+                        <TextView
+                            style="@style/WsCell"
+                            android:layout_width="0dp"
+                            android:layout_weight="3"
+                            android:text="@string/col_value" />
+
+                        <TextView
+                            style="@style/WsCell"
+                            android:layout_width="0dp"
+                            android:layout_weight="1.2"
+                            android:text="@string/col_min" />
+
+                        <TextView
+                            style="@style/WsCell"
+                            android:layout_width="0dp"
+                            android:layout_weight="1.2"
+                            android:text="@string/col_max" />
+                    </LinearLayout>
+
+                    <ScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1">
+
+                        <LinearLayout
+                            android:id="@+id/wsList"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
+                    </ScrollView>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/dockHistory"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:background="@color/panel_body"
+                    android:orientation="vertical">
+
+                    <ScrollView
+                        android:id="@+id/histScroll"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1">
+
+                        <LinearLayout
+                            android:id="@+id/histList"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
+                    </ScrollView>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@color/toolbar_bg"
+                        android:padding="4dp"
+                        android:text="@string/hint_history"
+                        android:textColor="@color/text_dim"
+                        android:textSize="11sp" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
 
         <!-- Figure window -->
         <LinearLayout
-            android:id="@+id/paneFigure"
+            android:id="@+id/figureWindow"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:background="@color/figure_frame"
             android:orientation="vertical"
             android:visibility="gone">
 
@@ -123,14 +574,18 @@
                 android:id="@+id/figureView"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
+                android:layout_margin="6dp"
                 android:layout_weight="1" />
 
             <TextView
                 android:id="@+id/figureHint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="6dp"
-                android:text="@string/figure_hint" />
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:text="@string/figure_hint"
+                android:textColor="@color/text_dim"
+                android:textSize="12sp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -152,7 +607,8 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:gravity="center"
-                    android:text="@string/no_figure" />
+                    android:text="@string/no_figure"
+                    android:textColor="@color/text_main" />
 
                 <Button
                     android:id="@+id/btnFigNext"
@@ -163,21 +619,6 @@
                     android:text="@string/next" />
 
                 <Button
-                    android:id="@+id/btnFigReset"
-                    style="?attr/borderlessButtonStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/reset_zoom" />
-
-                <Button
-                    android:id="@+id/btnFigExport"
-                    style="?attr/borderlessButtonStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minWidth="0dp"
-                    android:text="@string/export_figure" />
-
-                <Button
                     android:id="@+id/btnFigCancel"
                     style="?attr/borderlessButtonStyle"
                     android:layout_width="wrap_content"
@@ -186,72 +627,56 @@
                     android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
+    </FrameLayout>
 
-        <!-- Editor -->
-        <LinearLayout
-            android:id="@+id/paneEditor"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:visibility="gone">
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/border" />
+
+    <!-- Status bar: Start button, panel tabs (narrow screens), Busy -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/menu_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/btnStart"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:background="@drawable/start_bg"
+            android:drawablePadding="4dp"
+            android:gravity="center_vertical"
+            android:paddingStart="10dp"
+            android:paddingEnd="12dp"
+            android:text="@string/start"
+            android:textColor="@color/text_main"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <HorizontalScrollView
+            android:id="@+id/dockTabsScroll"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:scrollbars="none">
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:id="@+id/dockTabs"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
 
-                <EditText
-                    android:id="@+id/fileName"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:hint="@string/file_hint"
-                    android:fontFamily="monospace"
-                    android:inputType="textNoSuggestions"
-                    android:importantForAutofill="no"
-                    android:singleLine="true" />
-
-                <Button
-                    android:id="@+id/btnFiles"
-                    style="?attr/borderlessButtonStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minWidth="0dp"
-                    android:text="@string/files" />
-
-                <Button
-                    android:id="@+id/btnImport"
-                    style="?attr/borderlessButtonStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minWidth="0dp"
-                    android:text="@string/import_file" />
-
-                <Button
-                    android:id="@+id/btnSave"
-                    style="?attr/borderlessButtonStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minWidth="0dp"
-                    android:text="@string/save" />
-
-                <Button
-                    android:id="@+id/btnEditorRun"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/run" />
-            </LinearLayout>
-
-            <EditText
-                android:id="@+id/editor"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:gravity="top|start"
-                android:fontFamily="monospace"
-                android:textSize="13sp"
-                android:inputType="textMultiLine|textNoSuggestions"
-                android:importantForAutofill="no" />
-        </LinearLayout>
-    </FrameLayout>
+        <TextView
+            android:id="@+id/statusText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:textColor="@color/text_dim"
+            android:textSize="12sp" />
+    </LinearLayout>
 </LinearLayout>

@@ -26,10 +26,11 @@ The engine now runs signal-flow models: `.mdl` import, `new_system`/`add_block`/
 
 ## 4. Engine gaps that matter for the syllabus
 Chosen by what the experiments use, not by completeness:
-- [ ] `c2d` and `canon` (CS 9-14 state-space and discrete work).
-- [ ] Struct arrays (`bus(1).V`) and field access on models (`sys.a`, `G.num`): both are common in load-flow scripts.
-- [ ] Plot commands: `bar`, `plotyy`, `gca`/`set`/`get`, `print`/`saveas`, `mesh`/`surf`.
-- [ ] `ode23`, `bsxfun`, `strsplit`, `cell2mat`, `magic`.
+- [ ] `c2d` and `canon`. The syllabus is continuous-time only (CO3), so no experiment needs them; discrete models now make `step`/`impulse`/`lsim` fail with a clear error instead of returning wrong numbers.
+- [x] Struct arrays (`bus(1).V`) and read-only field access on models (`sys.a`, `G.num`). Not built: assigning to a model property, `get`/`set` on models.
+- [x] `bar` (grouped; not stacked/hist).
+- [ ] Plot commands: `plotyy`, `gca`/`set`/`get`, `print`/`saveas`, `mesh`/`surf`.
+- [x] `ode23`, `bsxfun`, `cell2mat`, `magic`. `strsplit` is left out on purpose: it is not in R2010a.
 - [ ] Time delays (`pade`, `InputDelay`) if a Control experiment needs them; today they raise an error (section 2).
 - [ ] MIMO models and complex-coefficient transfer functions (models are real SISO only).
 Do not add anything no experiment uses unless asked (`WHAT_TO_BUILD.md` section 0).
@@ -43,4 +44,4 @@ Do not add anything no experiment uses unless asked (`WHAT_TO_BUILD.md` section 
 - [ ] The Python oracle (`reference-python/`) has drifted: it lacks the functions added in the lab-coverage pass (`place`, `lqr`, `zpk`, `initial`, ...). Those are covered only by `engine/src/test/resources/extras.txt` (snapshots checked against NumPy/SciPy). Port them to the oracle or keep treating `extras.txt` as the source of truth.
 - [x] `rlocfind()` with no arguments crashed the oracle; fixed, with a golden. `isrow`/`iscolumn` are now undefined in strict mode in both engines (the Java engine had them defined by mistake).
 - [ ] `MAKE.md`, `FEATURE_MAP.md`, `TEXTBOOK_FINDINGS.md` (referred to by the spec) are not in the project.
-- [ ] Keep the checks green before each change: `tools/check_engine.sh` (236 goldens + Android-API lint), `tools/check_kernels.sh` (592), `tools/check_extras.sh` (54), `tools/check_simulink.sh` (45), `tools/check_render.sh` (figure drawing), and `python3 reference-python/run_tests.py` (12).
+- [ ] Keep the checks green before each change: `tools/check_engine.sh` (236 goldens + Android-API lint), `tools/check_kernels.sh` (592), `tools/check_extras.sh` (64), `tools/check_simulink.sh` (45), `tools/check_render.sh` (figure drawing), and `python3 reference-python/run_tests.py` (12).

@@ -37,6 +37,8 @@ jobs:
       - name: Offline engine checks
         run: |
           sh tools/check_extras.sh quiet
+          sh tools/check_captures.sh quiet
+          sh tools/check_workspace.sh
           sh tools/check_simulink.sh
           sh tools/check_cancel.sh
 

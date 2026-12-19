@@ -32,6 +32,12 @@ class FigureView @JvmOverloads constructor(context: Context, attrs: AttributeSet
     /** While true a tap reports a data point (ginput) instead of asking for a data tip. */
     var pointMode: Boolean = false
 
+    /**
+     * What one finger does, like the figure toolbar: [BROWSE] drags to pan and taps for a data tip, [ZOOM_IN] and [ZOOM_OUT]
+     * zoom at the tapped place, [PAN] only drags, [CURSOR] only taps for a data tip. Pinching works in every mode.
+     */
+    var mode: Int = BROWSE
+
     /** Dark figure theme; only the colours change, not the layout. */
     var dark: Boolean = false
         set(value) {
@@ -142,12 +148,23 @@ class FigureView @JvmOverloads constructor(context: Context, attrs: AttributeSet
     private val gestures = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
         override fun onDown(e: MotionEvent): Boolean = true
 
+        // in the zoom modes every tap zooms at once: the first tap on its release, the second one when it goes down
+        override fun onSingleTapUp(e: MotionEvent): Boolean {
+            if (!zoomMode()) return false
+            zoomStep(e.x, e.y)
+            return true
+        }
+
         override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-            tap(e.x, e.y)
+            if (!zoomMode()) tap(e.x, e.y)
             return true
         }
 
         override fun onDoubleTap(e: MotionEvent): Boolean {
+            if (zoomMode()) {
+                zoomStep(e.x, e.y)
+                return true
+            }
             val box = frame?.boxAt(e.x, e.y)
             if (box != null) {
                 viewport.reset(box.index)
@@ -166,6 +183,7 @@ class FigureView @JvmOverloads constructor(context: Context, attrs: AttributeSet
         }
 
         override fun onScroll(e1: MotionEvent?, e2: MotionEvent, distanceX: Float, distanceY: Float): Boolean {
+            if (!pointMode && (mode == ZOOM_IN || mode == ZOOM_OUT || mode == CURSOR)) return false
             val box = frame?.boxAt(e2.x, e2.y) ?: return false
             viewport.pan(box, -distanceX, -distanceY)
             overlay = emptyList()
@@ -190,6 +208,15 @@ class FigureView @JvmOverloads constructor(context: Context, attrs: AttributeSet
         return true
     }
 
+    private fun zoomMode(): Boolean = !pointMode && (mode == ZOOM_IN || mode == ZOOM_OUT)
+
+    private fun zoomStep(x: Float, y: Float) {
+        val box = frame?.boxAt(x, y) ?: return
+        viewport.zoomAt(box, x, y, if (mode == ZOOM_IN) 2.0 else 0.5)
+        overlay = emptyList()
+        rebuild()
+    }
+
     private fun tap(x: Float, y: Float) {
         val f = frame ?: return
         val box = f.boxAt(x, y) ?: return
@@ -197,11 +224,20 @@ class FigureView @JvmOverloads constructor(context: Context, attrs: AttributeSet
             callbacks?.onPoint(box.dataX(x), box.dataY(y))
             return
         }
+        if (mode == PAN) return
         val p = f.pick(x, y, 44f * density)
         if (p == null) {
             clearTip()
             return
         }
         callbacks?.onTip(p.axis, p.line, p.x, p.y)
+    }
+
+    companion object {
+        const val BROWSE = 0
+        const val ZOOM_IN = 1
+        const val ZOOM_OUT = 2
+        const val PAN = 3
+        const val CURSOR = 4
     }
 }
