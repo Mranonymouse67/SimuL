@@ -1,0 +1,114 @@
+@@CASE strict
+fprintf('[%s]\n', num2str(pi)); fprintf('[%s]\n', num2str(123.456)); fprintf('[%s]\n', num2str(-7)); fprintf('[%s]\n', num2str(3.14159,8));
+
+@@OUT
+[3.1416]
+[123.456]
+[-7]
+[3.14159]
+
+@@END
+@@CASE strict
+fprintf('[%s]\n', num2str([1 2 3])); fprintf('[%s]\n', num2str([10 -5])); fprintf('[%s]\n', num2str([1.5 2.5]));
+
+@@OUT
+[1  2  3]
+[10   -5]
+[1.5         2.5]
+
+@@END
+@@CASE strict
+fprintf('[%s]\n', num2str(1.234+27.3i)); fprintf('[%s]\n', num2str(10,3)); fprintf('[%s]\n', num2str(0.1+0.2));
+
+@@OUT
+[1.234+27.3i]
+[10]
+[0.3]
+
+@@END
+@@CASE strict
+fprintf('[%s] [%s] [%s]\n', int2str(2.5), int2str(-2.5), int2str([1.4 2.6]));
+
+@@OUT
+[3] [-3] [1  3]
+
+@@END
+@@CASE strict
+fprintf('[%s]\n', strtrim(sprintf('  ab c \t')));  c = strtrim({' a ','b  '}); fprintf('[%s][%s]\n', c{1}, c{2});
+
+@@OUT
+[ab c]
+[a][b]
+
+@@END
+@@CASE strict
+fprintf('[%s]\n', strcat('a ', 'b', ' c')); c = strcat({'a '}, 'b'); fprintf('[%s]\n', c{1}); c = strcat({'x','y'}, '1'); fprintf('%s %s\n', c{1}, c{2});
+
+@@OUT
+[ab c]
+[a b]
+x1 y1
+
+@@END
+@@CASE strict
+[u,i,j] = unique([3 1 3 2]); disp(u); disp(i); disp(j); [u,i] = unique([3 1 3 2],'first'); disp(i);
+
+@@OUT
+     1     2     3
+     2     4     3
+     3     1     3     2
+     2     4     1
+
+@@END
+@@CASE strict
+u = unique({'b','a','b'}); fprintf('%s %s %d\n', u{1}, u{2}, numel(u)); u = unique([3 1;1 2;3 1],'rows'); disp(u);
+
+@@OUT
+a b 2
+     1     2
+     3     1
+
+@@END
+@@CASE strict
+try, unique([1 2 2],'stable'); disp('no error'); catch, disp('error'); end
+
+@@OUT
+error
+
+@@END
+@@CASE strict
+[tf,loc] = ismember([1 5 2],[2 1 1]); disp(tf); disp(loc); disp(ismember('a',{'a','b'})); [t,l] = ismember([1 2;3 4],[3 4;0 0;1 2],'rows'); disp(t'); disp(l');
+
+@@OUT
+     1     0     1
+     2     0     1
+     1
+     1     1
+     3     1
+
+@@END
+@@CASE strict
+disp(circshift([1 2 3 4],1)); disp(circshift([1 2;3 4;5 6],1)); disp(circshift([1 2;3 4;5 6],1,2)); disp(circshift([1 2;3 4;5 6],-1));
+
+@@OUT
+     4     1     2     3
+     5     6
+     1     2
+     3     4
+     2     1
+     4     3
+     6     5
+     3     4
+     5     6
+     1     2
+
+@@END
+@@CASE strict
+disp(logspace(0,2,3)); x = logspace(1,pi,2); fprintf('%.6f %.6f\n', x(1), x(2)); disp(numel(logspace(0,1,4.9)));
+
+@@OUT
+     1    10   100
+10.000000 3.141593
+     4
+
+@@END

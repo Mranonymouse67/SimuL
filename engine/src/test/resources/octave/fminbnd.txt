@@ -1,0 +1,25 @@
+% Derived from GNU Octave: scripts/optimization/fminbnd.m (GPL-3.0-or-later; see CREDITS.md)
+%%% fminbnd#343
+opt0 = [];
+ opt0 = optimset ('tolx', 0);
+assert (fminbnd (@cos, pi/2, 3*pi/2, opt0), pi, 10*sqrt (eps))
+%%% fminbnd#344
+opt0 = [];
+ opt0 = optimset ('tolx', 0);
+assert (fminbnd (@(x) (x - 1e-3)^4, -1, 1, opt0), 1e-3, 10e-3*sqrt (eps))
+%%% fminbnd#345
+opt0 = [];
+ opt0 = optimset ('tolx', 0);
+assert (fminbnd (@(x) abs (x-1e7), 0, 1e10, opt0), 1e7, 10e7*sqrt (eps))
+%%% fminbnd#346
+opt0 = [];
+ opt0 = optimset ('tolx', 0);
+assert (fminbnd (@(x) x^2 + sin (2*pi*x), 0.4, 1, opt0), fzero (@(x) 2*x + 2*pi*cos (2*pi*x), [0.4, 1], opt0), sqrt (eps))
+%%% fminbnd#347
+opt0 = [];
+ opt0 = optimset ('tolx', 0);
+assert (fminbnd (@(x) x > 0.3, 0, 1) < 0.3)
+%%% fminbnd#348
+opt0 = [];
+ opt0 = optimset ('tolx', 0);
+assert (fminbnd (@(x) sin (x), 0, 0), 0, eps)

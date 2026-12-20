@@ -1,0 +1,269 @@
+% Derived from GNU Octave: scripts/ode/ode45.m (GPL-3.0-or-later; see CREDITS.md)
+%@file fpol.m
+function ydot = fpol (t, y, varargin)  % The Van der Pol ODE
+  ydot = [y(2); (1 - y(1)^2) * y(2) - y(1)];
+end
+%@end
+%@file fref.m
+function ref = fref ()       % The computed reference solution
+  ref = [0.32331666704577, -1.83297456798624];
+end
+%@end
+%@file feve.m
+function [val, trm, dir] = feve (t, y, varargin)
+  val = fpol (t, y, varargin{:});  % We use the derivatives
+  trm = zeros (2,1);            % that's why component 2
+  dir = ones (2,1);             % does not seem to be exact
+end
+%@end
+%@file fevn.m
+function [val, trm, dir] = fevn (t, y, varargin)
+  val = fpol (t, y, varargin{:});  % We use the derivatives
+  trm = ones (2,1);             % that's why component 2
+  dir = ones (2,1);             % does not seem to be exact
+end
+%@end
+%@file fmas.m
+function mas = fmas (t, y, varargin)
+  mas = [1, 0; 0, 1];           % Dummy mass matrix for tests
+end
+%@end
+%@file fmsa.m
+function mas = fmsa (t, y, varargin)
+  mas = sparse ([1, 0; 0, 1]);  % A sparse dummy matrix
+end
+%@end
+%@file fout.m
+function out = fout (t, y, flag, varargin)
+  out = false;
+  if (strcmp (flag, 'init'))
+    if (~ isequal (size (t), [2, 1]))
+      error ('fout: step "init"');
+    end
+  elseif (isempty (flag))
+  % Multiple steps can be sent in one function call
+    if (~ isequal ( size (t), size (y)))
+      error ('fout: step "calc"');
+    end
+  elseif (strcmp (flag, 'done'))
+    if (~ isempty (t))
+      warning ('fout: step "done"');
+    end
+  else
+    error ('fout: invalid flag <%s>', flag);
+  end
+end
+%@end
+%@file OutputSel_test.m
+function stop_solve = OutputSel_test (t, y, flag, x)
+  %# x == 1: select y(1)
+  %# x == 2: select y(2)
+  %# x == 3: select y([1,2])
+  persistent y_last
+  if (strcmp (flag, 'init'))
+    y_last = y;
+    if (x == 1 || x == 2)
+      assert (length (y) == 1);
+    elseif (x == 3)
+      assert (length (y) == 2);
+    end
+  elseif (strcmp (flag, 'done'))
+    y_exp = fref ().';
+    if (x < 3)
+      assert (y_last, y_exp(x), 1e-4);
+    else
+      assert (y_last, y_exp, 1e-4);
+    end
+  else  % flag == ""
+    y_last = y(:,end);
+    if (x == 1 || x == 2)
+      assert (length (t) == length (y));
+    else
+      assert (2 * length (t) == length (y(:)));
+    end
+  end
+  stop_solve = 0;
+end
+%@end
+%%% ode45#397
+% two output arguments
+ [t, y] = ode45 (@fpol, [0 2], [2 0]);
+ assert ([t(end), y(end,:)], [2, fref], 1e-2);
+%%% ode45#400
+% not too many steps
+ [t, y] = ode45 (@fpol, [0 2], [2 0], odeset('Refine',1));
+ assert (size (t) < 20);
+%%% ode45#403
+% correct number of steps with Refine
+ [t1, y1] = ode45 (@fpol, [0 2], [2 0], odeset ('Refine', 1));
+ [t2, y2] = ode45 (@fpol, [0 2], [2 0], odeset ('Refine', 4));
+ [t3, y3] = ode45 (@fpol, [0 2], [2 0]); %default Refine=4
+ s = ode45 (@fpol, [0 2], [2 0], odeset ('Refine', 4));
+ assert (length (t2) == length (t3));
+ assert (length (t2) == 4*length (t1) - 3);
+ assert (length (s.x) == length (t1));
+%%% ode45#411
+% anonymous function instead of real function
+ fvdp = @(t,y) [y(2); (1 - y(1)^2) * y(2) - y(1)];
+ [t, y] = ode45 (fvdp, [0 2], [2 0]);
+ assert ([t(end), y(end,:)], [2, fref], 1e-2);
+%%% ode45#415
+% string instead of function
+ [t, y] = ode45 ('fpol', [0 2], [2 0]);
+ assert ([t(end), y(end,:)], [2, fref], 1e-2);
+%%% ode45#418
+% extra input arguments passed through
+ [t, y] = ode45 (@fpol, [0 2], [2 0], 12, 13, 'KL');
+ assert ([t(end), y(end,:)], [2, fref], 1e-2);
+%%% ode45#421
+% empty ODEOPT structure *but* extra input arguments
+ opt = odeset;
+ [t, y] = ode45 (@fpol, [0 2], [2 0], opt, 12, 13, 'KL');
+ assert ([t(end), y(end,:)], [2, fref], 1e-2);
+%%% ode45#425
+% Solve another anonymous function below zero
+ vref = [0, 14.77810590694212];
+ [t, y] = ode45 (@(t,y) y, [-2 0], 2);
+ assert ([t(end), y(end,:)], vref, 1e-1);
+%%% ode45#429
+% InitialStep option
+ opt = odeset ('InitialStep', 1e-8, 'Refine', 1);
+ [t, y] = ode45 (@fpol, [0 0.2], [2 0], opt);
+ assert ([t(2)-t(1)], [1e-8], 1e-9);
+%%% ode45#433
+% MaxStep option
+ opt = odeset ('MaxStep', 1e-3);
+ sol = ode45 (@fpol, [0 0.2], [2 0], opt);
+ assert ([sol.x(5)-sol.x(4)], [1e-3], 1e-3);
+%%% ode45#437
+% Solve with intermediate step
+ [t, y] = ode45 (@fpol, [0 1 2], [2 0]);
+ assert (any ((t-1) == 0));
+ assert ([t(end), y(end,:)], [2, fref], 1e-3);
+%%% ode45#441
+% Solve in backward direction starting at t=0
+ vref = [-1.205364552835178, 0.951542399860817];
+ sol = ode45 (@fpol, [0 -2], [2 0]);
+ assert ([sol.x(end); sol.y(:,end)], [-2; vref'], 1e-2);
+%%% ode45#445
+% Solve in backward direction starting at t=2
+ vref = [-1.205364552835178, 0.951542399860817];
+ sol = ode45 (@fpol, [2 -2], fref);
+ assert ([sol.x(end); sol.y(:,end)], [-2; vref'], 1e-2);
+%%% ode45#449
+% Solve in backward direction starting at t=2, with intermediate step
+ vref = [-1.205364552835178, 0.951542399860817];
+ [t, y] = ode45 (@fpol, [2 0 -2], fref);
+ idx = find (y < 0, 1, 'first') - 1;
+ assert ([t(idx), y(idx,:)], [0,2,0], 1e-2);
+ assert ([t(end), y(end,:)], [-2, vref], 1e-2);
+%%% ode45#455
+% Solve another anonymous function in backward direction
+ vref = [-1, 0.367879437558975];
+ sol = ode45 (@(t,y) y, [0 -1], 1);
+ assert ([sol.x(end); sol.y(:,end)], vref', 1e-3);
+%%% ode45#459
+% Solve another anonymous function below zero
+ vref = [0, 14.77810590694212];
+ sol = ode45 (@(t,y) y, [-2 0], 2);
+ assert ([sol.x(end); sol.y(:,end)], vref', 1e-3);
+%%% ode45#463
+% Solve in backward direction starting at t=0 with MaxStep option
+ vref = [-1.205364552835178, 0.951542399860817];
+ opt = odeset ('MaxStep', 1e-3);
+ sol = ode45 (@fpol, [0 -2], [2 0], opt);
+ assert ([abs(sol.x(8)-sol.x(7))], [1e-3], 1e-3);
+ assert ([sol.x(end); sol.y(:,end)], [-2; vref'], 1e-3);
+%%% ode45#469
+% AbsTol option
+ opt = odeset ('AbsTol', 1e-5);
+ sol = ode45 (@fpol, [0 2], [2 0], opt);
+ assert ([sol.x(end); sol.y(:,end)], [2; fref'], 1e-3);
+%%% ode45#473
+% AbsTol and RelTol option
+ opt = odeset ('AbsTol', 1e-8, 'RelTol', 1e-8);
+ sol = ode45 (@fpol, [0 2], [2 0], opt);
+ assert ([sol.x(end); sol.y(:,end)], [2; fref'], 1e-3);
+%%% ode45#477
+% RelTol and NormControl option -- higher accuracy
+ opt = odeset ('RelTol', 1e-8, 'NormControl', 'on');
+ sol = ode45 (@fpol, [0 2], [2 0], opt);
+ assert ([sol.x(end); sol.y(:,end)], [2; fref'], 1e-5);
+%%% ode45#481
+% Keeps initial values while integrating
+ opt = odeset ('NonNegative', 2);
+ sol = ode45 (@fpol, [0 2], [2 0], opt);
+ assert ([sol.x(end); sol.y(:,end)], [2; 2; 0], 0.5);
+%%% ode45#485
+% OutputSel 1 (see function OutputSel_test for asserts)
+ opt = odeset ('OutputFcn', @(t, y, flag) OutputSel_test (t, y, flag, 1), ...
+               'OutputSel', 1);
+ sol = ode45 (@fpol, [0 2], [2 0], opt);
+%%% ode45#489
+% OutputSel 2 (see function OutputSel_test for asserts)
+ opt = odeset ('OutputFcn', @(t, y, flag) OutputSel_test (t, y, flag, 2), ...
+               'OutputSel', 2);
+ sol = ode45 (@fpol, [0 2], [2 0], opt);
+%%% ode45#493
+% OutputSel [1,2] (see function OutputSel_test for asserts)
+ opt = odeset ('OutputFcn', @(t, y, flag) OutputSel_test (t, y, flag, 3), ...
+               'OutputSel', [1,2]);
+ sol = ode45 (@fpol, [0 2], [2 0], opt);
+%%% ode45#497
+% Stats must add further elements in sol
+ opt = odeset ('Stats', 'on');
+ stat_str = evalc ('sol = ode45 (@fpol, [0 2], [2 0], opt);');
+ assert (strncmp (stat_str, 'Number of successful steps:', 27));
+ assert (isfield (sol, 'stats'));
+ assert (isfield (sol.stats, 'nsteps'));
+%%% ode45#503
+% Events option add further elements in sol
+ opt = odeset ('Events', @feve);
+ sol = ode45 (@fpol, [0 10], [2 0], opt);
+ assert (isfield (sol, 'ie'));
+ assert (sol.ie(1), 2);
+ assert (isfield (sol, 'xe'));
+ assert (isfield (sol, 'ye'));
+%%% ode45#510
+% Events option, now stop integration
+ opt = odeset ('Events', @fevn, 'NormControl', 'on');
+ sol = ode45 (@fpol, [0 10], [2 0], opt);
+ assert ([sol.ie, sol.xe, sol.ye.'],
+         [2.0, 2.496110, -0.830550, -2.677589], 2e-3);
+%%% ode45#515
+% Events option, five output arguments
+ opt = odeset ('Events', @fevn, 'NormControl', 'on');
+ [t, y, vxe, ye, vie] = ode45 (@fpol, [0 10], [2 0], opt);
+ assert ([vie, vxe, ye],
+         [2.0, 2.496110, -0.830550, -2.677589], 2e-3);
+%%% ode45#520
+% Mass option as function
+ opt = odeset ('Mass', @fmas);
+ sol = ode45 (@fpol, [0 2], [2 0], opt);
+ assert ([sol.x(end); sol.y(:,end)], [2; fref'], 1e-3);
+%%% ode45#524
+% Mass option as matrix
+ opt = odeset ('Mass', eye (2,2));
+ sol = ode45 (@fpol, [0 2], [2 0], opt);
+ assert ([sol.x(end); sol.y(:,end)], [2; fref'], 1e-3);
+%%% ode45#528
+% Mass option as sparse matrix
+ opt = odeset ('Mass', sparse (eye (2,2)));
+ sol = ode45 (@fpol, [0 2], [2 0], opt);
+ assert ([sol.x(end); sol.y(:,end)], [2; fref'], 1e-3);
+%%% ode45#532
+% Mass option as function and sparse matrix
+ opt = odeset ('Mass', @fmsa);
+ sol = ode45 (@fpol, [0 2], [2 0], opt);
+ assert ([sol.x(end); sol.y(:,end)], [2; fref'], 1e-3);
+%%% ode45#536
+% Mass option as function and MStateDependence
+ opt = odeset ('Mass', @fmas, 'MStateDependence', 'strong');
+ sol = ode45 (@fpol, [0 2], [2 0], opt);
+ assert ([sol.x(end); sol.y(:,end)], [2; fref'], 1e-3);
+%%% ode45#553
+% Check that imaginary part of solution does not get inverted
+ sol = ode45 (@(x,y) 1, [0 1], 1i);
+ assert (imag (sol.y), ones (size (sol.y)));
+ [x, y] = ode45 (@(x,y) 1, [0 1], 1i, odeset ('Refine', 1));
+ assert (imag (y), ones (size (y)));

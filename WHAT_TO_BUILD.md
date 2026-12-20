@@ -39,6 +39,7 @@ Rules for any AI or developer:
 1. Command Window (monospace, history, selectable), 2. Figure window (custom View: draw scene, pinch/pan, tap -> data tip via `tip()`, long-press -> Characteristics menu via `characteristics()`, R2010a-style toolbar), 3. Editor + Current Folder (`.m` in app storage -> `setFile`), 4. Settings (strict/extended, format, theme), 5. Later: Simulink `.mdl`.
 
 ## 6. Keep the docs current (mandatory for any AI or developer)
+Exception while the parallel sessions in `sessions/` run: the shared master docs are updated by S5 at merge time from each session's report (`sessions/README.md`, rule 8). Per-directory `FUNCTIONALITY.md` files are still updated by the session that changed the directory.
 Every change to source code must update the docs **in the same change**. A task is not done until this is done.
 
 1. Update `FUNCTIONALITY.md` in each directory whose behaviour changed (features, API, limitations, status).

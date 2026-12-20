@@ -1,0 +1,53 @@
+% Derived from Octave Control Package: inst/bode.m (GPL-3.0-or-later; see CREDITS.md)
+%%% bode#252
+ s = tf('s');
+ K = 1;
+ T = 2;
+ G = K/(1+T*s);
+ [mag phas w] = bode(G);
+ mag_dB = 20*log10(mag);
+ index = find(mag_dB < -3,1);
+ w_cutoff = w(index);
+ assert (1/T, w_cutoff, eps);
+%%% bode#263
+ G = tf ([100 0 1],conv([1 0.00001 1],[1/100 0 1]));
+ [mag pha w] = bode(G);
+ pha_final = pha(end);
+ assert (-180, pha_final, 1e-4);
+%%% bode#269
+ s = tf ('s');
+ G = s/(1+s)^4;
+ % every whole decade has an w in the list
+ w = logspace (-4,2,61);
+ [mag, pha, w] = bode (G, w);
+ wE = 1;
+ pha_w0 = atan2 (1e-4,4e-8) / pi * 180;
+ abs_w0 = 1e-4 / sqrt (1^2 + 1e-4^2)^4;
+ pha_wE = -90;
+ abs_wE = 1/4;
+ assert (pha(1),  pha_w0, 1e-8);
+ assert (mag(1),  abs_w0, 1e-8);
+ assert (pha(41), pha_wE, 1e-8);
+ assert (mag(41), abs_wE, 1e-8);
+%%% bode#285
+ num = [0, 0, 2.052877715426585e9, 4.416784109977014e13, 1.719831064785571e17];
+ den = [1, 8.380906856780281e4, 2.269817212624148e8, 4.344755797517798e12, 0];
+ G = tf (num, den);
+ [~, pha] = bode (G);
+ assert (pha(1), -88.828076660194938, 1e-9);
+%%% bode#292
+ %# A lightly damped Tustin model has repeated zeros at the Nyquist limit.
+ s = tf ('s');
+ wn = 10;
+ csi = 1e-6;
+ Ts = 1e-4;
+ sys = c2d (wn^2/(s^2 + 2*csi*wn*s + wn^2), Ts, 'tustin');
+ [mag, pha, w] = bode (sys);
+ assert (numel (mag), numel (w));
+ assert (numel (pha), numel (w));
+ assert (all (isfinite ([mag(:); pha(:); w(:)])));
+ assert (all (diff (w) > 0));
+ assert (w(end), pi/Ts, 10*eps (pi/Ts));
+ [peak, idx] = max (mag);
+ assert (w(idx), 2/Ts*atan (wn*Ts/2), 1e-6);
+ assert (peak, 1/(2*csi), 1e-3/(2*csi));

@@ -9,6 +9,7 @@ import com.labscript.engine.Values.Struct;
 import com.labscript.engine.Values.Value;
 import com.labscript.engine.control.*;
 import com.labscript.engine.num.Cplx;
+import com.labscript.engine.num.Linalg;
 import com.labscript.engine.num.Poly;
 import com.labscript.engine.ode.Ode45;
 import com.labscript.engine.plot.BodeCurve;
@@ -45,7 +46,25 @@ final class ControlLib {
         for (Value x : in) if (x instanceof LtiValue && ((LtiValue) x).m.zpk) { t.zpk = true; break; }
         return new LtiValue(t);
     }
+    // ---- S2: a state-space operand keeps the result a state-space model (ss*ss, ss+tf, 2*ss, ss/ss, feedback), as in R2010a
+    static boolean hasSs(Value... v) { for (Value x : v) if (x instanceof LtiValue && ((LtiValue) x).m instanceof Ss) return true; return false; }
+    static Ss asSs(Value v) {
+        if (v instanceof LtiValue) return Lti.ss(((LtiValue) v).m);
+        if (numeric(v)) { Mat m = (Mat) v; if (m.size() != 1) throw new MError("MIMO/matrix operands are not supported in this build."); return SsAlg.gain(m.re[0], 0); }
+        throw new MError("Undefined function or method 'ss' for input arguments of type '" + v.cls() + "'.");
+    }
+    private static Value ssBinop(String op, Value a, Value b) {
+        switch (op) {
+            case "+": return new LtiValue(SsAlg.parallel(asSs(a), asSs(b)));
+            case "-": return new LtiValue(SsAlg.parallel(asSs(a), SsAlg.neg(asSs(b))));
+            case "*": case ".*": return new LtiValue(SsAlg.series(asSs(a), asSs(b)));
+            case "/": case "./": return new LtiValue(SsAlg.series(asSs(a), SsAlg.inv(asSs(b))));
+            case "^": case ".^": return new LtiValue(SsAlg.power(asSs(a), (int) scalar(b, "mpower")));
+            default: throw new MError("Undefined function or method '" + opName(op) + "' for input arguments of type 'ss'.");
+        }
+    }
     static Value binop(String op, Value a, Value b) {
+        if (hasSs(a, b)) return guardOne(() -> ssBinop(op, a, b));
         return guardOne(() -> {
             Tf x = asTf(a), y = asTf(b);
             switch (op) {
@@ -58,6 +77,7 @@ final class ControlLib {
         });
     }
     static Value unop(String op, Value a) {
+        if (op.equals("-") && hasSs(a)) return guardOne(() -> new LtiValue(SsAlg.neg(asSs(a))));
         if (op.equals("-")) return guardOne(() -> mark(Lti.neg(asTf(a)), a));
         if (op.equals("+")) return a;
         throw new MError("Undefined function or method 'not' for input arguments of type 'tf'.");
@@ -168,9 +188,19 @@ final class ControlLib {
         }));
         b.put("ss", (a, n) -> guard(() -> {
             need(a, 1, "ss");
+            if (a.length == 1 && numeric(a[0])) { Mat m = (Mat) a[0]; if (m.size() != 1) throw new MError("MIMO models are not supported in this build.", "ss"); return v(new LtiValue(SsAlg.gain(m.re[0], 0))); }
             if (a.length == 1) return v(new LtiValue(Lti.ss(((LtiValue) a[0]).m)));
             need(a, 4, "ss");
-            return v(new LtiValue(new Ss(rows(a[0], "ss"), rows(a[1], "ss"), rows(a[2], "ss"), rows(a[3], "ss"), modelOptions(a, 4, "ss"))));
+            for (int i = 0; i < 4; i++) if (!numeric(a[i])) throw new MError("The A, B, C and D arguments must be numeric matrices (MIMO and cell arrays are not supported in this build).", "ss");
+            double[][] A = rows(a[0], "ss"), B = rows(a[1], "ss"), C = rows(a[2], "ss"), D = rows(a[3], "ss");
+            int ns = A.length;
+            if (ns != Linalg.cols(A)) throw new MError("The A matrix must be square.", "ss");
+            if (B.length != ns) throw new MError("The A and B matrices must have the same number of rows.", "ss");
+            if (a[2].size() > 0 && Linalg.cols(C) != ns) throw new MError("The A and C matrices must have the same number of columns.", "ss");
+            if (B.length > 0 && Linalg.cols(B) != 1 || Linalg.cols(D) != 1)   // multi-input is rejected; several outputs (SIMO, e.g. C = eye(n)) stay allowed: initial/step use them
+                throw new MError("MIMO state-space models are not supported in this build (single-input only).", "ss");
+            if (C.length != D.length) throw new MError("The C and D matrices must have the same number of rows.", "ss");
+            return v(new LtiValue(new Ss(A, ns == 0 ? new double[0][1] : B, ns == 0 ? new double[1][0] : C, D, modelOptions(a, 4, "ss"))));
         }));
         b.put("tf2ss", (a, n) -> guard(() -> {
             need(a, 2, "tf2ss"); double[][][] r = Lti.tf2ss(vec(a[0], "tf2ss"), vec(a[1], "tf2ss"));
@@ -197,7 +227,9 @@ final class ControlLib {
         b.put("feedback", (a, n) -> guard(() -> {
             need(a, 1, "feedback");
             if (a[0] instanceof LtiValue || (a.length >= 2 && a[1] instanceof LtiValue)) {
-                Tf g = asTf(a[0]), h = a.length > 1 ? asTf(a[1]) : Tf.gain(1); double sg = a.length > 2 ? scalar(a[2], "feedback") : -1.0;
+                double sg0 = a.length > 2 ? scalar(a[2], "feedback") : -1.0;
+                if (hasSs(a[0]) || (a.length > 1 && hasSs(a[1]))) return v(new LtiValue(SsAlg.feedback(asSs(a[0]), a.length > 1 ? asSs(a[1]) : SsAlg.gain(1, 0), sg0 == 1 ? 1.0 : -1.0)));
+                Tf g = asTf(a[0]), h = a.length > 1 ? asTf(a[1]) : Tf.gain(1); double sg = sg0;
                 return v(mark(Lti.feedback(g, h, sg == 1 ? 1.0 : -1.0), a));
             }
             need(a, 4, "feedback"); Tf g = new Tf(vec(a[0], "feedback"), vec(a[1], "feedback")), h = new Tf(vec(a[2], "feedback"), vec(a[3], "feedback"));
@@ -210,14 +242,21 @@ final class ControlLib {
     }
     private Value[] two(Value[] a, String fn, char dummy) {
         need(a, 2, fn); Tf x, y; boolean legacy = false;
+        if (hasSs(a[0], a[1]) && (a[0] instanceof LtiValue || a[1] instanceof LtiValue)) {
+            Ss p = asSs(a[0]), q = asSs(a[1]);   // series(sys1,sys2) = sys2*sys1
+            return v(new LtiValue(fn.equals("series") ? SsAlg.series(q, p) : SsAlg.parallel(p, q)));
+        }
         if (a[0] instanceof LtiValue || a[1] instanceof LtiValue || a.length == 2 || (a.length > 2 && isChar(a[2]))) { x = asTf(a[0]); y = asTf(a[1]); }
         else { need(a, 4, fn); x = new Tf(vec(a[0], fn), vec(a[1], fn)); y = new Tf(vec(a[2], fn), vec(a[3], fn)); legacy = true; }
         return ret(Lti.binop(fn.equals("series") ? '*' : '+', x, y), legacy, a[0], a[1]);
     }
 
     private void queries() {
-        b.put("pole", (a, n) -> guard(() -> { need(a, 1, "pole"); Tf t = asTf(a[0]); return v(t.den.length > 1 ? cplxCol(Lti.pole(t)) : new Mat(0, 1)); }));
-        b.put("zero", (a, n) -> guard(() -> { need(a, 1, "zero"); Tf t = asTf(a[0]); return v(t.num.length > 1 ? cplxCol(Lti.zero(t)) : new Mat(0, 1)); }));
+        b.put("pole", (a, n) -> guard(() -> { need(a, 1, "pole"); Cplx[] p = Lti.poles(a[0] instanceof LtiValue ? ((LtiValue) a[0]).m : asTf(a[0])); return v(p.length > 0 ? cplxCol(p) : new Mat(0, 1)); }));
+        b.put("zero", (a, n) -> guard(() -> {   // [z, gain] = zero(sys): gain is the k of the zero/pole/gain form
+            need(a, 1, "zero"); Tf t = asTf(a[0]); Mat z = t.num.length > 1 ? cplxCol(Lti.zero(t)) : new Mat(0, 1);
+            return n >= 2 ? v(z, num(t.num[0] / t.den[0])) : v(z);
+        }));
         b.put("dcgain", (a, n) -> guard(() -> { need(a, 1, "dcgain"); return v(num(Lti.dcgain(tfArg(a, "dcgain")))); }));
         b.put("evalfr", (a, n) -> guard(() -> {
             need(a, 2, "evalfr"); Mat s = mat(a[1], "evalfr"); return v(cplx(Lti.evalfr(asTf(a[0]), new Cplx(s.re[0], s.im(0)))));
@@ -231,9 +270,9 @@ final class ControlLib {
         b.put("obsv", (a, n) -> guard(() -> { need(a, 2, "obsv"); return v(fromRows(Lti.obsv(rows(a[0], "obsv"), rows(a[1], "obsv")))); }));
         b.put("acker", (a, n) -> guard(() -> { need(a, 3, "acker"); return v(row(Lti.acker(rows(a[0], "acker"), rows(a[1], "acker"), cplxVec(a[2], "acker")))); }));
         b.put("damp", (a, n) -> guard(() -> {
-            need(a, 1, "damp"); Tf t = asTf(a[0]);
-            if (n >= 1) { double[][] wz = Lti.damp(t); return v(col(wz[0]), col(wz[1])); }
-            in.write(Lti.dampText(t)); return new Value[0];
+            need(a, 1, "damp"); Model m = a[0] instanceof LtiValue ? ((LtiValue) a[0]).m : asTf(a[0]);
+            if (n >= 1) { double[][] wz = Lti.damp(m); return v(col(wz[0]), col(wz[1]), cplxCol(Lti.dampPoles(m))); }
+            in.write(Lti.dampText(m)); return new Value[0];
         }));
     }
 
@@ -244,7 +283,8 @@ final class ControlLib {
         double[] t = Responses.tgrid(p.systems, spec);
         if (n == 0) { in.plot.ltiPlot(fn, Responses.timeCurves(fn, p.systems, t), null, null, null); return new Value[0]; }
         Responses.TimeResult r = Responses.respond(fn, p.systems.get(0).model, t); Mat x = fromRows(r.x, Lti.toSs(p.systems.get(0).model)[0].length);
-        return p.legacy ? v(col(r.y), x, col(t)) : v(col(r.y), col(t), x);
+        Value y = r.ym[0].length > 1 ? fromRows(r.ym, r.ym[0].length) : col(r.y);
+        return p.legacy ? v(y, x, col(t)) : v(y, col(t), x);
     }
     private void timeResponses() {
         b.put("step", (a, n) -> guard(() -> respond(a, n, "step")));
@@ -254,7 +294,8 @@ final class ControlLib {
             double[] u = vec(p.rest.get(0), "lsim"), t = vec(p.rest.get(1), "lsim"), x0 = p.rest.size() > 2 ? vec(p.rest.get(2), "lsim") : null; Named s = p.systems.get(0);
             if (n == 0) { in.plot.ltiPlot("lsim", Responses.lsimCurves(s, u, t, x0), null, null, null); return new Value[0]; }
             Responses.TimeResult r = Responses.lsim(s.model, u, t, x0); Mat x = fromRows(r.x, Lti.toSs(s.model)[0].length);
-            return p.legacy ? v(col(r.y), x) : v(col(r.y), col(t), x);
+            Value y = r.ym[0].length > 1 ? fromRows(r.ym, r.ym[0].length) : col(r.y);
+            return p.legacy ? v(y, x) : v(y, col(t), x);
         }));
     }
 

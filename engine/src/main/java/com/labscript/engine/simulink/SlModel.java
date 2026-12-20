@@ -108,10 +108,17 @@ public final class SlModel {
         for (MdlNode b : sys.all("Block")) {
             String type = b.get("BlockType", ""), nm = b.get("Name", "");
             if (nm.isEmpty()) throw new SlException("A block in the model file has no name.", "load_system");
+            // A block linked from the Simulink library is stored as BlockType Reference (or a SubSystem) with a SourceBlock such as
+            // "simulink/Continuous/PID Controller"; its mask values are stored as ordinary parameters. Treat it as the library block.
+            String srcLib = b.get("SourceBlock", ""); boolean linked = false;
+            if (!srcLib.isEmpty() && (type.equals("Reference") || type.equals("SubSystem"))) {
+                List<String> sl = split(srcLib); String lt = typeOf(sl.get(sl.size() - 1));
+                if (lt != null && !lt.equals("SubSystem")) { type = lt; linked = true; }
+            }
             Block blk = new Block(nm, type);
             for (Map.Entry<String, String> e : b.props.entrySet()) if (!e.getKey().equals("BlockType") && !e.getKey().equals("Name")) blk.p.put(e.getKey(), e.getValue());
             MdlNode inner = b.first("System");
-            if (type.equals("SubSystem") && inner != null) { blk.sub = new Sys(); system(inner, blk.sub); }
+            if (type.equals("SubSystem") && inner != null && !linked) { blk.sub = new Sys(); system(inner, blk.sub); }
             out.blocks.put(nm, blk);
         }
         for (MdlNode l : sys.all("Line")) branch(l, l.get("SrcBlock"), l.get("SrcPort"), out);

@@ -1,0 +1,23 @@
+% Derived from Octave Control Package: inst/pade.m (GPL-3.0-or-later; see CREDITS.md)
+%%% pade#307
+ T = 2*rand ();
+ [num33,den33] = pade (T,3);
+ num33e = [ -T^3   12*T^2  -60*T  120 ];
+ den33e = [  T^3   12*T^2   60*T  120 ];
+ num33 = num33/num33(end);
+ den33 = den33/num33(end);
+ den33e = den33e/num33e(end);
+ num33e = num33e/num33e(end);
+ assert (num33, num33e, 10-4);
+ assert (den33, den33e, 10-4);
+%%% pade#319
+ T = 3*rand ();
+ [num43,den43] = pade (T,4,3);
+ num43e = [         -T^3   60*T^2 -360*T  840 ];
+ den43e = [  T^4  16*T^3  120*T^2  480*T  840 ];
+ den43 = den43/num43(end);
+ num43 = num43/num43(end);
+ den43e = den43e/num43e(end);
+ num43e = num43e/num43e(end);
+ assert (num43, num43e, 10-4);
+ assert (den43, den43e, 10-4);

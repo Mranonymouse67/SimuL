@@ -1,0 +1,136 @@
+@@CASE strict
+s=stepinfo(tf(4,[1 2 4])); fprintf('%.3f %.2f %.2f %.4f %.3f\n',s.RiseTime,s.SettlingTime,s.Overshoot,s.Peak,s.PeakTime);
+s=stepinfo(tf(1,[1 1])); fprintf('%.3f %.2f %.2f\n',s.RiseTime,s.SettlingTime,s.Overshoot);
+
+@@OUT
+0.819 4.04 16.30 1.1630 1.814
+2.197 3.91 0.00
+
+@@END
+@@CASE strict
+K=lqr([0 1;-2 -3],[0;1],eye(2),1); fprintf('%.6f %.6f\n',K);
+K=lqr([0 1 0;0 0 1;1 2 -1],[0;0;1],diag([10 1 1]),0.5); fprintf('%.5f %.5f %.5f\n',K);
+[K,P,E]=lqr([0 1;-2 -3],[0;1],eye(2),1); fprintf('%.6f %.6f\n',P(1,1),P(1,2)); fprintf('%.6f ',sort(real(E))); fprintf('\n');
+
+@@OUT
+0.236068 0.236068
+5.58258 9.08274 3.60059
+1.236068 0.236068
+-2.236068 -1.000000 
+
+@@END
+@@CASE strict
+K=place([0 1;3 2],[0;1],[-1 -0.5]); fprintf('%.6f %.6f\n',K);
+K=place([0 1 0;0 0 1;-6 -11 -6],[0;0;1],[-2 -1+1i -1-1i]); fprintf('%.6f %.6f %.6f\n',K);
+
+@@OUT
+3.500000 3.500000
+-2.000000 -5.000000 -2.000000
+
+@@END
+@@CASE strict
+[gm,pm,wg,wp]=margin(tf(1,[1 3 2 0])); fprintf('%.4f %.3f %.4f %.4f\n',gm,pm,wg,wp);
+[gm,pm,wg,wp]=margin(tf(10,[1 3 2 0])); fprintf('%.4f %.3f %.4f %.4f\n',gm,pm,wg,wp);
+[gm,pm,wg,wp]=margin(tf(50,[1 6 5 0])); fprintf('%.4f %.3f %.4f %.4f\n',gm,pm,wg,wp);
+
+@@OUT
+6.0000 53.411 1.4142 0.4457
+0.6000 -12.997 1.4142 1.8022
+0.6000 -10.532 2.2361 2.8623
+
+@@END
+@@CASE strict
+[wn,z,p]=damp(tf(1,[1 2 4])); fprintf('%.4f %.4f %.4f %.4f\n',[wn z real(p) imag(p)]');
+[wn,z,p]=damp(tf(1,conv([1 3],[1 2 5]))); [w,i]=sort(wn); fprintf('%.4f %.4f %.4f\n',[w z(i) real(p(i))]');
+[wn,z]=damp(ss([-1 0;0 -2],[1;1],[1 0],0)); [w,i]=sort(wn); fprintf('%.1f %.1f\n',[w z(i)]');
+
+@@OUT
+2.0000 0.5000 -1.0000 1.7321
+2.0000 0.5000 -1.0000 -1.7321
+2.2361 0.4472 -1.0000
+2.2361 0.4472 -1.0000
+3.0000 1.0000 -3.0000
+1.0 1.0
+2.0 1.0
+
+@@END
+@@CASE strict
+[wn,z,p]=damp(tf([5 3 1],[1 6 4 4],0.01)); [w,i]=sort(wn); fprintf('%.4f %.4f\n',[w z(i)]');
+
+@@OUT
+193.4924 0.0774
+193.4924 0.0774
+356.5264 -0.4728
+
+@@END
+@@CASE strict
+G=feedback(ss(-2,3,4,5),ss(-1,1,1,0)); t=tf(G); fprintf('%s\n',class(G)); fprintf('%.4f ',t.num{1}); fprintf('\n'); fprintf('%.4f ',t.den{1}); fprintf('\n');
+P=ss(-2,3,4,5)*ss(-1,1,1,0); disp(P.a); disp(P.b'); disp(P.c); disp(P.d);
+
+@@OUT
+ss
+5.0000 27.0000 22.0000 
+1.0000 8.0000 24.0000 
+    -2     3
+     0    -1
+     0     1
+     4     5
+     0
+
+@@END
+@@CASE strict
+Pi=inv(ss(-2,3,4,5)); disp([Pi.a Pi.b Pi.c Pi.d]); G=inv(tf([1 2],[1 3])); G
+R=ss(-2,3,4,5)/ss(-2,3,4,5); disp(class(R)); disp(size(R.a)); disp(dcgain(R));
+
+@@OUT
+   -4.4000    0.6000   -0.8000    0.2000
+
+Transfer function:
+s + 3
+-----
+s + 2
+
+ss
+     2     2
+     1
+
+@@END
+@@CASE strict
+G=tf([1 1],conv([1 1],[1 2])); H=minreal(G); H
+Z=minreal(zpk(-1,[-1 -2],3),1e-9,false); [z,p,k]=zpkdata(Z); disp(isempty(z)); disp(p); disp(k);
+C=minreal(ss(-2,3,4,5)/ss(-2,3,4,5),1e-15,false); disp(size(C.a)); disp(C.d);
+
+@@OUT
+1 pole-zero cancellation
+
+Transfer function:
+  1
+-----
+s + 2
+
+     1
+    -2
+     3
+     0     0
+     1
+
+@@END
+@@CASE strict
+[z,k]=zero(tf(3*[1 2],[1 5 6])); disp([z k]);
+[A,B,C,D,Ts]=ssdata(tf(1,[1 2 1])); disp(A); disp(B'); disp(C); disp(D); disp(Ts);
+disp(get(tf(1,[1 2]),'Ts')); disp(get(ss(-1,1,1,0),'a')); disp(inv([1 2;3 4]));
+
+@@OUT
+    -2     3
+    -2    -1
+     1     0
+     1     0
+     0     1
+     0
+     0
+     0
+    -1
+   -2.0000    1.0000
+    1.5000   -0.5000
+
+@@END

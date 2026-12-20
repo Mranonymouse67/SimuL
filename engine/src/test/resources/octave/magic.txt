@@ -1,0 +1,16 @@
+% Derived from GNU Octave: scripts/special-matrix/magic.m (GPL-3.0-or-later; see CREDITS.md)
+%%% magic#89
+ for i = 3:30
+   A = magic (i);
+   assert (norm(diff([sum(diag(A)),sum(diag(flipud(A))),sum(A),sum(A')])),0);
+ end
+%%% magic#98
+ m = magic (2);
+ assert (size (m), [2 2]);
+ assert (m, [4 3; 1 2]);
+%%% magic#103
+assert (isempty (magic (0)))
+%%% magic#104
+assert (magic (1), 1)
+%%% magic#105
+assert (magic (1.5), 1)

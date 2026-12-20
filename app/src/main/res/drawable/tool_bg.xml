@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/row_pressed">
+<!-- Toolbar button: ripple on press, pressed-in look while it is the active figure tool (isActivated).
+     No ?attr/ references here: they fail to resolve inside a selector on some devices (theme=null). -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/row_pressed">
     <item>
         <selector>
             <item android:state_activated="true">

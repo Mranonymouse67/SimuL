@@ -1,0 +1,61 @@
+% Derived from Octave Control Package: inst/margin.m (GPL-3.0-or-later; see CREDITS.md)
+%%% margin#472
+margin_c = [];
+margin_c_exp = [];
+margin_d = [];
+margin_d_exp = [];
+ sysc = tf ([24], [1, 6, 11, 6]);
+ [gamma_c, phi_c, w_gamma_c, w_phi_c] = margin (sysc);
+ sysd = c2d (sysc, 0.3);
+ [gamma_d, phi_d, w_gamma_d, w_phi_d] = margin (sysd);
+
+ margin_c = [gamma_c, phi_c, w_gamma_c, w_phi_c];
+ margin_d = [gamma_d, phi_d, w_gamma_d, w_phi_d];
+
+ %# results from this implementation and the "dark side" diverge
+ %# from the third digit after the decimal point on
+
+ gamma_c_exp = 2.50;
+ phi_c_exp = 35.43;
+ w_gamma_c_exp = 3.32;
+ w_phi_c_exp = 2.06;
+
+ gamma_d_exp = 1.41;
+ phi_d_exp = 18.60;
+ w_gamma_d_exp = 2.48;
+ w_phi_d_exp = 2.04;
+
+ margin_c_exp = [gamma_c_exp, phi_c_exp, w_gamma_c_exp, w_phi_c_exp];
+ margin_d_exp = [gamma_d_exp, phi_d_exp, w_gamma_d_exp, w_phi_d_exp];
+
+assert (margin_c, margin_c_exp, 1e-2);
+%%% margin#473
+margin_c = [];
+margin_c_exp = [];
+margin_d = [];
+margin_d_exp = [];
+ sysc = tf ([24], [1, 6, 11, 6]);
+ [gamma_c, phi_c, w_gamma_c, w_phi_c] = margin (sysc);
+ sysd = c2d (sysc, 0.3);
+ [gamma_d, phi_d, w_gamma_d, w_phi_d] = margin (sysd);
+
+ margin_c = [gamma_c, phi_c, w_gamma_c, w_phi_c];
+ margin_d = [gamma_d, phi_d, w_gamma_d, w_phi_d];
+
+ %# results from this implementation and the "dark side" diverge
+ %# from the third digit after the decimal point on
+
+ gamma_c_exp = 2.50;
+ phi_c_exp = 35.43;
+ w_gamma_c_exp = 3.32;
+ w_phi_c_exp = 2.06;
+
+ gamma_d_exp = 1.41;
+ phi_d_exp = 18.60;
+ w_gamma_d_exp = 2.48;
+ w_phi_d_exp = 2.04;
+
+ margin_c_exp = [gamma_c_exp, phi_c_exp, w_gamma_c_exp, w_phi_c_exp];
+ margin_d_exp = [gamma_d_exp, phi_d_exp, w_gamma_d_exp, w_phi_d_exp];
+
+assert (margin_d, margin_d_exp, 1e-2);

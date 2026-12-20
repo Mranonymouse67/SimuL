@@ -1,0 +1,13 @@
+% Derived from GNU Octave: scripts/general/int2str.m (GPL-3.0-or-later; see CREDITS.md)
+%%% int2str#105
+assert (int2str (123), '123')
+%%% int2str#106
+assert (int2str (-123), '-123')
+%%% int2str#107
+assert (int2str (1.2), '1')
+%%% int2str#108
+assert (int2str (1.6), '2')
+%%% int2str#109
+assert (int2str ([1, 2, 3; 4, 5, 6]), ['1  2  3';'4  5  6'])
+%%% int2str#110
+assert (int2str ([]), '')

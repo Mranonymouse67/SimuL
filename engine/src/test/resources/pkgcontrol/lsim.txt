@@ -1,0 +1,26 @@
+% Derived from Octave Control Package: inst/lsim.m (GPL-3.0-or-later; see CREDITS.md)
+%%% lsim#392
+ n = 5;
+ m = 3;
+ p = 2;
+ A = diag ([0:-2:-2*(n-1)]);
+ B = [ (1:1:n)' (-1:1:n-2)' (2:1:n+1)'];
+ C = [1 0 1 0 0 ; 0 1 0 1 1 ];
+ D = zeros (p,m);
+
+ sys = ss(A, B, C, D);
+ dt = 0.1;
+ t = 0:dt:1;
+ x0 = zeros(n,1);
+ u = [ sin(2*t') cos(3*t') sin(4*t') ];
+ [y1, t1] = lsim(sys, u, t, x0);
+ [y2, t2] = lsim(sys, u', t, x0);
+
+ sysd = c2d (sys, dt, 'foh');
+ x0 = x0 - sysd.userdata * u(1,:)'; % foh-doscretization
+ [y3, t3] = lsim(sysd, u, [], x0);
+ [y4, t4] = lsim(sysd, u', [], x0);
+
+ assert (y1,y2,1e-4);
+ assert (y1,y3,1e-4);
+ assert (y1,y4,1e-4);

@@ -12,6 +12,8 @@ class MError extends RuntimeException {
     MError(String msg) { this(msg, null, ""); }
     MError(String msg, String fn) { this(msg, fn, ""); }
     MError(String msg, String fn, String id) { super(msg, null, false, false); this.msg = msg; this.fn = fn; this.id = id; }
+    /** What lasterr returns. [V] R2010a keeps the "Error using ==> fn" line in lasterr (the capture kit checks it: cases err_*). */
+    String lastText() { return fn != null ? "Error using ==> " + fn + "\n" + msg : msg; }
     String text() {
         StringBuilder t = new StringBuilder("??? ");
         if (fn != null) t.append("Error using ==> ").append(fn).append('\n');

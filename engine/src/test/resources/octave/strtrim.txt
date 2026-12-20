@@ -1,0 +1,13 @@
+% Derived from GNU Octave: scripts/strings/strtrim.m (GPL-3.0-or-later; see CREDITS.md)
+%%% strtrim#85
+assert (strtrim ('    abc  '), 'abc')
+%%% strtrim#86
+assert (strtrim ('  '), '')
+%%% strtrim#87
+assert (strtrim ('abc'), 'abc')
+%%% strtrim#88
+assert (strtrim (char (' abc   ', '   def   ')), ['abc  '; '  def'])
+%%% strtrim#89
+assert (strtrim ({' abc   '; '   def   '}), {'abc'; 'def'})
+%%% strtrim#90
+assert (strtrim ({' abc   ', {'   def   '}}), {'abc', {'def'}})

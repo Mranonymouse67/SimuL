@@ -32,6 +32,9 @@ final class Interp {
     static final class Scope {
         final Map<String, Value> v = new LinkedHashMap<>();
         final Set<String> g = new HashSet<>();
+        /** Names declared persistent in this call, and the function they belong to. */
+        final Set<String> p = new HashSet<>();
+        String fname = "";
         int nargin, nargout;
     }
     /** A user function, or a script when fn is null. */
@@ -54,6 +57,8 @@ final class Interp {
     private final Map<String, Unit> cache = new HashMap<>();
     private final Map<String, String[]> sources = new HashMap<>();
     private final Map<String, Value> globals = new HashMap<>();
+    /** Persistent variables, keyed "function/variable". */
+    private final Map<String, Value> persist = new HashMap<>();
     final Scope base = new Scope();
     private final List<Scope> stack = new ArrayList<>();
     private final List<EndCtx> ends = new ArrayList<>();
@@ -75,14 +80,24 @@ final class Interp {
     Scope scope() { return stack.get(stack.size() - 1); }
     /** The base workspace (the one the Command Window works in). */
     Map<String, Value> baseVariables() { return stack.get(0).v; }
-    Value get(Scope sc, String n) { return sc.g.contains(n) ? globals.get(n) : sc.v.get(n); }
-    private void set(Scope sc, String n, Value v) { (sc.g.contains(n) ? globals : sc.v).put(n, v); }
+    Value get(Scope sc, String n) {
+        if (sc.g.contains(n)) return globals.get(n);
+        if (sc.p.contains(n)) return persist.get(sc.fname + "/" + n);
+        return sc.v.get(n);
+    }
+    private void set(Scope sc, String n, Value v) {
+        if (sc.g.contains(n)) globals.put(n, v);
+        else if (sc.p.contains(n)) persist.put(sc.fname + "/" + n, v);
+        else sc.v.put(n, v);
+    }
     private void show(String name, Value v) { write(display.show(name, v)); }
     void setFile(String name, String source) {
         files.put(name, source);
-        cache.remove(name.endsWith(".m") ? name.substring(0, name.length() - 2) : name);
+        String base0 = name.endsWith(".m") ? name.substring(0, name.length() - 2) : name;
+        cache.remove(base0);
+        persist.keySet().removeIf(k -> k.startsWith(base0 + "/")); // redefining a function resets its persistents
     }
-    void clearFunctions() { cache.clear(); }
+    void clearFunctions() { cache.clear(); persist.clear(); }
 
     // ---- entry points
     void execText(String src) {
@@ -192,7 +207,7 @@ final class Interp {
             case "try":
                 try { block(st.body, sc); }
                 catch (MError e) {
-                    lastError = e.msg;
+                    lastError = e.lastText();
                     if (st.s != null) {
                         Struct s = new Struct();
                         s.f.put("message", Mat.str(e.msg)); s.f.put("identifier", Mat.str(e.id)); s.f.put("stack", new Struct());
@@ -203,6 +218,10 @@ final class Interp {
                 break;
             case "global":
                 for (String n : st.names) { sc.g.add(n); globals.putIfAbsent(n, Mat.empty()); }
+                break;
+            case "persistent":
+                if (sc == base) throw new MError("Persistent variables can only be declared inside a function.", "persistent");
+                for (String n : st.names) { sc.p.add(n); sc.v.remove(n); persist.putIfAbsent(sc.fname + "/" + n, Mat.empty()); }
                 break;
             default:
                 break;
@@ -259,6 +278,7 @@ final class Interp {
             }
             if (!last) throw new MError("Struct/cell array element chains are not supported in this build.");
             if (rhs instanceof Mat && rhs.r == 0 && rhs.c == 0 && cur != null && ((Mat) rhs).type != Mat.LOGICAL) return Ops.delete(cur, args);
+            if (cur instanceof CellA && rhs instanceof CellA && rhs.size() != 1) return Ops.cellParenSet(cur, args, (CellA) rhs);
             if (cur instanceof CellA)
                 return Ops.cellSet(cur, args, rhs instanceof CellA && rhs.size() == 1 ? ((CellA) rhs).v[0] : rhs);
             if (rhs instanceof Struct || rhs instanceof StructA || cur instanceof Struct || cur instanceof StructA)
@@ -490,6 +510,9 @@ final class Interp {
         return src;
     }
 
+    /** Current folder (used by diary and delete). */
+    File cwdDir() { return cwd; }
+
     boolean hasFile(String name) { return lookup(name) != null; }
 
     private Unit lookup(String name) {
@@ -530,6 +553,7 @@ final class Interp {
         if (args.length > params.size() && !varIn) throw new MError("Too many input arguments.", name);
         if (nargout > Math.max(outs.size(), 1) && !varOut) throw new MError("Too many output arguments.", name);
         Scope sc = new Scope();
+        sc.fname = name;
         sc.nargin = args.length; sc.nargout = nargout;
         int fixed = varIn ? params.size() - 1 : params.size();
         for (int i = 0; i < Math.min(fixed, args.length); i++) sc.v.put(params.get(i), args[i]);

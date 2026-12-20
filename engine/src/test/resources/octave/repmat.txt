@@ -1,0 +1,225 @@
+% Derived from GNU Octave: scripts/general/repmat.m (GPL-3.0-or-later; see CREDITS.md)
+%%% repmat#150
+x = [];
+ x = [1 2 3];
+assert (repmat (x, [3, 1]), repmat (x, 3, []))
+%%% repmat#151
+x = [];
+ x = [1 2 3];
+assert (repmat (x, [3, 1]), repmat (x, [], 3))
+%%% repmat#152
+x = [];
+ x = [1 2 3];
+assert (repmat (x, [1, 3]), repmat (x, [], [1, 3]))
+%%% repmat#153
+x = [];
+ x = [1 2 3];
+assert (repmat (x, [1, 3]), repmat (x, [1, 3], []))
+%%% repmat#154
+x = [];
+ x = [1 2 3];
+assert (repmat (x, [1 3]), repmat (x, [1 3; 3 3]))
+%%% repmat#155
+x = [];
+ x = [1 2 3];
+assert (repmat (x, [1 1 2]), repmat (x, [1 1; 1 3; 2 1]))
+%%% repmat#156
+x = [];
+ x = [1 2 3];
+assert (repmat (x, [1 3; 1 3], [1; 3]), repmat (x, [1 1 3]))
+%%% repmat#157
+x = [];
+ x = [1 2 3];
+assert (repmat (x, [1 1], 4), repmat (x, [1 3; 1 3], [1; 4]))
+%%% repmat#158
+x = [];
+ x = [1 2 3];
+assert (repmat (x, [1 1], 4), repmat (x, [1 3; 1 3], [1 2; 3 4]))
+%%% repmat#159
+x = [];
+ x = [1 2 3];
+assert (repmat (x, [1 1], 4), repmat (x, [1 1 4]))
+%%% repmat#160
+x = [];
+ x = [1 2 3];
+assert (repmat (x, [1 1], 4), repmat (x, 1, [1 4]))
+%%% repmat#165
+x = [];
+ x = [1 2;3 4];
+assert (repmat (x, [1 1]), repmat (x, 1))
+%%% repmat#166
+x = [];
+ x = [1 2;3 4];
+assert (repmat (x, [3 3]), repmat (x, 3))
+%%% repmat#167
+x = [];
+ x = [1 2;3 4];
+assert (repmat (x, [1 1]), repmat (x, 1, 1))
+%%% repmat#168
+x = [];
+ x = [1 2;3 4];
+assert (repmat (x, [1 3]), repmat (x, 1, 3))
+%%% repmat#169
+x = [];
+ x = [1 2;3 4];
+assert (repmat (x, [3 1]), repmat (x, 3, 1))
+%%% repmat#170
+x = [];
+ x = [1 2;3 4];
+assert (repmat (x, [3 3]), repmat (x, 3, 3))
+%%% repmat#171
+x = [];
+ x = [1 2;3 4];
+assert (repmat (pi, [1,2,3,4]), repmat (pi, 1,2,3,4))
+%%% repmat#177
+x = [];
+r = [];
+ x = [ 65 ];
+ r = kron (ones (2,2), x);
+assert (r, repmat (x, [2 2]))
+%%% repmat#178
+x = [];
+r = [];
+ x = [ 65 ];
+ r = kron (ones (2,2), x);
+assert (char (r), repmat (char (x), [2 2]))
+%%% repmat#179
+x = [];
+r = [];
+ x = [ 65 ];
+ r = kron (ones (2,2), x);
+assert (int8 (r), repmat (int8 (x), [2 2]))
+%%% repmat#185
+x = [];
+r = [];
+ x = [ 65 66 67 ];
+ r = kron (ones (2,2), x);
+assert (r, repmat (x, [2 2]))
+%%% repmat#186
+x = [];
+r = [];
+ x = [ 65 66 67 ];
+ r = kron (ones (2,2), x);
+assert (char (r), repmat (char (x), [2 2]))
+%%% repmat#187
+x = [];
+r = [];
+ x = [ 65 66 67 ];
+ r = kron (ones (2,2), x);
+assert (int8 (r), repmat (int8 (x), [2 2]))
+%%% repmat#194
+x = [];
+r = [];
+ x = [ 65 66 67 ];
+ r = kron (ones (2,2), x);
+ r(:,:,2) = r(:,:,1);
+assert (r, repmat (x, [2 2 2]))
+%%% repmat#195
+x = [];
+r = [];
+ x = [ 65 66 67 ];
+ r = kron (ones (2,2), x);
+ r(:,:,2) = r(:,:,1);
+assert (char (r), repmat (char (x), [2 2 2]))
+%%% repmat#196
+x = [];
+r = [];
+ x = [ 65 66 67 ];
+ r = kron (ones (2,2), x);
+ r(:,:,2) = r(:,:,1);
+assert (int8 (r), repmat (int8 (x), [2 2 2]))
+%%% repmat#199
+x = [];
+r = [];
+ x = [ 65 66 67 ];
+ r = kron (ones (2,2), x);
+ r(:,:,2) = r(:,:,1);
+assert (sparse (4,4), repmat (sparse (2,2),[2 2]))
+%%% repmat#201
+x = [];
+r = [];
+ x = [ 65 66 67 ];
+ r = kron (ones (2,2), x);
+ r(:,:,2) = r(:,:,1);
+assert (size (repmat ('.', -1, 1)), [0, 1])
+%%% repmat#202
+x = [];
+r = [];
+ x = [ 65 66 67 ];
+ r = kron (ones (2,2), x);
+ r(:,:,2) = r(:,:,1);
+assert (size (repmat ('.', 1, -1)), [1, 0])
+%%% repmat#204
+x = [];
+r = [];
+ x = [ 65 66 67 ];
+ r = kron (ones (2,2), x);
+ r(:,:,2) = r(:,:,1);
+assert (size (repmat (1, [1, 0])), [1, 0])
+%%% repmat#205
+x = [];
+r = [];
+ x = [ 65 66 67 ];
+ r = kron (ones (2,2), x);
+ r(:,:,2) = r(:,:,1);
+assert (size (repmat (1, [5, 0])), [5, 0])
+%%% repmat#206
+x = [];
+r = [];
+ x = [ 65 66 67 ];
+ r = kron (ones (2,2), x);
+ r(:,:,2) = r(:,:,1);
+assert (size (repmat (1, [0, 1])), [0, 1])
+%%% repmat#207
+x = [];
+r = [];
+ x = [ 65 66 67 ];
+ r = kron (ones (2,2), x);
+ r(:,:,2) = r(:,:,1);
+assert (size (repmat (1, [0, 5])), [0, 5])
+%%% repmat#209
+x = [];
+r = [];
+ x = [ 65 66 67 ];
+ r = kron (ones (2,2), x);
+ r(:,:,2) = r(:,:,1);
+assert (size (repmat (ones (0, 3), [2 3])), [0 9])
+%%% repmat#210
+x = [];
+r = [];
+ x = [ 65 66 67 ];
+ r = kron (ones (2,2), x);
+ r(:,:,2) = r(:,:,1);
+assert (size (repmat (ones (0, 0, 3), [2 3])), [0 0 3])
+%%% repmat#214
+x = [];
+ x = struct ('a', [], 'b', []);
+assert (size (repmat (x, [1, 0])), [1, 0])
+%%% repmat#215
+x = [];
+ x = struct ('a', [], 'b', []);
+assert (size (repmat (x, [5, 0])), [5, 0])
+%%% repmat#216
+x = [];
+ x = struct ('a', [], 'b', []);
+assert (size (repmat (x, [0, 1])), [0, 1])
+%%% repmat#217
+x = [];
+ x = struct ('a', [], 'b', []);
+assert (size (repmat (x, [0, 5])), [0, 5])
+%%% repmat#219
+x = [];
+ x = struct ('a', [], 'b', []);
+assert (size (repmat ({1}, [1, 0])), [1, 0])
+%%% repmat#220
+x = [];
+ x = struct ('a', [], 'b', []);
+assert (size (repmat ({1}, [5, 0])), [5, 0])
+%%% repmat#221
+x = [];
+ x = struct ('a', [], 'b', []);
+assert (size (repmat ({1}, [0, 1])), [0, 1])
+%%% repmat#222
+x = [];
+ x = struct ('a', [], 'b', []);
+assert (size (repmat ({1}, [0, 5])), [0, 5])

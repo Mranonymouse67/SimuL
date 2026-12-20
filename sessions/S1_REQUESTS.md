@@ -1,0 +1,5 @@
+# S1 requests for files S1 does not own
+
+1. **Oracle (`reference-python/`, S5):** `conv` always returns a row; the engine now returns the orientation of the longer input (tie: the second input). Update the oracle's `conv` and add `residue`, `polyint(p,k)`, `polyfit`/`polyval` with `S`/`mu`/`delta`, `interp1` (nearest, linear, spline, pchip, extrap), `spline`, `pchip`, `trapz`/`cumtrapz` matrix forms, `optimset`/`odeset` so the oracle can cross-check them. Reference values for each are in `engine/src/test/resources/extras_S1.txt` (computed with NumPy/SciPy).
+2. **`tools/octave_extract.py` and `OctaveRunner.java` (S5 at merge):** S1 changed both (see the report). After merging, regenerate the S2 and S3 case files with the new extractor (`python3 tools/octave_extract.py --octave DIR --control DIR`) and re-pin their `octave_pass/` files; their case counts and ids will change a little.
+3. **`ControlLib.java`:** `ode45`/`ode23` are registered there. S1 wraps them from `PortNumerics` (installed later). Nothing to change there.

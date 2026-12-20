@@ -1,0 +1,77 @@
+% Derived from GNU Octave: scripts/optimization/fzero.m (GPL-3.0-or-later; see CREDITS.md)
+%@file terminate_outputfcn1.m
+function stop = terminate_outputfcn1 (x, optv, state)
+  stop = true;
+end
+%@end
+%@file terminate_outputfcn2.m
+function stop = terminate_outputfcn2 (x, optv, state)
+  stop = false;
+  if (strcmp (state, 'iter'))
+    stop = true;
+  end
+end
+%@end
+%%% fzero#539
+opt0 = [];
+ opt0 = optimset ('tolx', 0);
+assert (fzero (@cos, [0, 3], opt0), pi/2, 10*eps)
+%%% fzero#540
+opt0 = [];
+ opt0 = optimset ('tolx', 0);
+assert (fzero (@(x) x^(1/3) - 1e-8, [0,1], opt0), 1e-24, 1e-22*eps)
+%%% fzero#542
+opt0 = [];
+ opt0 = optimset ('tolx', 0);
+assert (fzero (@ (x) x, 0), 0)
+%%% fzero#543
+opt0 = [];
+ opt0 = optimset ('tolx', 0);
+assert (fzero (@ (x) x + 1, 0), -1)
+%%% fzero#548
+optsilent = [];
+ optsilent = optimset ('Display', 'none');
+ %# Code 1 : Algorithm converged
+ [~, ~, info] = fzero (@(x) x.^2 - 4, [1, 3], optsilent);
+ assert (info, 1);
+%%% fzero#553
+optsilent = [];
+ optsilent = optimset ('Display', 'none');
+ %# Code 0 : Maximum iterations exceeded
+ opts = optimset (optsilent, 'MaxIter', 1);
+ [~, ~, info] = fzero (@sin, [-2, 1], opts);
+ assert (info, 0);
+ clear opts
+ opts = optimset (optsilent, 'MaxFunEvals', 1);
+ [~, ~, info] = fzero (@sin, [-2, 1], opts);
+ assert (info, 0);
+%%% fzero#572
+optsilent = [];
+ optsilent = optimset ('Display', 'none');
+ %# Code -1 : Algorithm terminated by OutputFcn in 'init' state
+ opts = optimset (optsilent, 'OutputFcn', @terminate_outputfcn1);
+ [x, fval, info, output] = fzero (@sin, [-2, 1], opts);
+ assert (info, -1);
+ assert (x, NaN);
+ assert (fval, NaN);
+ assert (output.iterations, 0);
+%%% fzero#580
+optsilent = [];
+ optsilent = optimset ('Display', 'none');
+ %# Code -1 : Algorithm terminated by OutputFcn in 'iter' state
+ opts = optimset (optsilent, 'OutputFcn', @terminate_outputfcn2);
+ [x, fval, info, output] = fzero (@sin, [-2, 1], opts);
+ assert (info, -1);
+ assert (output.iterations, 1);
+%%% fzero#587
+optsilent = [];
+ optsilent = optimset ('Display', 'none');
+ %# Code -5 : Algorithm converged to a singular point
+ [~, ~, info] = fzero (@(x) 1./x, [-1, 1], optsilent);
+ assert (info, -5);
+%%% fzero#592
+optsilent = [];
+ optsilent = optimset ('Display', 'none');
+ %# Code -6 : No valid initial bracking found
+ [~, ~, info] = fzero (@(x) x.^2 + 1, 0, optsilent);
+ assert (info, -6);

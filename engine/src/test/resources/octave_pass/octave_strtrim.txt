@@ -1,0 +1,5 @@
+octave/strtrim#85
+octave/strtrim#86
+octave/strtrim#87
+octave/strtrim#88
+octave/strtrim#89

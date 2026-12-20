@@ -278,10 +278,13 @@ final class Linalg {
         for (int i = 0; i < x.length; i++) s += x[i] * y[i];
         return s;
     }
-    static int rank(Mat m) {
+    static int rank(Mat m) { return rank(m, Double.NaN); }
+    /** Rank by singular values above tol (default: max(size) * eps(norm), as in MATLAB). */
+    static int rank(Mat m, double tol) {
         double[] s = singular(m);
+        if (Double.isNaN(tol)) tol = Math.max(m.r, m.c) * Math.ulp(s[0]);
         int k = 0;
-        for (double d : s) if (d > Math.max(m.r, m.c) * Math.ulp(s[0])) k++;
+        for (double d : s) if (d > tol) k++;
         return k;
     }
 

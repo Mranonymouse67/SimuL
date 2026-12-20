@@ -1,0 +1,37 @@
+% Derived from GNU Octave: scripts/general/cell2mat.m (GPL-3.0-or-later; see CREDITS.md)
+%%% cell2mat#100
+assert (cell2mat ({}), [])
+%%% cell2mat#101
+assert (cell2mat ([]), [])
+%%% cell2mat#102
+assert (cell2mat (cell (2,0)), zeros (2,0))
+%%% cell2mat#103
+ C = {[1], [2 3 4]; [5; 9], [6 7 8; 10 11 12]};
+ D = C; D(:,:,2) = C;
+ E = [1 2 3 4; 5 6 7 8; 9 10 11 12];
+ F = E; F(:,:,2) = E;
+ assert (cell2mat (C), E);
+ assert (cell2mat (D), F);
+%%% cell2mat#110
+ m = rand (10) + i * rand (10);
+ c = mat2cell (m, [1 2 3 4], [4 3 2 1]);
+ assert (cell2mat (c), m);
+%%% cell2mat#114
+ m = int8 (256*rand (4, 5, 6, 7, 8));
+ c = mat2cell (m, [1 2 1], [1 2 2], [3 1 1 1], [4 1 2], [3 1 4]);
+ assert (cell2mat (c), m);
+%%% cell2mat#118
+ m = {1, 2, 3};
+ assert (cell2mat (mat2cell (m, 1, [1 1 1])), m);
+%%% cell2mat#123
+assert (cell2mat ({{'foo', 'bar', 'qux'}}), {'foo', 'bar', 'qux'})
+%%% cell2mat#124
+assert (cell2mat ({{'foo'}, {'bar', 'qux'}}), {'foo', 'bar', 'qux'})
+%%% cell2mat#125
+assert (cell2mat ({{'foo'}; {'bar'; 'qux'}}), {'foo'; 'bar'; 'qux'})
+%%% cell2mat#126
+assert (cell2mat ({{'foo', 'lol'}; {'bar', 'qux'}}),
+        {'foo', 'lol'; 'bar', 'qux'})
+%%% cell2mat#130
+assert (cell2mat ({'foo', 'lol'; 'bar', 'qux'}),
+        reshape ('fboaorlqoulx', [2 6]))

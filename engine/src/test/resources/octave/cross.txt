@@ -1,0 +1,41 @@
+% Derived from GNU Octave: scripts/linear-algebra/cross.m (GPL-3.0-or-later; see CREDITS.md)
+%%% cross#143
+ x = [1, 0, 0];
+ y = [0, 1, 0];
+ r = [0, 0, 1];
+ assert (cross (x, y), r, eps);
+%%% cross#149
+ x = [1, 2, 3];
+ y = [4, 5, 6];
+ r = [(2*6-3*5), (3*4-1*6), (1*5-2*4)];
+ assert (cross (x, y), r, eps);
+%%% cross#155
+ x = [1, 0, 0; 0, 1, 0; 0, 0, 1];
+ y = [0, 1, 0; 0, 0, 1; 1, 0, 0];
+ r = [0, 0, 1; 1, 0, 0; 0, 1, 0];
+ assert (cross (x, y, 2), r, eps);
+ assert (cross (x, y, 1), -r, eps);
+%%% cross#162
+ x = [1, 0, 0; 0, 1, 0; 0, 0, 1];
+ x = cat (3, x, x);
+ y = [0, 1, 0; 0, 0, 1; 1, 0, 0];
+ y = cat (3, y, y);
+ r = [0, 0, 1; 1, 0, 0; 0, 1, 0];
+ r = cat (3, r, r);
+ assert (cross (x, y, 2), r, eps);
+ assert (cross (x, y, 1), -r, eps);
+ fail ('cross (x, y, 3)', 'X and Y must have three elements');
+%%% cross#174
+ x = [1, 0, 0];
+ y = [0, 1, 0];
+ r = [0, 0, 1];
+ warning ('off', 'all', 'local');
+ assert (cross (x, y), r, eps);
+ assert (cross (x', y'), r', eps);
+ assert (cross (x', y), r, eps);
+ assert (cross (x, y'), r, eps);
+%%% cross#207
+ x = cat (3, [1, 1, 1]', [1, 1, 1]');
+ y = cat (3, [1, 0, 0], [1, 0, 0]);
+ fail ('cross (x, y)', 'X and Y must have the same dimensions');
+ fail ('cross (y, x)', 'X and Y must have the same dimensions');

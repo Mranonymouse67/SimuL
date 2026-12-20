@@ -35,6 +35,12 @@ final class Values {
             for (double d : re) b.append((char) Math.round(d));
             return b.toString();
         }
+        /** Row i of a char matrix as text (a char matrix is stored column-major like every Mat). */
+        String rowString(int i) {
+            StringBuilder b = new StringBuilder();
+            for (int j = 0; j < c; j++) b.append((char) Math.round(re[j * r + i]));
+            return b.toString();
+        }
         double im(int i) { return im == null ? 0 : im[i]; }
         /** Drop an all-zero imaginary part. */
         Mat simplify() {

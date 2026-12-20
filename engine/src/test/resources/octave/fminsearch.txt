@@ -1,0 +1,42 @@
+% Derived from GNU Octave: scripts/optimization/fminsearch.m (GPL-3.0-or-later; see CREDITS.md)
+%%% fminsearch#543
+assert (fminsearch (@sin, 3, optimset ('MaxIter', 30)), 3*pi/2, 1e-4)
+%%% fminsearch#548
+ x = fminsearch (@sin, 3, optimset ('MaxIter', 3, 'Display', 'none'));
+ assert (x, 4.8750, 1e-4);
+ x = fminsearch (@sin, 3, optimset ('MaxFunEvals', 18, 'Display', 'none'));
+ assert (x, 4.7109, 1e-4);
+%%% fminsearch#554
+ problem.objective = @sin;
+ problem.x0 = 3;
+ problem.solver = 'fminsearch';
+ problem.options = optimset ('MaxIter', 3, 'Display', 'none');
+ x = fminsearch (problem);
+ assert (x, 4.8750, 1e-4);
+ problem.options = optimset ('MaxFunEvals', 18, 'Display', 'none');
+ x = fminsearch (problem);
+ assert (x, 4.7109, 1e-4);
+%%% fminsearch#565
+ c = 1.5;
+ assert (fminsearch (@(x) x(1).^2 + c*x(2).^2, [1;1]), [0;0], 1e-4);
+%%% fminsearch#570
+ options = optimset ('Display', 'none', 'TolX', 1e-4, 'TolFun', 1e-7);
+ [x, fval, exitflag, output] = fminsearch (@sin, 3, options);
+ assert (x, 3*pi/2, options.TolX);
+ assert (fval, -1, options.TolFun);
+ assert (exitflag, 1);
+ assert (isstruct (output));
+ assert (isfield (output, 'iterations') && isnumeric (output.iterations)
+         && isscalar (output.iterations) && output.iterations > 0);
+ assert (isfield (output, 'funcCount') && isnumeric (output.funcCount)
+         && isscalar (output.funcCount) && output.funcCount > 0);
+ assert (isfield (output, 'algorithm') && ischar (output.algorithm));
+ assert (isfield (output, 'message') && ischar (output.message));
+%%% fminsearch#596
+ problem.objective = @sin;
+ problem.x0 = 3;
+ problem.solver = 'foo';
+ fail ('fminsearch (problem)','problem.solver must be set to');
+%%% fminsearch#603
+ fail ('fminsearch (@(x, c) x(1).^2 + c*x(2).^2, [1;1], [], 1.5)', 'Invalid call');
+ fail ('fminsearch (@(x, c) c(1)*x(1).^2 + c(2)*x(2).^2, [1;1], optimset (''Display'', ''none''), [1 1.5])', 'Invalid call');

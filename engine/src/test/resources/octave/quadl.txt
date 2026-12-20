@@ -1,0 +1,20 @@
+% Derived from GNU Octave: scripts/general/quadl.m (GPL-3.0-or-later; see CREDITS.md)
+%%% quadl#180
+assert (quadl (@(x) sin (x), 0, pi), 2, 1e-6)
+%%% quadl#183
+assert (quadl (@(x) sin (3*x).*cosh (x).*sinh (x),10,15, 1e-3),
+        2.588424538641647e+10, 1e-3)
+%%% quadl#187
+assert (quadl (@(x,a,b) sin (a + b*x), 0, 1, [], [], 2, 3),
+        cos (2)/3 - cos (5)/3, 1e-6)
+%%% quadl#191
+ [q, nfev1] = quadl (@(x) sin (2 + 3*x).^2, 0, 10, 0.5, []);
+ assert (q, (60 + sin (4) - sin (64))/12, 0.5);
+ [q, nfev2] = quadl (@(x) sin (2 + 3*x).^2, 0, 10, 0.1, []);
+ assert (q, (60 + sin (4) - sin (64))/12, 0.1);
+ assert (nfev2 > nfev1);
+%%% quadl#198
+% test single input/output
+ assert (class (quadl (@sin, 0, 1)), 'double');
+ assert (class (quadl (@sin, single (0), 1)), 'single');
+ assert (class (quadl (@sin, 0, single (1))), 'single');

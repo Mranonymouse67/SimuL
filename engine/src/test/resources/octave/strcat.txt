@@ -1,0 +1,39 @@
+% Derived from GNU Octave: scripts/strings/strcat.m (GPL-3.0-or-later; see CREDITS.md)
+%%% strcat#133
+assert (strcat ('ab ', 'ab '), 'abab')
+%%% strcat#134
+assert (strcat ({'ab '}, 'ab '), {'ab ab'})
+%%% strcat#135
+assert (strcat ('ab ', {'ab '}), {'abab '})
+%%% strcat#136
+assert (strcat ({'ab '}, {'ab '}), {'ab ab '})
+%%% strcat#137
+assert (strcat ('', 'ab'), 'ab')
+%%% strcat#138
+assert (strcat ('', {'ab'}, {''}), {'ab'})
+%%% strcat#140
+assert (strcat (['ab ';'cde'], ['ab ';'cde']), ['abab  ';'cdecde'])
+%%% strcat#143
+assert (strcat ('foo', 'bar'), 'foobar')
+%%% strcat#144
+assert (strcat (['a '; 'bb'], ['foo'; 'bar']), ['afoo '; 'bbbar'])
+%%% strcat#147
+assert (strcat ('a', {'bc', 'de'}, 'f'), {'abcf', 'adef'})
+%%% strcat#150
+assert (strcat (['a'; 'b'], 'c'), ['ac'; 'bc'])
+%%% strcat#153
+assert (all (strcmp (strcat ({'a', 'bb'}, 'ccc'), {'accc', 'bbccc'})))
+%%% strcat#154
+assert (all (strcmp (strcat ('a', {'bb', 'ccc'}), {'abb', 'accc'})))
+%%% strcat#157
+assert (strcat ('foo    '), 'foo')
+%%% strcat#158
+assert (strcat ({'foo'}), {'foo'})
+%%% strcat#160
+assert (strcat (1), char (1))
+%%% strcat#161
+assert (strcat (1, 2), strcat (char (1), char (2)))
+%%% strcat#162
+assert (strcat ('', 2), strcat ([], char (2)))
+%%% strcat#164
+assert (strcat (), '')

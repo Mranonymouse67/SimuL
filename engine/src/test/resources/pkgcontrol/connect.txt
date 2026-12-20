@@ -1,0 +1,41 @@
+% Derived from Octave Control Package: inst/@lti/connect.m (GPL-3.0-or-later; see CREDITS.md)
+%%% connect#276
+T = [];
+Texp = [];
+ P = Boeing707;
+ I = ss (-eye (2));
+ I.inname = P.outname;
+ I.outname = P.inname;
+ T = connect (P, I, P.inname, P.outname);
+ Texp = feedback (P);
+assert (T.a, Texp.a, 1e-4);
+%%% connect#277
+T = [];
+Texp = [];
+ P = Boeing707;
+ I = ss (-eye (2));
+ I.inname = P.outname;
+ I.outname = P.inname;
+ T = connect (P, I, P.inname, P.outname);
+ Texp = feedback (P);
+assert (T.b, Texp.b, 1e-4);
+%%% connect#278
+T = [];
+Texp = [];
+ P = Boeing707;
+ I = ss (-eye (2));
+ I.inname = P.outname;
+ I.outname = P.inname;
+ T = connect (P, I, P.inname, P.outname);
+ Texp = feedback (P);
+assert (T.c, Texp.c, 1e-4);
+%%% connect#279
+T = [];
+Texp = [];
+ P = Boeing707;
+ I = ss (-eye (2));
+ I.inname = P.outname;
+ I.outname = P.inname;
+ T = connect (P, I, P.inname, P.outname);
+ Texp = feedback (P);
+assert (T.d, Texp.d, 1e-4);

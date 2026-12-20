@@ -1,0 +1,28 @@
+% Derived from GNU Octave: scripts/general/logspace.m (GPL-3.0-or-later; see CREDITS.md)
+%%% logspace#100
+ x1 = logspace (1, 2);
+ x2 = logspace (1, 2, 10.1);
+ x3 = logspace (1, -2, 10);
+ x4 = logspace (1, pi, 10);
+ assert (size (x1) == [1, 50]);
+ assert (abs (x1(1) - 10) < eps);
+ assert (abs (x1(50) - 100) < eps);
+ assert (size (x2) == [1, 10]);
+ assert (abs (x2(1) - 10) < eps);
+ assert (abs (x2(10) - 100) < eps);
+ assert (size (x3) == [1, 10]);
+ assert (abs (x3(1) - 10) < eps);
+ assert (abs (x3(10) - 0.01) < eps);
+ assert (size (x4) == [1, 10]);
+ assert (abs (x4(1) - 10) < eps);
+ assert (abs (x4(10) - pi) < sqrt (eps));
+%%% logspace#119
+assert (logspace (Inf, Inf, 3), [Inf, Inf, Inf])
+%%% logspace#120
+assert (logspace (-Inf, Inf, 3), [0, 1, Inf])
+%%% logspace#137
+assert (logspace (Inf, -Inf, 3), [Inf, 1, 0])
+%%% logspace#138
+assert (logspace (-Inf, 0, 3), [0, NaN, 1])
+%%% logspace#139
+assert (logspace (Inf, 0, 3), [Inf, NaN, 1])

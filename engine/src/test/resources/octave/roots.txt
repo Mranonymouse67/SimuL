@@ -1,0 +1,17 @@
+% Derived from GNU Octave: scripts/polynomial/roots.m (GPL-3.0-or-later; see CREDITS.md)
+%%% roots#127
+ p = [poly([3 3 3 3]), 0 0 0 0];
+ r = sort (roots (p));
+ assert (r, [0; 0; 0; 0; 3; 3; 3; 3], 0.001);
+%%% roots#132
+assert (isempty (roots ([])))
+%%% roots#133
+assert (isempty (roots ([0 0])))
+%%% roots#134
+assert (isempty (roots (1)))
+%%% roots#135
+assert (roots ([1, -6, 11, -6]), [3; 2; 1], sqrt (eps))
+%%% roots#137
+assert (roots ([1e-200, -1e200, 1]), 1e-200)
+%%% roots#138
+assert (roots ([1e-200, -1e200 * 1i, 1]), -1e-200 * 1i)

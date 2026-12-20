@@ -1,0 +1,11 @@
+% Derived from GNU Octave: scripts/polynomial/polyint.m (GPL-3.0-or-later; see CREDITS.md)
+%%% polyint#70
+ A = [3, 2, 1];
+ assert (polyint (A), polyint (A,0));
+ assert (polyint (A), polyint (A'));
+ assert (polyint (A), [1, 1, 1, 0]);
+ assert (polyint (A,1), ones (1,4));
+%%% polyint#77
+ A = ones (1,8);
+ B = [length(A):-1:1];
+ assert (polyint (A), [1./B, 0]);

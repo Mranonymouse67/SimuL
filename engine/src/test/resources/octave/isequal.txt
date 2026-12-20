@@ -1,0 +1,448 @@
+% Derived from GNU Octave: scripts/general/isequal.m (GPL-3.0-or-later; see CREDITS.md)
+%%% isequal#324
+assert (isequal ([], []), true)
+%%% isequal#325
+assert (isequal ([], 1), false)
+%%% isequal#326
+assert (isequal ([], [], 1), false)
+%%% isequal#327
+assert (isequal ([], 1, []), false)
+%%% isequal#328
+assert (isequal (1, [], []), false)
+%%% isequal#331
+assert (isequal ([1,2,3,4], [1,2,3,4]), true)
+%%% isequal#332
+assert (isequal ([1;2;3;4], [1;2;3;4]), true)
+%%% isequal#333
+assert (isequal ([1,2,3,4], [1;2;3;4]), false)
+%%% isequal#334
+assert (isequal ([1,2,3,4], [1,2;3,4]), false)
+%%% isequal#335
+assert (isequal ([1,2,3,4], [1,3;2,4]), false)
+%%% isequal#336
+assert (isequal ([1,2,3,4], [1,2,3,4], [1,2,3,4]), true)
+%%% isequal#337
+assert (isequal ([1;2;3;4], [1;2;3;4], [1;2;3;4]), true)
+%%% isequal#338
+assert (isequal ([1,2,3,4], [1,2,3,4], [1;2;3;4]), false)
+%%% isequal#339
+assert (isequal ([1,2,3,4], [1,2,3,4], [1,2;3,4]), false)
+%%% isequal#340
+assert (isequal ([1,2,3,4], [1,2,3,4], [1,3;2,4]), false)
+%%% isequal#343
+ A = 1:8;
+ B = reshape (A, 2, 2, 2);
+ assert (isequal (A, B), false);
+ assert (isequal (A, A, B), false);
+%%% isequal#348
+ A = reshape (1:8, 2, 2, 2);
+ B = A;
+ assert (isequal (A, B), true);
+ assert (isequal (A, A, B), true);
+%%% isequal#353
+ A = reshape (1:8, 2, 4);
+ B = reshape (A, 2, 2, 2);
+ assert (isequal (A, B), false);
+ assert (isequal (A, A, B), false);
+%%% isequal#360
+assert (isequal ('a', 'a'), true)
+%%% isequal#361
+assert (isequal ('a', 'a', 'a'), true)
+%%% isequal#362
+assert (isequal ('abab', ['a', 'b', 'a', 'b']), true)
+%%% isequal#363
+assert (isequal ('abab', 'abab', ['a', 'b', 'a', 'b']), true)
+%%% isequal#364
+assert (isequal (['a','b','c','d'], ['a','b','c','d']), true)
+%%% isequal#365
+assert (isequal (['a','b','c','d'], ['a','b','c','d'], ['a','b','c','d']),
+        true)
+%%% isequal#367
+assert (isequal (['test   ';'strings'], ['test   ';'strings']), true)
+%%% isequal#368
+assert (isequal (['test   ';'strings'], ['test   ';'strings'],
+                 ['test   ';'strings']), true)
+%%% isequal#370
+assert (isequal (['a','b','c','d'], ['a';'b';'c';'d']), false)
+%%% isequal#371
+assert (isequal (['a','b','c','d'], ['a','b','c','d'], ['a';'b';'c';'d']),
+        false)
+%%% isequal#375
+assert (isequal (false, 0))
+%%% isequal#376
+assert (isequal (char (0), 0))
+%%% isequal#377
+assert (isequal (false, logical (0), char (0),
+                 int8 (0), int16 (0), int32 (0), int64 (0),
+                 uint8 (0), uint16 (0), uint32 (0), uint64 (0),
+                 double (0), single (0),
+                 double (complex (0,0)), single (complex (0,0)),
+                 sparse (false), sparse (logical (0)),
+                 sparse (double (0)), sparse (single (0)),
+                 sparse (double (complex (0,0))),
+                 sparse (single (complex (0,0)))),
+        true)
+%%% isequal#387
+assert (isequal (true, logical (1), char (1),
+                 int8 (1), int16 (1), int32 (1), int64 (1),
+                 uint8 (1), uint16 (1), uint32 (1), uint64 (1),
+                 double (1), single (1),
+                 double (complex (1,0)), single (complex (1,0)),
+                 sparse (true), sparse (logical (1)),
+                 sparse (double (1)), sparse (single (1)),
+                 sparse (double (complex (1,0))),
+                 sparse (single (complex (1,0)))),
+        true)
+%%% isequal#399
+assert (isequal (struct ([]), struct ([])), true)
+%%% isequal#400
+assert (isequal (struct ([]), struct ([]), struct ([])), true)
+%%% isequal#401
+assert (isequal (struct ('a',1), struct ('a',1)), true)
+%%% isequal#402
+assert (isequal (struct ('a',1), struct ('a',1), struct ('a',1)), true)
+%%% isequal#403
+assert (isequal (struct ('a',1), struct ('a',2)), false)
+%%% isequal#404
+assert (isequal (struct ('a',1), struct ('a',1), struct ('a',2)), false)
+%%% isequal#405
+assert (isequal (struct ('a',1), struct ('a',1,'b',2)), false)
+%%% isequal#406
+assert (isequal (struct ('a',1), struct ('a',1),struct ('a',1,'b',2)), false)
+%%% isequal#407
+assert (isequal (struct ('a',1), struct ('b',1)), false)
+%%% isequal#408
+assert (isequal (struct ('a',1), struct ('a',1), struct ('b',1)), false)
+%%% isequal#409
+assert (isequal (struct ('a',1,'b',2), struct ('a',1,'b',2)), true)
+%%% isequal#410
+assert (isequal (struct ('a',1,'b',2), struct ('a',1,'b',2),
+                 struct ('a',1,'b',2)), true)
+%%% isequal#412
+assert (isequal (struct ('a',1,'b',2), struct ('b',2,'a',1)), true)
+%%% isequal#413
+assert (isequal (struct ('a',1,'b',2), struct ('a',1,'b',2),
+                 struct ('b',2,'a',1)), true)
+%%% isequal#415
+assert (isequal (struct ('a','abc','b',2), struct ('a','abc','b',2)), true)
+%%% isequal#416
+assert (isequal (struct ('a','abc','b',2), struct ('a','abc','b',2),
+                 struct ('a','abc','b',2)), true)
+%%% isequal#420
+ x.a = 'a1';
+ x.b.a = 'ba1';
+ x.b.b = 'bb1';
+ assert (isequal (x, x), true);
+ assert (isequal (x, x, x), true);
+ y = x;
+ y.b.b = 'bb2';
+ assert (isequal (x, y), false);
+ assert (isequal (x, x, y), false);
+ y = x;
+ y.b = rmfield (y.b, 'b');
+ y.b.b.a = 'bba1';
+ assert (isequal (x, y), false);
+ assert (isequal (x, x, y), false);
+%%% isequal#437
+ x(1).a = 'A';
+ x(2).a = magic (3);
+ assert (isequal (x, x), true);
+ assert (isequal (x, x, x), true);
+ y = x;
+ y(2).a = { magic(3) };
+ assert (isequal (x, y), false);
+ assert (isequal (x, x, y), false);
+%%% isequal#448
+assert (isequal (cell (1,1), cell (1,1)), true)
+%%% isequal#449
+assert (isequal (cell (1,1), cell (1,2)), false)
+%%% isequal#450
+assert (isequal ({'a','b';'c','d'}, {'a','b';'c','d'}), true)
+%%% isequal#451
+assert (isequal ({'a','b';'c','d'}, {'a','b';'c','d'}, {'a','b';'c','d'}),
+                 true)
+%%% isequal#453
+assert (isequal ({'a','b','c','d'}, {'a';'b';'c';'d'}), false)
+%%% isequal#454
+assert (isequal ({'a','b','c','d'}, {'a','b','c','d'}, {'a';'b';'c';'d'}),
+        false)
+%%% isequal#456
+assert (isequal (['a','b','c','d'], {'a','b','c','d'}), false)
+%%% isequal#457
+assert (isequal (['a','b','c','d'], ['a','b','c','d'], {'a','b','c','d'}),
+        false)
+%%% isequal#459
+ x = { ['ab'; 'cd'] ; ['ef'; 'gh'] };
+ assert (isequal (x, x), true);
+ assert (isequal (x, x, x), true);
+ y = x;
+ y(2) = ['ef'; 'gH'];
+ assert (isequal (x, y), false);
+ assert (isequal (x, x, y), false);
+%%% isequal#469
+assert (isequal (cell (1,1), cell (1,1)), true)
+%%% isequal#470
+assert (isequal (cell (1,1), cell (1,1), cell (1,1)), true)
+%%% isequal#471
+assert (isequal (cell (1,1), cell (1,2)), false)
+%%% isequal#472
+assert (isequal (cell (1,1), cell (1,1), cell (1,2)), false)
+%%% isequal#473
+assert (isequal ({'a',1}, {'a',1}), true)
+%%% isequal#474
+assert (isequal ({'a',1}, {'a',1}, {'a',1}), true)
+%%% isequal#475
+assert (isequal ({'a',1}, {'a',2}), false)
+%%% isequal#476
+assert (isequal ({'a',1}, {'a',1}, {'a',2}), false)
+%%% isequal#477
+assert (isequal ({'a',1}, {'b',1}), false)
+%%% isequal#478
+assert (isequal ({'a',1}, {'a',1}, {'b',1}), false)
+%%% isequal#479
+assert (isequal ({'a',1,'b',2}, {'a',1,'b',2}), true)
+%%% isequal#480
+assert (isequal ({'a',1,'b',2}, {'a',1,'b',2}, {'a',1,'b',2}), true)
+%%% isequal#481
+assert (isequal ({'a',1,'b',2}, {'b',2,'a',1}), false)
+%%% isequal#482
+assert (isequal ({'a',1,'b',2}, {'a',1,'b',2}, {'b',2,'a',1}), false)
+%%% isequal#483
+assert (isequal ({'a','abc','b',2}, {'a','abc','b',2}), true)
+%%% isequal#484
+assert (isequal ({'a','abc','b',2}, {'a','abc','b',2}, {'a','abc','b',2}),
+                 true)
+%%% isequal#488
+ x = cell (1,3);
+ x{1} = {[1], [1 2]};
+ x{2} = true;
+ x{3} = {{'hello'}, {'world'}};
+ assert (isequal (x, x));
+ y = x;
+ y{3}{1}{1} = 'goodbye';
+ assert (isequal (x, y), false);
+%%% isequal#499
+ fcn = @(x) x.^2;
+ assert (isequal (fcn, fcn), true);
+ assert (isequal (fcn, fcn, fcn), true);
+ assert (isequal (fcn, @(x) x.^2), false);
+ assert (isequal (fcn, fcn, @(x) x.^2), false);
+ assert (isequal (@(x) x.^2, fcn), false);
+ assert (isequal (@(x) x.^2, @(x) x.^2, fcn), false);
+%%% isequal#512
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (sparse ([]), []), true)
+%%% isequal#513
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (sparse ([]), sparse ([]), []), true)
+%%% isequal#514
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal ([], sparse ([])), true)
+%%% isequal#515
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal ([], [], sparse ([])), true)
+%%% isequal#516
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (sparse (0,1), sparse (0,1)), true)
+%%% isequal#517
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (sparse (0,1), sparse (0,1), sparse (0,1)), true)
+%%% isequal#518
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (sparse (0,1), zeros (0,1)), true)
+%%% isequal#519
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (sparse (0,1), sparse (0,1), zeros (0,1)), true)
+%%% isequal#520
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (sparse (2,2), sparse (2,2)), true)
+%%% isequal#521
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (sparse (2,2), sparse (2,2), sparse (2,2)), true)
+%%% isequal#522
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (zeros (2,2), sparse (2,2)), true)
+%%% isequal#523
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (zeros (2,2), zeros (2,2), sparse (2,2)), true)
+%%% isequal#524
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (speye (1), eye (1)), true)
+%%% isequal#525
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (speye (1), speye (1), eye (1)), true)
+%%% isequal#526
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (eye (300), speye (300)), true)
+%%% isequal#527
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (eye (300), eye (300), speye (300)), true)
+%%% isequal#528
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (sparse (0,1), sparse (1,0)), false)
+%%% isequal#529
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (sparse (0,1), sparse (0,1), sparse (1,0)), false)
+%%% isequal#530
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (Z, Z), true)
+%%% isequal#531
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (A, A), true)
+%%% isequal#532
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (A, Z), false)
+%%% isequal#533
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (Z, Z, Z), true)
+%%% isequal#534
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (A, A, A), true)
+%%% isequal#535
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (A, Z, A), false)
+%%% isequal#538
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (NaN, NaN), false)
+%%% isequal#539
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (NaN, NaN, NaN), false)
+%%% isequal#540
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (NaN, Inf), false)
+%%% isequal#541
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (NaN, Inf, Inf), false)
+%%% isequal#542
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (NaN, 1.0), false)
+%%% isequal#543
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (NaN, 1.0, 1.0), false)
+%%% isequal#544
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal ([1,2,NaN,4], [1,2,NaN,4]), false)
+%%% isequal#545
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal ([1,2,NaN,4], [1,2,NaN,4], [1,2,NaN,4]), false)
+%%% isequal#546
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (struct ('a',NaN,'b',2), struct ('a',NaN,'b',2)), false)
+%%% isequal#547
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (struct ('a',NaN,'b',2), struct ('a',NaN,'b',2),
+                 struct ('a',NaN,'b',2)), false)
+%%% isequal#551
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (sparse (1), sparse (1)), true)
+%%% isequal#552
+A = [];
+Z = [];
+  A = sprand (2^31, 1000, 2^(-31));
+  Z = sparse (2^31, 1000);
+assert (isequal (sparse (1), sparse (1)), sparse (1), true)

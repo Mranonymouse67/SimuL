@@ -1,0 +1,89 @@
+@@CASE strict
+zeta=0.5; wn=4; sd=-zeta*wn+j*wn*sqrt(1-zeta^2);
+phi=mod(-180-angle(1/(sd*(sd+2)))*180/pi,360);
+pc=imag(sd)/tan((angle(sd+2)*180/pi-phi)*pi/180)-real(sd);
+Kc=abs(sd*(sd+2)*(sd+pc)/(sd+2));
+fprintf('phi=%.4f pc=%.4f Kc=%.4f\n',phi,pc,Kc);
+
+@@OUT
+phi=30.0000 pc=4.0000 Kc=16.0000
+
+@@END
+@@CASE strict
+A=[-2 -0.02; 1 -10]; B=[2;0]; C=[0 1]; K=place(A,B,[-10 -12]);
+Nbar=1/dcgain(ss(A-B*K,B,C,0));
+fprintf('K=[%.4f %.4f] Nbar=%.4f\n',K(1),K(2),Nbar);
+
+@@OUT
+K=[5.0000 -0.0100] Nbar=60.0000
+
+@@END
+@@CASE strict
+Y=[10-30j -5+15j -5+15j; -5+15j 12.5-35j -7.5+20j; -5+15j -7.5+20j 12.5-35j];
+G=real(Y); B=imag(Y); Vm=[1.05 1 1.04]; th=[0 0 0]; Ps=[0 -2.566 0.2]; Qs=[0 -1.102 0];
+for it=1:30
+  P=zeros(3,1); Q=zeros(3,1);
+  for i=1:3, for k=1:3, d=th(i)-th(k);
+    P(i)=P(i)+Vm(i)*Vm(k)*(G(i,k)*cos(d)+B(i,k)*sin(d)); Q(i)=Q(i)+Vm(i)*Vm(k)*(G(i,k)*sin(d)-B(i,k)*cos(d)); end, end
+  mis=[Ps(2:3)'-P(2:3); Qs(2)-Q(2)]; if max(abs(mis))<1e-10, break; end
+  J1=zeros(2,2);
+  for a=1:2, for c=1:2, i=a+1; k=c+1; d=th(i)-th(k);
+    if i==k, J1(a,c)=-Q(i)-B(i,i)*Vm(i)^2; else J1(a,c)=Vm(i)*Vm(k)*(G(i,k)*sin(d)-B(i,k)*cos(d)); end, end, end
+  J2=[P(2)/Vm(2)+G(2,2)*Vm(2); Vm(3)*(G(3,2)*cos(th(3)-th(2))+B(3,2)*sin(th(3)-th(2)))];
+  J3=[P(2)-G(2,2)*Vm(2)^2, -Vm(2)*Vm(3)*(G(2,3)*cos(th(2)-th(3))+B(2,3)*sin(th(2)-th(3)))];
+  J4=Q(2)/Vm(2)-B(2,2)*Vm(2);
+  dx=[J1 J2; J3 J4]\mis; th(2:3)=th(2:3)+dx(1:2)'; Vm(2)=Vm(2)+dx(3);
+end
+fprintf('V2=%.5f at %.4f deg, V3 at %.4f deg\n',Vm(2),th(2)*180/pi,th(3)*180/pi);
+
+@@OUT
+V2=0.99134 at -4.6623 deg, V3 at -2.8125 deg
+
+@@END
+@@CASE strict
+X=[0.1 0.2 0.1]; L=[1 2;1 3;2 3]; Y=zeros(3,3);
+for k=1:3, p=L(k,1); q=L(k,2); y=1/(j*X(k)); Y(p,p)=Y(p,p)+y; Y(q,q)=Y(q,q)+y; Y(p,q)=Y(p,q)-y; Y(q,p)=Y(q,p)-y; end
+Y(1,1)=Y(1,1)+1/(j*0.15); Y(3,3)=Y(3,3)+1/(j*0.2); Z=inv(Y);
+fprintf('Z22=j%.5f If=%.4f\n',imag(Z(2,2)),abs(1/Z(2,2)));
+
+@@OUT
+Z22=j0.13611 If=7.3469
+
+@@END
+@@CASE strict
+Pm=0.8; P1=1.8; P2=0.4; P3=1.4; d0=asin(Pm/P1); dm=pi-asin(Pm/P3);
+dcr=acos((Pm*(dm-d0)+P3*cos(dm)-P2*cos(d0))/(P3-P2));
+fprintf('d0=%.4f dmax=%.4f dcr=%.4f\n',d0*180/pi,dm*180/pi,dcr*180/pi);
+
+@@OUT
+d0=26.3878 dmax=145.1501 dcr=81.3152
+
+@@END
+@@CASE strict
+z=0.05+0.4j; y=2.8e-6j; g=sqrt(z*y); Zc=sqrt(z/y);
+fprintf('Zc=%.4f SIL=%.4f Vr300=%.4f\n',abs(Zc),220^2/abs(Zc),abs(220/cosh(g*300)));
+
+@@OUT
+Zc=379.4323 SIL=127.5590 Vr300=231.5703
+
+@@END
+@@CASE strict
+z=0.1+0.5j; y=3e-6j; l=100; Z=z*l; Y=y*l; A=1+Z*Y/2; B=Z; C=Y*(1+Z*Y/4);
+VR=132e3/sqrt(3); IR=40e6/(sqrt(3)*132e3*0.8)*exp(-j*acos(0.8)); VS=A*VR+B*IR;
+fprintf('|VS|=%.4f kV  det=%.6f\n',abs(VS)*sqrt(3)/1e3,abs(A*A-B*C));
+
+@@OUT
+|VS|=145.9908 kV  det=1.000000
+
+@@END
+@@CASE strict
+Tg=0.08;Tt=0.3;Tp=20;Kp=120;R=2.4;B=0.425;T12=0.0707;Ki=0.1; A=zeros(9,9);
+A(1,1)=-1/Tp;A(1,2)=Kp/Tp;A(1,9)=-Kp/Tp;A(2,2)=-1/Tt;A(2,3)=1/Tt;A(3,1)=-1/(R*Tg);A(3,3)=-1/Tg;A(3,4)=1/Tg;A(4,1)=-Ki*B;A(4,9)=-Ki;
+A(5,5)=-1/Tp;A(5,6)=Kp/Tp;A(5,9)=Kp/Tp;A(6,6)=-1/Tt;A(6,7)=1/Tt;A(7,5)=-1/(R*Tg);A(7,7)=-1/Tg;A(7,8)=1/Tg;A(8,5)=-Ki*B;A(8,9)=Ki;
+A(9,1)=2*pi*T12;A(9,5)=-2*pi*T12; Bd=zeros(9,1); Bd(1)=-Kp/Tp; C=zeros(1,9); C(1)=1;
+[y,t]=step(ss(A,0.01*Bd,C,0),0:0.001:5); fprintf('maxeig=%.4f peak=%.4f\n',max(real(eig(A))),min(y));
+
+@@OUT
+maxeig=-0.1041 peak=-0.0232
+
+@@END

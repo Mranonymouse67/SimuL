@@ -222,6 +222,8 @@ Notes:
 
 ---
 
+**S1 addition (conv orientation) [V].** `conv(a,b)` returns the orientation of the longer input; on a tie it follows the second input; `'same'` and `'valid'` are accepted. R2010a may reject the shape argument. Capture cases `s1_conv_orient`, `s1_conv_same`.
+
 ## 10. Simulink R2010a (`.mdl`)
 
 - R2010a Simulink saves models as **`.mdl`**, a plain-text format. (`.slx` started in R2012a.) [M]
@@ -333,3 +335,10 @@ Send the `.txt` files and images. I will turn them into the golden test corpus a
 **P1:** strict-2010a language (§3), function-file model and Current Folder, 2010a error text (§4), 2010a display rules (§5), LTI plot interactions (§8), R2010a classic plot theme (§7), legacy call forms, `ode45` own implementation (§9 T2), `input`/`pause`.
 **P2:** `.mdl` importer and solver (§10), `inline`/`global`/`eval`, `who`/`whos`, `save`/`load` (MAT-file v5/v7 via scipy), `help`/`type`/`which`, Variable Editor, History pane.
 **P3:** `ltiview`, `sisotool`, 3-D `mesh`, `annotation`, Extended mode niceties.
+
+## 14. Changes made by session S5 (19-20 December 2026)
+- Section 12 is implemented as `tools/lab_capture/` (322 cases), `tools/ingest_capture.py` and `docs/CAPTURE_KIT.md`; the case list is `tools/lab_capture/cases.txt` and new requests are added there.
+- `lasterr` returns `Error using ==> fn` + newline + message when the error names a function ([V], D8 in `docs/DEVIATIONS.md`).
+- `format long`: 16 significant digits, i.e. 15 decimals below 10 and one fewer per extra integer digit; e-format below 0.001; integers print whole up to 1e15 ([V], D1).
+- `diary`, `version`, `ver`, `computer`, `delete` exist; `version` is `7.10.0.499 (R2010a)` ([V], D9).
+- Known differences from R2010a are tracked in `docs/DEVIATIONS.md`, not in this file.

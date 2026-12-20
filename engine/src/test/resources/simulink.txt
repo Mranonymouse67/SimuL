@@ -2028,3 +2028,198 @@ Model {
 %@end
 sim('im');
 %expect-error denominator
+
+%%% importer_accepts_a_byte_order_mark
+%@mdl bom
+﻿Model {
+  Name "bom"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "5"
+      RelTol "1e-6"
+      AbsTol "1e-9"
+      MaxStep "0.05"
+    }
+  }
+  System {
+    Name "bom"
+    Block {
+      BlockType Step
+      Name "S"
+      Time "0"
+    }
+    Block {
+      BlockType Gain
+      Name "K"
+      Gain "3"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "W"
+      VariableName "y"
+      SaveFormat "Array"
+    }
+    Line {
+      SrcBlock "S"
+      SrcPort 1
+      DstBlock "K"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "K"
+      SrcPort 1
+      DstBlock "W"
+      DstPort 1
+    }
+  }
+}
+%@end
+sim('bom');
+if max(abs(y - 3)) < 1e-12, disp('PASS'), end
+
+%%% importer_accepts_inline_closed_blocks
+%@mdl inl
+Model {
+  Name "inl"
+  Simulink.ConfigSet {
+    Simulink.SolverCC {
+      StopTime "5"
+      RelTol "1e-6"
+      AbsTol "1e-9"
+      MaxStep "0.05"
+    }
+  }
+  System {
+    Name "inl"
+    Block { BlockType Step Name "S" Time "0" }
+    Block { BlockType Gain Name "K" Gain "2" }
+    Block { BlockType ToWorkspace Name "W" VariableName "y" SaveFormat "Array" }
+    Line { SrcBlock "S" SrcPort 1 DstBlock "K" DstPort 1 }
+    Line { SrcBlock "K" SrcPort 1 DstBlock "W" DstPort 1 }
+  }
+}
+%@end
+sim('inl');
+if max(abs(y - 2)) < 1e-12, disp('PASS'), end
+
+%%% importer_reads_library_linked_pid_block_and_ignores_defaults_sections
+%@mdl lnk
+Model {
+  Name "lnk"
+  Version 7.5
+  Array {
+    Type "Handle"
+    Dimension 1
+    Simulink.ConfigSet {
+      $ObjectID 1
+      Simulink.SolverCC {
+        StopTime "20"
+        RelTol "1e-6"
+        AbsTol "1e-9"
+        MaxStep "0.05"
+      }
+    }
+  }
+  BlockDefaults {
+    Orientation "right"
+  }
+  BlockParameterDefaults {
+    Block {
+      BlockType Gain
+      Gain "9"
+    }
+    Block {
+      BlockType Sum
+      Inputs "|++"
+    }
+  }
+  System {
+    Name "lnk"
+    Location [100, 100, 700, 400]
+    Block {
+      BlockType Step
+      Name "R"
+      Position [20, 20, 50, 50]
+      Time "0"
+    }
+    Block {
+      BlockType Sum
+      Name "E"
+      Position [80, 20, 110, 50]
+      Inputs "|+-"
+    }
+    Block {
+      BlockType Reference
+      Name "PID Controller"
+      Position [140, 20, 200, 60]
+      SourceBlock "simulink/Continuous/PID Controller"
+      SourceType "PID 1dof"
+      P "4"
+      I "2"
+      D "1.5"
+      N "50"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "G"
+      Denominator "[1 3 2]"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "W"
+      VariableName "y"
+      SaveFormat "Array"
+    }
+    Line {
+      SrcBlock "R"
+      SrcPort 1
+      DstBlock "E"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "E"
+      SrcPort 1
+      DstBlock "PID Controller"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "PID Controller"
+      SrcPort 1
+      DstBlock "G"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "G"
+      SrcPort 1
+      Points [0, 0]
+      Branch {
+        DstBlock "W"
+        DstPort 1
+      }
+      Branch {
+        Points [0, 40; -200, 0]
+        DstBlock "E"
+        DstPort 2
+      }
+    }
+  }
+}
+%@end
+sim('lnk');
+C = 4 + 2*tf(1,[1 0]) + 1.5*50*tf([1 0],[1 50]);
+T = feedback(C*tf(1,[1 3 2]), 1);
+e = max(abs(y - step(T, tout)));
+if e < 1e-6, disp('PASS'), else fprintf('e=%g\n', e), end
+
+%%% example_agc2_two_area_matches_state_space_model
+%@mdlfile examples/simulink/agc2.mdl
+Tg = 0.08; Tt = 0.3; Tp = 20; Kp = 120; R = 2.4; B = 0.425; Ki = 0.1; T12 = 0.0707;
+sim('agc2');
+A = zeros(9,9);
+A(1,1)=-1/Tp;A(1,2)=Kp/Tp;A(1,9)=-Kp/Tp;A(2,2)=-1/Tt;A(2,3)=1/Tt;A(3,1)=-1/(R*Tg);A(3,3)=-1/Tg;A(3,4)=1/Tg;A(4,1)=-Ki*B;A(4,9)=-Ki;
+A(5,5)=-1/Tp;A(5,6)=Kp/Tp;A(5,9)=Kp/Tp;A(6,6)=-1/Tt;A(6,7)=1/Tt;A(7,5)=-1/(R*Tg);A(7,7)=-1/Tg;A(7,8)=1/Tg;A(8,5)=-Ki*B;A(8,9)=Ki;
+A(9,1)=2*pi*T12;A(9,5)=-2*pi*T12; Bd = zeros(9,1); Bd(1) = -Kp/Tp;
+C1 = zeros(1,9); C1(1) = 1; C9 = zeros(1,9); C9(9) = 1;
+y1 = step(ss(A, 0.01*Bd, C1, 0), tout); y9 = step(ss(A, 0.01*Bd, C9, 0), tout);
+e = max(max(abs(df1 - y1)), max(abs(dPtie - y9)));
+if e < 1e-6 && abs(min(df1) + 0.0231531) < 1e-6, disp('PASS'), else fprintf('e=%g\n', e), end

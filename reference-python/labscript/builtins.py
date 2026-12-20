@@ -485,4 +485,4 @@ def _(I, a, n):
 BI['pause'] = lambda I, a, n: I.host.pause(float(np.real(scalar(a[0]))) if a else 0)
 BI['keyboard'] = lambda I, a, n: None
 
-from . import lti, plotting, ode   # registers more builtins
+from . import lti, plotting, ode, lab   # registers more builtins

@@ -1,0 +1,8 @@
+pkgcontrol/minreal#160
+pkgcontrol/minreal#161
+pkgcontrol/minreal#162
+pkgcontrol/minreal#163
+pkgcontrol/minreal#52
+pkgcontrol/minreal#53
+pkgcontrol/minreal#54
+pkgcontrol/minreal#55

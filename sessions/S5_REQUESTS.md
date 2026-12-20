@@ -1,0 +1,2 @@
+# S5 requests for files S5 does not own
+1. `ExtraLib.java`, `bandwidth` (line ~292): the result 4.1100 for `tf(10,[1 3 10])` comes from a frequency grid. The exact crossing is 4.1125 (|G|^2 = 1/2 gives w^4 - 11 w^2 - 100 = 0). Refine with a bisection or Brent step between the two grid points around the crossing. Then add `[w]=bandwidth(tf(10,[1 3 10]))` to `tools/export_goldens.py` (it was left out on purpose).

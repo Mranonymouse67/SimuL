@@ -11,7 +11,7 @@
 | `CLinalg.java` | Complex LU solve, determinant and 1-norm (used by `inv`, `\`, `det`) |
 | `ExtraLib.java` | Lab-driven additions: `sind`..`atand`, `squeeze`, `expm`, `svd`, `cond`, `place` (single input), `lqr` (single input), `ord2`, `zpk`/`zpkdata`, `initial`, `stepinfo` (a model, or `stepinfo(y,t[,yfinal])` on data), `bandwidth` (-3 dB, as MATLAB), `allmargin`, `nichols`/`ngrid`, `fzero`, `unique`, `ismember`, `cumtrapz`, `inline`, `stairs`, `stem` |
 | `Values.java` | 2-D double (real or complex), logical and char arrays, cells, structs, function handles |
-| `Ops.java` | operators, linear and least squares solve with warnings, ranges, indexing, deletion, concatenation |
+| `Ops.java` | operators, linear and least squares solve with warnings, ranges, indexing, deletion, concatenation (char matrices: rows of equal width stack with `[a;b]`; `Display` prints one row per line and `[RxC char]` inside a cell; `char(a,b,...)` and `char(cellstr)` pad with blanks; `rank(A,tol)` uses the tolerance; `struct([])` is a 0x0 struct array; `strvcat` drops empty strings; `strcat` of char matrices works row by row [V]). `control/Responses.java`: `step`/`impulse`/`lsim` with output arguments return every output of a multi-output `ss` (N-by-p); the plotting forms refuse such models |
 | `Linalg.java` | eigenvalues and eigenvectors, singular values, rank, least squares, polynomial roots |
 | `Builtins.java` | constants, elementary maths, reductions, `sort find max min`, linear algebra and polynomials, strings and printing, cells, structs, workspace commands |
 | `WorkspaceView.java` | rows for the Workspace panel `{name, value, min, max, class}` sorted capitals first; `Session.workspace()` returns them (value rules in `docs/R2010A_CAPTURES.md`) |
@@ -21,6 +21,8 @@
 | `Glue.java` | conversions between interpreter `Mat` (column-major) and the kernels' row arrays, argument checks, kernel-error mapping |
 | `ControlLib.java` | builtins `tf ss tf2ss ss2tf tf2zp zp2tf series parallel feedback cloop pole zero dcgain evalfr tfdata ctrb obsv acker damp step impulse lsim bode nyquist margin pzmap rlocus rlocfind ode45 odeset polyder polyint`, and the operators `+ - * / ^` on models |
 | `PlotLib.java` | builtins `plot semilogx semilogy loglog figure gcf close clf hold subplot title xlabel ylabel legend grid axis xlim ylim text gtext sgrid` |
+| `OptLib.java` | `quad quadl` (adaptive Simpson / adaptive 10-point Gauss-Legendre, tolerance 1e-6, integrand must be vectorised), `fminsearch` (MATLAB's Nelder-Mead steps, TolX = TolFun = 1e-4, options argument ignored), `fminbnd` (golden section + parabolic, TolX 1e-4) |
+| `StrLib.java` | `regexp regexpi` (Java regex syntax; `match tokens names start end tokenExtents split once` and the usual flags; `names` holds the first match only; cell-array input is rejected), `type` (prints a user file) |
 | `MoreLib.java` | array shaping (`reshape repmat meshgrid`...), `trapz interp1 diff std var`, `rand randn`, integer conversions, `mat2str str2num str2double strfind regexprep`, struct and cell helpers, `isequal`, `who whos` |
 | `HostLib.java` | `input`, `pause` (through `Host`), `tic`, `toc` (timer per interpreter) |
 
@@ -69,7 +71,26 @@ Strict (default) rejects `"..."`, `!=`, implicit expansion, functions in scripts
 - `int8` to `uint64` round and saturate, but the class stays `double`.
 - `rand`/`randn` use a per-`Session` generator; the numbers do not match MATLAB.
 - `asin`/`acos` outside [-1, 1] raise an error (no complex result).
-- `regexprep` uses Java regular expression syntax.
+- `regexprep` and `regexp` use Java regular expression syntax.
+- `persistent` variables are kept per function (`function/variable`) for the life of the `Session`; they reset on `clear functions`/`clear all` and when the function's file is replaced with `setFile`. Declaring one at the command line raises an error.
 
 ## Rules
 Pure Java 17, no Android imports or third-party libraries, API 26 library calls only, no static mutable state, one `Session` per thread.
+
+## Added by S1
+- `PortNumerics.java` (installed last, overrides older registrations): `conv` (orientation of the longer input, tie follows the second; complex; `'same'`/`'valid'`), `polyint(p,k)`, `polyfit` with `[p,S,mu]` (S has R, df, normr), `polyval` with `[y,delta]`, `S`, `mu`, `residue` (forward `[r,p,k,e]` and inverse `[b,a]`, port of Octave's residue/mpoles), `trapz`/`cumtrapz` (matrix, `dim`, `trapz(Y,dim)`), `interp1` (nearest, linear, spline, pchip, cubic, `interp1(Y,xi)`, matrix Y, `'extrap'`, extrapolation value), `spline(x,y,xi)`, `pchip(x,y,xi)`, `optimset`/`optimget`, `odeset`/`odeget`, and a wrapper that makes `sol = ode45(...)`/`ode23(...)` return a structure (solver, x, y).
+- `PortNumerics.opt(options, name, default)` is the shared reader for `TolX`, `TolFun`, `MaxIter`, `MaxFunEvals`; used by `fzero` (ExtraLib), `fminsearch` and `fminbnd` (OptLib).
+- `Builtins.get(name)` returns the registered function so a later library can wrap an earlier one.
+## Added by S2
+- `ControlLib.java`: `ss*ss`, `ss+tf`, `2*ss`, `ss/ss`, `-ss`, `ss^k`, `series`, `parallel` and `feedback` return a state-space model when an operand is one (tf/zpk operands keep the transfer-function path; zpk beats tf). `ss(k)` is a static gain; `ss(A,B,C,D)` checks the sizes and refuses MIMO with a clear error (no more `ArrayIndexOutOfBoundsException` further on). `pole(ss)` is `eig(A)`. `[Wn,Z,P] = damp(sys)` has the third output, works for state-space and discrete models. `[z,gain] = zero(sys)` has the gain output.
+- `PortControl.java` (installed last): `inv` of tf/zpk/ss models (a numeric argument still goes to the matrix inverse), `get(sys,'Prop')`, `ssdata` for tf and ss (`[A,B,C,D,Ts]`), `zpk(k)` static gain and a clear error for cell-array (MIMO) arguments, `minreal(sys,tol,verbose)` for SISO tf/zpk/ss (pole-zero cancellation; prints `N pole-zero cancellation(s)` or `N state(s) removed.` unless the third argument is 0 [V]).
+- Tests: `src/test/resources/extras_S2.txt` (10 cases checked against NumPy/SciPy or by hand) and the `octave_pass/pkgcontrol_*` baselines.
+## Added by S3
+`PortArrays.java` (installed after the older libraries, so it wins): `num2str` (R2010a width/precision rules, complex, format string, matrices), `int2str`, `strtrim` (cells, char matrices), `strcat` (cell inputs), `unique` (`'rows'`, `'first'`, `'last'`, cellstr, NaN; `'stable'`/`'legacy'` only outside strict mode), `ismember` (numbers, `'rows'`, strings and cellstr), `circshift` (shift vector, `dim`), `logspace` (floored N, `pi` upper end), `cell2mat` (cells of cells). Tests: `extras_S3.txt`.
+## Added by S5
+- `PortCompat.java`: `version`, `ver`, `computer` (R2010a identity, [V]); `diary` (file or `on`/`off`, also command form; writes the output text only); `delete`; `eval(try, catch)` whose `lasterr` keeps the `Error using ==> fn` line (`MError.lastText`).
+- `Display.java`: `format long` prints 16 significant digits (15 decimals below 10, fewer above), e-format below 0.001, whole integers up to 1e15 ([V], `docs/DEVIATIONS.md` D1).
+- `Ops.cellParenSet`: `c(idx) = {a,b,..}` assigns the cell elements one by one.
+
+## Merge fix (after S1 to S5 and locusfix)
+`ControlLib.ss`: S2's input validation rejected any `C` with more than one row, which broke single-input multi-output models such as `ss(A,B,eye(2),zeros(2,1))` used by `initial` in `examples/experiments/cs13_state_space.m`. Now only multi-input models (B or D with more than one column) are rejected; `C` and `D` must have the same number of rows.

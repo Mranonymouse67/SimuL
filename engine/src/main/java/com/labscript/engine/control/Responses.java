@@ -66,7 +66,7 @@ public final class Responses {
         double[] base = autoT(systems); double dt = base.length > 1 ? base[1] - base[0] : spec[0] / 500;
         return linspace(0, spec[0], Math.max((int) (spec[0] / dt) + 1, 2));
     }
-    public static final class TimeResult { public double[] t, y; public double[][] x; }
+    public static final class TimeResult { public double[] t, y; public double[][] ym; public double[][] x; }   // y: first output; ym: N-by-p, every output
     /** kind = "step" or "impulse" for one system on the grid t (first output only). */
     public static TimeResult respond(String kind, Model m, double[] t) {
         double[][][] s = Lti.toSs(m); int N = t.length, n = s[0].length; double[][] u = new double[N][1];
@@ -74,20 +74,26 @@ public final class Responses {
         if (kind.equals("step")) for (double[] r : u) r[0] = 1; else if (n > 0) { x0 = new double[n]; for (int i = 0; i < n; i++) x0[i] = s[1][i][0]; }
         double[][][] r = simulate(s[0], s[1], s[2], s[3], u, t, x0); TimeResult o = new TimeResult(); o.t = t; o.x = r[1]; o.y = new double[N];
         for (int i = 0; i < N; i++) o.y[i] = r[0][i][0];
+        o.ym = allOutputs(r[0]);
         return o;
     }
+    private static double[][] allOutputs(double[][] y) { double[][] m = new double[y.length][]; for (int i = 0; i < y.length; i++) m[i] = y[i].clone(); return m; }
     public static TimeResult lsim(Model m, double[] uvec, double[] t, double[] x0) {
         if (m.ts != 0) throw new ControlException("Discrete-time models are not supported by step, impulse and lsim in this build.", "lsim");
         double[][][] s = Lti.toSs(m); double[][] u = new double[t.length][1]; for (int i = 0; i < t.length; i++) u[i][0] = uvec[i];
         double[][][] r = simulate(s[0], s[1], s[2], s[3], u, t, x0); TimeResult o = new TimeResult(); o.t = t; o.x = r[1]; o.y = new double[t.length];
         for (int i = 0; i < t.length; i++) o.y[i] = r[0][i][0];
+        o.ym = allOutputs(r[0]);
         return o;
+    }
+    private static void singleOutput(Model m, String fn) {
+        if (Lti.toSs(m)[2].length > 1) throw new ControlException("Plotting a model with more than one output is not supported in this build; call " + fn + " with output arguments.", fn);
     }
     /** Curves for step()/impulse() called without output arguments. */
     public static List<Curve> timeCurves(String kind, List<Named> systems, double[] t) {
         List<Curve> out = new ArrayList<>();
         for (Named s : systems) {
-            TimeResult r = respond(kind, s.model, t); Curve c = new Curve(t, r.y, s.name, s.style);
+            singleOutput(s.model, kind); TimeResult r = respond(kind, s.model, t); Curve c = new Curve(t, r.y, s.name, s.style);
             Tf tf = Lti.toTf(s.model); double d0 = Poly.polyval(tf.den, 0.0);
             Double yss = kind.equals("step") && Math.abs(d0) > 1e-12 ? Poly.polyval(tf.num, 0.0) / d0 : null;
             c.meta("yss", yss); out.add(c);
@@ -95,7 +101,7 @@ public final class Responses {
         return out;
     }
     public static List<Curve> lsimCurves(Named sys, double[] uvec, double[] t, double[] x0) {
-        TimeResult r = lsim(sys.model, uvec, t, x0); List<Curve> out = new ArrayList<>();
+        singleOutput(sys.model, "lsim"); TimeResult r = lsim(sys.model, uvec, t, x0); List<Curve> out = new ArrayList<>();
         out.add(new Curve(t, r.y, sys.name, sys.style)); out.add(new Curve(t, uvec, "input", "g").meta("input", Boolean.TRUE)); return out;
     }
 
@@ -220,31 +226,78 @@ public final class Responses {
         double[] p = Poly.add(t.den, Poly.scale(t.num, k)); if (p.length < deg) p = Poly.pad(p, deg); return Poly.roots(Poly.trim(p));
     }
     public static final class Locus { public Cplx[][] r; public double[] k; }
-    /** Branches r[branch][gainIndex]; K == null picks an automatic gain range. */
+    private static Cplx[] rootsPadded(Tf t, double k, int deg, int nb) {
+        Cplx[] r = rootsAt(t, k, deg); if (r.length == nb) return r;
+        Cplx[] q = new Cplx[nb]; for (int j = 0; j < nb; j++) q[j] = j < r.length ? r[j] : new Cplx(Double.POSITIVE_INFINITY, 0); return q;
+    }
+    private static double zeroDist(Cplx c, Cplx[] pts) { double m = Double.POSITIVE_INFINITY; for (Cplx z : pts) m = Math.min(m, c.sub(z).abs()); return m; }
+    /** Gain-grid builder: walks the gains in order and inserts extra gains wherever a branch would otherwise jump. */
+    private static final class Walk {
+        final Tf t; final int deg, nb; final double scale; final List<Double> ks = new ArrayList<>(); final List<Cplx[]> st = new ArrayList<>(); Cplx[] prev; double kPrev;
+        Walk(Tf t, int deg, int nb, double scale, Cplx[] start) { this.t = t; this.deg = deg; this.nb = nb; this.scale = scale; prev = start; kPrev = 0; ks.add(0.0); st.add(start); }
+        void step(double kTo, int depth) {
+            Cplx[] r = match(prev, rootsPadded(t, kTo, deg, nb)); boolean big = false;
+            for (int i = 0; i < nb && !big; i++) {
+                if (Double.isNaN(prev[i].re) || Double.isInfinite(prev[i].re) || Double.isInfinite(r[i].re)) continue;
+                if (r[i].sub(prev[i]).abs() > 0.02 * Math.max(scale, prev[i].abs())) big = true;
+            }
+            if (big && depth < 14 && ks.size() < 4000) {
+                double mid = kPrev > 0 ? Math.sqrt(kPrev * kTo) : kTo / 2; step(mid, depth + 1); step(kTo, depth + 1);
+            } else { ks.add(kTo); st.add(r); prev = r; kPrev = kTo; }
+        }
+    }
+    /** Branches r[branch][gainIndex]; K == null picks an automatic gain range and refines it adaptively.
+     *  A transfer function with more zeros than poles has numerator-degree branches; the extra ones start at infinity (NaN at K = 0). */
     public static Locus locus(Tf t, double[] K) {
-        double[] nn = t.num, d = t.den; int deg = Math.max(d.length, nn.length), n = d.length - 1;
-        if (K == null) {
-            double scale = 1.0;
-            if (n > 0) for (Cplx c : Poly.roots(d)) scale = Math.max(scale, c.abs());
-            if (nn.length > 1) for (Cplx c : Poly.roots(nn)) scale = Math.max(scale, c.abs());
-            double k0 = nn[nn.length - 1] != 0 && d[d.length - 1] != 0 ? Math.abs(d[d.length - 1] / nn[nn.length - 1]) : 1.0, kmax = Math.max(k0, 1e-3);
+        double[] nn = Poly.trim(t.num), d = t.den; int deg = Math.max(d.length, nn.length), n = d.length - 1, nz = nn.length - 1, nb = Math.max(n, nz);
+        Cplx[] poles = n > 0 ? Poly.roots(d) : new Cplx[0], zeros = nz > 0 ? Poly.roots(nn) : new Cplx[0];
+        double scale = 1.0; for (Cplx c : poles) scale = Math.max(scale, c.abs()); for (Cplx c : zeros) scale = Math.max(scale, c.abs());
+        Locus L = new Locus();
+        if (nb == 0) { L.k = K != null ? K : new double[]{0}; L.r = new Cplx[0][L.k.length]; return L; }
+        Cplx[] r0 = n > 0 ? rootsAt(t, 0, deg) : new Cplx[0]; Arrays.sort(r0, (a, b) -> a.re != b.re ? Double.compare(a.re, b.re) : Double.compare(a.im, b.im));
+        Cplx[] start = new Cplx[nb]; for (int j = 0; j < nb; j++) start[j] = j < r0.length ? r0[j] : new Cplx(Double.NaN, Double.NaN);
+        if (K != null) {
+            L.k = K; L.r = new Cplx[nb][K.length]; Cplx[] prev = start;
+            for (int j = 0; j < nb; j++) L.r[j][0] = K[0] == 0 ? start[j] : null;
+            for (int i = K[0] == 0 ? 1 : 0; i < K.length; i++) { prev = match(prev, rootsPadded(t, K[i], deg, nb)); for (int j = 0; j < nb; j++) L.r[j][i] = prev[j]; }
+            return L;
+        }
+        double k0 = nn[nn.length - 1] != 0 && d[d.length - 1] != 0 ? Math.abs(d[d.length - 1] / nn[nn.length - 1]) : 1.0;
+        {   // the original fixed grid (500 log-spaced gains over six decades) is kept when it really covers the locus: it starts on the poles and ends past every escape or zero
+            double kmax = Math.max(k0, 1e-3);
             for (int i = 0; i < 80; i++) {
                 double mx = 0; for (Cplx c : rootsAt(t, kmax, deg)) mx = Math.max(mx, c.abs());
                 if (mx > 12 * scale || kmax > 1e12) break; kmax *= 1.5;
             }
-            double[] lg = logspace(Math.log10(kmax) - 6, Math.log10(kmax), 500); K = new double[lg.length + 1]; System.arraycopy(lg, 0, K, 1, lg.length);
-        }
-        Locus L = new Locus(); L.k = K; L.r = new Cplx[n][K.length];
-        if (n > 0) {
-            Cplx[] r0 = rootsAt(t, K[0], deg); Arrays.sort(r0, (a, b) -> a.re != b.re ? Double.compare(a.re, b.re) : Double.compare(a.im, b.im));
-            Cplx[] prev = new Cplx[n]; for (int j = 0; j < n; j++) prev[j] = j < r0.length ? r0[j] : Cplx.ZERO;
-            for (int j = 0; j < n; j++) L.r[j][0] = prev[j];
-            for (int i = 1; i < K.length; i++) {
-                Cplx[] r = rootsAt(t, K[i], deg);
-                if (r.length != n) { Cplx[] q = new Cplx[n]; for (int j = 0; j < n; j++) q[j] = j < r.length ? r[j] : new Cplx(Double.POSITIVE_INFINITY, 0); r = q; }
-                prev = match(prev, r); for (int j = 0; j < n; j++) L.r[j][i] = prev[j];
+            boolean ok = nz <= n; double lo6 = kmax * 1e-6;
+            if (ok) { double far = 0; for (Cplx c : rootsAt(t, lo6, deg)) far = Math.max(far, poles.length == 0 ? 0 : zeroDist(c, poles)); ok = far < 5e-2 * scale; }
+            if (ok && nz == n && zeros.length > 0) { double far = 0; for (Cplx c : rootsAt(t, kmax, deg)) far = Math.max(far, zeroDist(c, zeros)); ok = far < 5e-2 * scale; }
+            if (ok) {
+                double[] lg = logspace(Math.log10(kmax) - 6, Math.log10(kmax), 500), KK = new double[lg.length + 1]; System.arraycopy(lg, 0, KK, 1, lg.length);
+                return locus(t, KK);
             }
         }
+        double khi = Math.max(k0, 1e-3);
+        // upper end: roots that leave for infinity are 12 scales out, otherwise every branch has settled onto a zero
+        for (int i = 0; i < 120; i++) {
+            Cplx[] rr = rootsAt(t, khi, deg); double mx = 0, far = 0; boolean settled = zeros.length > 0;
+            for (Cplx c : rr) { mx = Math.max(mx, c.abs()); if (zeros.length > 0) far = Math.max(far, zeroDist(c, zeros)); }
+            if (nz < n) { if (mx > 12 * scale) break; } else if (settled && far < 1e-3 * scale) break;
+            if (khi > 1e14) break; khi *= 1.5;
+        }
+        // lower end: roots sit on the poles (proper) or the extra roots are only a few scales out (improper)
+        double klo = khi;
+        for (int i = 0; i < 200 && klo > khi * 1e-14; i++) {
+            Cplx[] rr = rootsAt(t, klo, deg); boolean done;
+            if (nz > n) { double mx = 0; for (Cplx c : rr) mx = Math.max(mx, c.abs()); done = mx > 3 * scale && rr.length > 0; }
+            else { double far = 0; for (Cplx c : rr) far = Math.max(far, zeroDist(c, poles)); done = poles.length == 0 || far < 1e-3 * scale; }
+            if (done) break; klo /= 1.5;
+        }
+        if (klo >= khi) klo = khi * 1e-6;
+        Walk w = new Walk(t, deg, nb, scale, start);
+        double[] lg = logspace(Math.log10(klo), Math.log10(khi), 120); for (double g : lg) w.step(g, 0);
+        int m = w.ks.size(); L.k = new double[m]; L.r = new Cplx[nb][m];
+        for (int i = 0; i < m; i++) { L.k[i] = w.ks.get(i); for (int j = 0; j < nb; j++) L.r[j][i] = w.st.get(i)[j]; }
         return L;
     }
     public static List<Curve> locusCurves(Locus L, Named sys) {

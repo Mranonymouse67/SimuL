@@ -1,0 +1,15 @@
+% Derived from Octave Control Package: inst/@tf/dcgain.m (GPL-3.0-or-later; see CREDITS.md)
+%%% dcgain#122
+assert (dcgain (tf (1, [1, 1])), 1)
+%%% dcgain#123
+assert (dcgain (tf (2, [1, 1])), 2)
+%%% dcgain#124
+assert (dcgain (tf (1, [1, -0.5], 1)), 2)
+%%% dcgain#125
+assert (dcgain (tf (1, [1, -1], 1)), Inf)
+%%% dcgain#127
+ num = [0, 0, 2.052877715426585e9, 4.416784109977014e13, 1.719831064785571e17];
+ den = [1, 8.380906856780281e4, 2.269817212624148e8, 4.344755797517798e12, 0];
+ gain = dcgain (tf (num, den));
+ assert (isinf (gain));
+ assert (gain > 0);

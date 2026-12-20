@@ -126,7 +126,7 @@ final class Parser {
             case "break": case "continue": case "return":
                 nx(); endstmt(); return n;
             case "global": case "persistent": {
-                nx(); Node g = new Node("global"); g.names = new ArrayList<>();
+                Node g = new Node(nx().v); g.names = new ArrayList<>();
                 while (pk().t.equals("id")) g.names.add(nx().v);
                 endstmt(); return g;
             }

@@ -1,0 +1,15 @@
+% Derived from GNU Octave: scripts/linear-algebra/expm.m (GPL-3.0-or-later; see CREDITS.md)
+%%% expm#151
+assert (norm (expm ([1 -1;0 1]) - [e -e; 0 e]) < 1e-5)
+%%% expm#152
+assert (expm ([1 -1 -1;0 1 -1; 0 0 1]), [e -e -e/2; 0 e -e; 0 0 e], 1e-5)
+%%% expm#154
+assert (expm ([]), [])
+%%% expm#155
+assert (expm (10), exp (10))
+%%% expm#156
+assert (full (expm (eye (3))), expm (full (eye (3))))
+%%% expm#157
+assert (full (expm (10*eye (3))), expm (full (10*eye (3))), 8*eps)
+%%% expm#158
+assert (expm (zeros (3)), eye (3))

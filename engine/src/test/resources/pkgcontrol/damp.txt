@@ -1,0 +1,60 @@
+% Derived from Octave Control Package: inst/damp.m (GPL-3.0-or-later; see CREDITS.md)
+%%% damp#160
+ A = [-1,  0,  0;
+       0, -2,  0;
+       0,  0, -3 ];
+
+ Wn_exp = [1;
+           2;
+           3 ];
+
+ zeta_exp = [1;
+             1;
+             1 ];
+
+ P_exp = [-1;
+          -2;
+          -3 ];
+
+ [Wn_obs, zeta_obs, P_obs] = damp (ss (A, ones (3, 1)));
+
+ assert (Wn_obs, Wn_exp, 0);
+ assert (zeta_obs, zeta_exp, 0);
+ assert (P_obs, P_exp, 0);
+%%% damp#184
+ H = tf ([2, 5, 1], [1, 2, 3]);
+
+ Wn_exp = [1.7321;
+           1.7321 ];
+
+ zeta_exp = [0.5774;
+             0.5774 ];
+
+ P_exp = [-1.0000 + 1.4142i;
+          -1.0000 - 1.4142i ];
+
+ [Wn_obs, zeta_obs, P_obs] = damp (H);
+
+ assert (Wn_obs, Wn_exp, 1e-4);
+ assert (zeta_obs, zeta_exp, 1e-4);
+ assert (P_obs, P_exp, 1e-4);
+%%% damp#203
+ H = tf ([5, 3, 1], [1, 6, 4, 4], 0.01);
+
+ Wn_exp = [193.4924;
+           193.4924;
+           356.5264 ];
+
+ zeta_exp = [ 0.0774;
+              0.0774;
+             -0.4728 ];
+
+ P_exp = [-0.3020 + 0.8063i;
+          -0.3020 - 0.8063i;
+          -5.3961 + 0.0000i ];
+
+ [Wn_obs, zeta_obs, P_obs] = damp (H);
+
+ assert (Wn_obs, Wn_exp, 1e-4);
+ assert (zeta_obs, zeta_exp, 1e-4);
+ assert (P_obs, P_exp, 1e-4);

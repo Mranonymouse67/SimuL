@@ -1884,3 +1884,180 @@ x =
 
 
 @@END
+@@CASE strict
+[u,i,j]=unique([3 1 1 2])
+@@OUT
+u =
+
+     1     2     3
+
+i =
+
+     3     4     1
+
+j =
+
+     3     1     1     2
+
+
+@@END
+@@CASE strict
+[u,i,j]=unique([3;1;1;2]); disp(u)
+@@OUT
+     1
+     2
+     3
+
+@@END
+@@CASE strict
+x=unique([5 5 4])
+@@OUT
+x =
+
+     4     5
+
+
+@@END
+@@CASE strict
+[tf,loc]=ismember([1 5 2],[2 1 0])
+@@OUT
+tf =
+
+     1     0     1
+
+loc =
+
+     2     0     1
+
+
+@@END
+@@CASE strict
+x=ismember(3,[1 2 3])
+@@OUT
+x =
+
+     1
+
+
+@@END
+@@CASE strict
+x=cumtrapz([0 1 2],[0 1 4])
+@@OUT
+x =
+
+         0    0.5000    3.0000
+
+
+@@END
+@@CASE strict
+x=cumtrapz([1 2 3 4])
+@@OUT
+x =
+
+         0    1.5000    4.0000    7.5000
+
+
+@@END
+@@CASE strict
+x=cumtrapz([1;2;3])
+@@OUT
+x =
+
+         0
+    1.5000
+    4.0000
+
+
+@@END
+@@CASE strict
+x=fzero(@(x) x^2-2,[0 2])
+@@OUT
+x =
+
+    1.4142
+
+
+@@END
+@@CASE strict
+x=fzero(@(x) cos(x)-x,0.5)
+@@OUT
+x =
+
+    0.7391
+
+
+@@END
+@@CASE strict
+x=fzero(@(x) x^3-8,[0 5])
+@@OUT
+x =
+
+    2.0000
+
+
+@@END
+@@CASE strict
+[n,d]=ord2(2,0.5)
+@@OUT
+n =
+
+     4
+
+d =
+
+     1     2     4
+
+
+@@END
+@@CASE strict
+[n,d]=ord2(3,1); disp(d)
+@@OUT
+     1     6     9
+
+@@END
+@@CASE strict
+K=place([0 1;-2 -3],[0;1],[-4 -5])
+@@OUT
+K =
+
+    18     6
+
+
+@@END
+@@CASE strict
+K=acker([0 1;-2 -3],[0;1],[-4 -5])
+@@OUT
+K =
+
+    18     6
+
+
+@@END
+@@CASE strict
+K=lqr([0 1;-2 -3],[0;1],eye(2),1)
+@@OUT
+K =
+
+    0.2361    0.2361
+
+
+@@END
+@@CASE strict
+[K,S,e]=lqr([0 1;-2 -3],[0;1],eye(2),1)
+@@OUT
+K =
+
+    0.2361    0.2361
+
+S =
+
+    1.2361    0.2361
+    0.2361    0.2361
+
+e =
+
+   -1.0000
+   -2.2361
+
+
+@@END

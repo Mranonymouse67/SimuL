@@ -41,35 +41,32 @@ for it=1:200
 end
 fprintf('iter=%d\n',it); fprintf('%8.5f %9.5f\n',[abs(V) angle(V)*180/pi]');
 S1=V(1)*conj(Y(1,:)*V); fprintf('Slack P=%.5f Q=%.5f\n',real(S1),imag(S1));
-%%% P3b Newton-Raphson load flow
+%%% P3b Newton-Raphson load flow, full 4-block Jacobian (J1 J2; J3 J4), unknowns th2 th3 |V2|
+% fixed 19 Dec 2026 (S4): the old probe built a 3x3 Jacobian by hand and diverged to NaN.
+% Converged values checked against scipy.optimize.fsolve: V2 = 0.99134027 at -4.6623033 deg, V3 at -2.8125374 deg.
 Y=[10-30j -5+15j -5+15j; -5+15j 12.5-35j -7.5+20j; -5+15j -7.5+20j 12.5-35j];
-V=[1.05 1 1.04]; th=[0 0 0]; Psp=[0 -2.566 0.2]; Qsp=[0 -1.102 0];
-G=real(Y); B=imag(Y);
-for it=1:20
+G=real(Y); B=imag(Y); Vm=[1.05 1 1.04]; th=[0 0 0]; Psp=[0 -2.566 0.2]; Qsp=[0 -1.102 0];
+for it=1:30
   P=zeros(3,1); Q=zeros(3,1);
   for i=1:3, for k=1:3
-    P(i)=P(i)+V(i)*V(k)*(G(i,k)*cos(th(i)-th(k))+B(i,k)*sin(th(i)-th(k)));
-    Q(i)=Q(i)+V(i)*V(k)*(G(i,k)*sin(th(i)-th(k))-B(i,k)*cos(th(i)-th(k)));
+    d=th(i)-th(k);
+    P(i)=P(i)+Vm(i)*Vm(k)*(G(i,k)*cos(d)+B(i,k)*sin(d));
+    Q(i)=Q(i)+Vm(i)*Vm(k)*(G(i,k)*sin(d)-B(i,k)*cos(d));
   end, end
-  dP=Psp(2:3)'-P(2:3); dQ=Qsp(2)-Q(2);
-  mis=[dP;dQ];
-  J=zeros(3,3);
-  for a=1:2, for b=1:2
-    i=a+1; k=b+1;
-    if i==k, J(a,b)=-Q(i)-B(i,i)*V(i)^2; else J(a,b)=V(i)*V(k)*(G(i,k)*sin(th(i)-th(k))-B(i,k)*cos(th(i)-th(k))); end
-  end, end
-  J(1,3)=0; J(2,3)=0; J(3,1)=0; J(3,2)=0;
-  for k=1:3
-    i=2;
-    if k==1||k==2, end
+  mis=[Psp(2:3)'-P(2:3); Qsp(2)-Q(2)];
+  if max(abs(mis))<1e-10, break; end
+  J1=zeros(2,2); J2=zeros(2,1); J3=zeros(1,2);
+  for a=1:2, i=a+1;
+    for c=1:2, k=c+1; d=th(i)-th(k);
+      if i==k, J1(a,c)=-Q(i)-B(i,i)*Vm(i)^2; else J1(a,c)=Vm(i)*Vm(k)*(G(i,k)*sin(d)-B(i,k)*cos(d)); end
+    end
   end
-  % build full numerically
-  Jf=zeros(3,3); x0=[th(2) th(3) V(2)];
-  dx=J\mis; 
-  if norm(mis)<1e-10, break; end
-  th(2)=th(2)+dx(1); th(3)=th(3)+dx(2); V(2)=V(2)+dx(3);
+  J2(1,1)=P(2)/Vm(2)+G(2,2)*Vm(2); J2(2,1)=Vm(3)*(G(3,2)*cos(th(3)-th(2))+B(3,2)*sin(th(3)-th(2)));
+  J3(1,1)=P(2)-G(2,2)*Vm(2)^2; J3(1,2)=-Vm(2)*Vm(3)*(G(2,3)*cos(th(2)-th(3))+B(2,3)*sin(th(2)-th(3)));
+  J4=Q(2)/Vm(2)-B(2,2)*Vm(2);
+  dx=[J1 J2; J3 J4]\mis; th(2:3)=th(2:3)+dx(1:2)'; Vm(2)=Vm(2)+dx(3);
 end
-fprintf('NR iters=%d norm=%g\n',it,norm(mis));
+fprintf('NR iters=%d  V2=%.8f at %.7f deg  V3 at %.7f deg\n',it,Vm(2),th(2)*180/pi,th(3)*180/pi);
 %%% P3c FDLF with B' B'' (backslash on submatrices)
 Y=[10-30j -5+15j -5+15j; -5+15j 12.5-35j -7.5+20j; -5+15j -7.5+20j 12.5-35j];
 B=-imag(Y); Bp=B(2:3,2:3); Bpp=B(2,2); V=[1.05 1 1.04]; th=[0 0 0];
@@ -114,14 +111,24 @@ Gg=tf(1,[Tg 1]); Gt=tf(1,[Tt 1]); Gp=tf(Kp,[Tp 1]);
 T1=feedback(Gp,Gg*Gt/R); [y,t]=step(-0.01*T1); fprintf('final df=%.5f\n',y(end));
 Gc=tf(Ki,[1 0]); T2=feedback(Gp,Gg*Gt*(1/R+Gc)); [y,t]=step(-0.01*T2,0:0.05:30); fprintf('final df=%.5f\n',y(end));
 Kib=tf(Ki,[1 0]); Gs=Kib*Gg*Gt; T3=feedback(Gp*Gg*Gt, 1/R + Kib); 
-%%% P7b AGC two-area state-space + lsim
-Tg=0.08;Tt=0.3;Tp=20;Kp=120;R=2.4;B=0.425;T12=0.0707;a12=-1;Ki=0.1;
-A=[-1/Tp Kp/Tp 0 0 0 -Kp*T12/Tp 0; 0 -1/Tt 1/Tt 0 0 0 0; -1/(R*Tg) 0 -1/Tg 0 0 0 0];
-A=[A; zeros(4,7)]; disp(size(A)); disp(rank(A))
-%%% P7c AGC two-area using ode45 with ACE integral
-Kp=120;Tp=20;Tt=0.3;Tg=0.08;R=2.4;B=0.425;T12=0.0707;Ki=0.1;
-f=@(t,x) [(-x(1)+Kp*(x(2)-0.01*(t>1)-x(7)*T12*2*pi*0))/Tp; (-x(2)+x(3))/Tt; (-x(3)-x(1)/R-x(4))/Tg; Ki*(B*x(1))];
-[t,x]=ode45(f,[0 30],[0;0;0;0]); fprintf('df(end)=%.5f\n',x(end,1)); plot(t,x(:,1))
+%%% P7b AGC two-area, 9-state model with integral ACE control, step() on ss
+% fixed 19 Dec 2026 (S4). states [df1 dPm1 dPv1 I1 df2 dPm2 dPv2 I2 dPtie]; disturbance 0.01 pu in area 1.
+% Checked against scipy solve_ivp: peak df1 = -0.0231541 Hz at 0.624 s, max Re(eig) = -0.104086.
+Tg=0.08;Tt=0.3;Tp=20;Kp=120;R=2.4;B=0.425;T12=0.0707;Ki=0.1;
+A=zeros(9,9);
+A(1,1)=-1/Tp; A(1,2)=Kp/Tp; A(1,9)=-Kp/Tp; A(2,2)=-1/Tt; A(2,3)=1/Tt; A(3,1)=-1/(R*Tg); A(3,3)=-1/Tg; A(3,4)=1/Tg; A(4,1)=-Ki*B; A(4,9)=-Ki;
+A(5,5)=-1/Tp; A(5,6)=Kp/Tp; A(5,9)=Kp/Tp; A(6,6)=-1/Tt; A(6,7)=1/Tt; A(7,5)=-1/(R*Tg); A(7,7)=-1/Tg; A(7,8)=1/Tg; A(8,5)=-Ki*B; A(8,9)=Ki;
+A(9,1)=2*pi*T12; A(9,5)=-2*pi*T12;
+Bd=zeros(9,1); Bd(1)=-Kp/Tp; C1=zeros(1,9); C1(1)=1;
+fprintf('max Re eig = %.6f\n', max(real(eig(A))));
+[y,t]=step(ss(A,0.01*Bd,C1,0),0:0.01:60); [pk,ip]=min(y); fprintf('peak df1=%.6f at %.2f s, df1(60)=%.3e\n',pk,t(ip),y(end));
+%%% P7c AGC two-area through ode45 (same 9-state model)
+% fixed 19 Dec 2026 (S4): the old probe indexed x(7) on a 4-state vector.
+Tg=0.08;Tt=0.3;Tp=20;Kp=120;R=2.4;B=0.425;T12=0.0707;Ki=0.1; dPd=0.01;
+f=@(t,x) [(-x(1)+Kp*(x(2)-dPd-x(9)))/Tp; (-x(2)+x(3))/Tt; (-x(3)-x(1)/R+x(4))/Tg; -Ki*(B*x(1)+x(9)); ...
+          (-x(5)+Kp*(x(6)+x(9)))/Tp; (-x(6)+x(7))/Tt; (-x(7)-x(5)/R+x(8))/Tg; -Ki*(B*x(5)-x(9)); 2*pi*T12*(x(1)-x(5))];
+[t,x]=ode45(f,[0 60],zeros(9,1),odeset('RelTol',1e-9,'AbsTol',1e-12));
+fprintf('min df1=%.6f  df1(end)=%.3e  dPm1(end)=%.5f\n',min(x(:,1)),x(end,1),x(end,2)); plot(t,x(:,1),t,x(:,5),t,x(:,9)); grid on
 %%% P8 AVR tf blocks, step, stepinfo, rlocus, margin
 Ka=10;Ta=0.1;Ke=1;Te=0.4;Kg=1;Tg=1;Kr=1;Tr=0.05;
 Ga=tf(Ka,[Ta 1]); Ge=tf(Ke,[Te 1]); Gg=tf(Kg,[Tg 1]); H=tf(Kr,[Tr 1]);

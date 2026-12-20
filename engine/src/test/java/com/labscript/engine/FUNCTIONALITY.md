@@ -22,3 +22,12 @@ Both suites show parity with the Python engine only, not with real MATLAB. CI ru
 - **RenderCheck.java**: renders every scene script of the kernel suite (74 figures) at three sizes and checks that all coordinates are finite and data lines stay inside their axes box; also tests data-to-pixel round trips (linear and log), zoom (the point under the finger stays fixed), pan, `pick`, `boxAt`, rich text parsing and the JSON reader/writer. Run with `tools/check_render.sh`.
 - **RenderTest.java**: JUnit wrapper.
 - **RenderPng.java**: development tool, not a test. Runs a script and paints the figure to a PNG with Java2D (test code only, AWT is never used by the engine). Usage: `java tools/CompileRun.java com.labscript.engine.RenderPng out.png "script" [width height density [tapX tapY]]`; the optional tap fractions add the data tip nearest to that point.
+
+## Octave comparison (added 19 December 2026)
+- `OctaveRunner.java`: runs the cases in `src/test/resources/octave/` and `pkgcontrol/` (made by `tools/octave_extract.py`), one fresh `Session` per case in non-strict mode with `octave_assert.m` registered as `assert` (assert(cond), assert(obs,exp), assert(obs,exp,tol); tol>0 absolute, tol<0 relative). Classifies each case by the engine's output: `ASSERT:` = FAIL, `Undefined function or ...` = MISSING (name counted), other `???` = ERROR. 10 s timeout per case through `Session.cancel()`.
+- `resources/octave_pass/<dir>_<function>.txt`: ids of cases that passed when last recorded; a missing id is a regression.
+
+## Added by S1
+- `OctaveRunner`: case files may start with `%@file NAME.m` ... `%@end` blocks (Octave `%!function` helpers); they are registered in every case's session. The baseline check (`baseline=`) now only looks at the functions that were run, so `fn=NAME` works.
+## Added by S4
+- `LabProbe`: a section line `%@mdlfile PATH` registers a Simulink model file from disk under its base name, so a script can call `sim('avr')` (same directive as in `SimulinkCheck`). Used by `examples/experiments/sl_models.m`.

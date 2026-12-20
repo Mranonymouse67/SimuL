@@ -23,7 +23,7 @@ final class Lexer {
     private static final String BADCHAR = "The input character is not valid in MATLAB statements or expressions.";
     private static final String UNTERM = "A MATLAB string constant is not terminated properly.";
     private static final Set<String> KW = set("if elseif else end for while switch case otherwise break continue return function try catch global persistent");
-    private static final Set<String> CMD = set("hold close clear clc format grid axis help type which who whos cd addpath rmpath more echo clf shg");
+    private static final Set<String> CMD = set("hold close clear clc format grid axis help type which who whos cd addpath rmpath more echo clf shg diary");
     private static final Set<String> OPS2 = set("== ~= <= >= && || .* ./ .\\ .^ .'");
     private static final String OPS1 = "+-*/\\^<>=&|~:()[]{},;@.";
     private static final Pattern NUM = Pattern.compile("(?:\\d+\\.?\\d*|\\.\\d+)(?:[eEdD][+-]?\\d+)?");

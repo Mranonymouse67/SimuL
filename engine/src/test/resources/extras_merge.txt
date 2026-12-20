@@ -1,0 +1,28 @@
+@@CASE strict
+s = ss(-1,1,[1;1],[0;0]); disp(size(s.c)); disp(size(s.d))
+@@OUT
+     2     1
+     2     1
+
+@@END
+@@CASE strict
+try, ss(-1,[1 1],1,0); catch, disp(lasterr); end
+@@OUT
+Error using ==> ss
+MIMO state-space models are not supported in this build (single-input only).
+
+@@END
+@@CASE strict
+s = ss(-1,1,[1;1],[0;0]); try, s*s; catch, disp(lasterr); end
+@@OUT
+Error using ==> mtimes
+Models with more than one output are not supported in this build.
+
+@@END
+@@CASE strict
+s = ss(-1,1,[1;1],[0;0]); try, minreal(s); catch, disp(lasterr); end
+@@OUT
+Error using ==> minreal
+Models with more than one output are not supported in this build.
+
+@@END

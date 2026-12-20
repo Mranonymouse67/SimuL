@@ -1,0 +1,836 @@
+# Capture cases for the R2010a lab PC. One case = "## name" line, then ONE line of MATLAB code.
+# Edit this file, then run: python3 tools/lab_capture/build_kit.py   (rewrites lab_capture.m)
+# Groups are only for reading; the name is what ends up in captures.txt.
+# Every case is run by eval() after `format short`, so a case that changes format cannot leak into the next one.
+
+# ---- display: scalars [V] ----
+## scalar_int
+x = 5
+## scalar_neg_int
+x = -5
+## scalar_frac
+x = 0.5
+## scalar_100p5
+x = 100.5
+## scalar_999
+x = 999.9
+## scalar_1000p5
+x = 1000.5
+## scalar_12345p678
+x = 12345.678
+## scalar_123456p789
+x = 123456.789
+## scalar_1e10
+x = 1e10
+## scalar_small_1e3
+x = 0.001
+## scalar_small_5e4
+x = 0.0005
+## scalar_1e_5
+x = 1e-5
+## scalar_neg_frac
+x = -0.75
+## scalar_inf_nan
+x = [Inf NaN]
+## scalar_true
+x = true
+## scalar_empty
+x = []
+## scalar_empty_0x3
+x = zeros(0,3)
+# ---- display: matrices [V] ----
+## mat_int
+x = [1 2 3]
+## mat_int_neg
+x = [-1 2 -3]
+## mat_frac
+x = [1.5 2.5; 3 4]
+## mat_int_wide
+x = [100000 2; 3 4]
+## mat_int_1e6
+x = [1 1000000]
+## mat_int_1e9
+x = [1 1e9]
+## mat_int_1e10
+x = [1 1e10]
+## mat_scale_1000
+x = [1000.5 2.25; 3 4]
+## mat_scale_1e5
+x = [1e5 1.5]
+## mat_scale_small
+x = [0.001 0.002]
+## mat_scale_range
+x = [0.001 1000]
+## mat_nan_inf
+x = [1.5 NaN Inf]
+## mat_neg_frac
+x = -[1.5 2.5; 3.25 4]
+## mat_wrap_int
+x = 1:20
+## mat_wrap_frac
+x = (1:12)*1.5
+## mat_wrap_scale
+x = (1:12)*1000.5
+## mat_logical
+x = [1 2 3] > 2
+## mat_column
+x = [1.5; 22.25; 333.125]
+## mat_magic4
+x = magic(4)
+## mat_inv_magic3
+x = inv(magic(3))
+## mat_det_magic3
+x = det(magic(3))
+## mat_poly_magic3
+x = poly(magic(3))
+# ---- display: complex [V] ----
+## cplx_scalar
+z = 3+4i
+## cplx_frac
+z = 0.5+0.25i
+## cplx_vec
+z = [1+2i 3-4i]
+## cplx_big
+z = 1e5+1i
+## cplx_roots
+z = roots([1 2 5])
+## cplx_roots3
+z = roots([1 4 13 0])
+# ---- display: format variants [V] ----
+## long_pi
+format long; x = pi
+## long_third
+format long; x = 1/3
+## long_100pi
+format long; x = 100*pi
+## long_12345p678
+format long; x = 12345.678
+## long_vec
+format long; x = [pi; exp(1)]
+## long_mixed
+format long; x = [1/3 100*pi]
+## long_small
+format long; x = 1e-5
+## long_int
+format long; x = 1e10
+## long_cplx
+format long; z = 1/3+2i
+## short_e
+format short e; x = [pi 1000*pi]
+## long_e
+format long e; x = pi
+## short_g
+format short g; x = [pi 1000*pi 1e-5]
+## long_g
+format long g; x = pi
+## compact
+format compact; x = [1 2 3]
+## bank
+format bank; x = [pi 2.5]
+# ---- display: integer types, strings, cells, structs, handles ----
+## int8_scalar
+x = int8(100)
+## uint8_vec
+x = uint8([1 2 3])
+## int32_neg
+x = int32([-5 10])
+## single_pi
+x = single(pi)
+## double_of_int
+x = double(int8(7))
+## char_row
+s = 'hello'
+## char_2row
+s = ['ab';'cd']
+## char_empty
+s = ''
+## cell_mixed
+c = {1, 'two', [3 4 5]}
+## cell_empty
+c = {}
+## cell_nested
+c = {[1 2;3 4], {5}}
+## cell_col
+c = {1; 'a'}
+## struct_basic
+s.a = 1; s.b = 'hi'; s.c = [1 2 3]; s
+## struct_matrix
+s.m = magic(4); s
+## struct_frac
+s.x = 1.5; s.y = 12345.678; s
+## struct_cplx
+s.z = 3+4i; s
+## struct_nested
+s.n.p = 1; s.n.q = 'x'; s
+## struct_cell_field
+s.c = {1,2}; s
+## struct_array
+s(2).a = 1; s
+## struct_array_elem
+s(2).a = 1; s(2)
+## struct_empty_field
+s.a = []; s
+## handle_anon
+f = @(x) x.^2
+## handle_named
+f = @sin
+## disp_pi
+disp(pi)
+## disp_vec
+disp([1.5 2])
+## disp_int
+disp(-3)
+## disp_str
+disp('hi')
+## disp_cell
+disp({1,2})
+## disp_struct
+s.a = 1; disp(s)
+## disp_logical
+disp(true)
+## disp_cplx
+disp(3+4i)
+## disp_empty
+disp([])
+# ---- workspace listings ----
+## whos_basic
+clear; x = 1; y = [1 2 3]; z = 'abc'; c = {1,2}; s.a = 1; whos
+## who_basic
+clear; x = 1; y = 2; who
+## whos_int_cplx
+clear; a = int8(1); b = 1+2i; c = true; f = @sin; whos
+# ---- printf family ----
+## fprintf_d_frac
+fprintf('%d\n', 3.5)
+## fprintf_d_big
+fprintf('%d\n', 1e10)
+## fprintf_e
+fprintf('%e\n', 12345.678)
+## fprintf_e_one
+fprintf('%e\n', 1)
+## fprintf_g
+fprintf('%g %g %g\n', 1e-5, 100000, 1e6)
+## fprintf_recycle
+fprintf('%d %d\n', [1 2;3 4])
+## fprintf_width
+fprintf('%5.2f|%-8s|%+d\n', pi, 'ab', 5)
+## fprintf_x_o_c
+fprintf('%x %o %c\n', 255, 8, 65)
+## fprintf_nan_inf
+fprintf('%d %f %g\n', NaN, Inf, -Inf)
+## fprintf_s_num
+fprintf('%s\n', 65)
+## fprintf_d_str
+fprintf('%d\n', 'a')
+## fprintf_noargs
+fprintf('hello\n')
+## sprintf_cell_free
+x = sprintf('%d,', [1 2 3])
+## num2str_pi
+x = num2str(pi)
+## num2str_vec
+x = num2str([1 2 3])
+## num2str_frac_vec
+x = num2str([1.5 2.25 3])
+## num2str_prec
+x = num2str(1.23456789, 8)
+## num2str_big
+x = num2str(123456789.123)
+## num2str_cplx
+x = num2str(3+4i)
+## num2str_mat
+x = num2str([1 2;3 4])
+## mat2str_basic
+x = mat2str([1 2;3 4.5])
+## int2str_basic
+x = int2str(2.7)
+## disp_num2str
+disp(['a = ' num2str(2.5)])
+# ---- errors: wording [V] (message only; layout comes from the manual part) ----
+## err_undef_var
+x = undefined_variable_q
+## err_undef_fn
+undefined_fn_xyz(1)
+## err_plus_dims
+[1 2 3]+[1 2]
+## err_mtimes_dims
+[1 2;3 4]*[1 2 3]
+## err_mtimes_dims2
+ones(2,3)*ones(2,3)
+## err_inv_nonsquare
+inv([1 2 3])
+## err_index_beyond
+x=[1 2 3]; x(5)
+## err_index_zero
+x=[1 2 3]; x(0)
+## err_index_frac
+x=[1 2 3]; x(1.5)
+## err_index_neg
+x=[1 2 3]; x(-1)
+## err_index_2d
+A=magic(3); A(4,4)
+## err_index_2d_zero
+A=magic(3); A(0,1)
+## err_index_2d_row
+A=magic(3); A(10)
+## err_index_col
+x=[1 2 3]; x(:,5)
+## err_index_3sub
+x=[1 2 3]; x(1,2,3)
+## err_index_assign_neg
+x=[1 2 3]; x(-1)=5
+## err_index_delete
+x=[1 2 3]; x(5)=[]
+## err_assign_dims
+x=[1 2 3]; x(1:2)=[1 2 3]
+## err_assign_dims2
+A=zeros(2); A(:,1)=[1 2 3]
+## err_vertcat
+[1 2; 3]
+## err_horzcat
+[ones(2,1) ones(3,1)]
+## err_backslash
+zeros(2)\ones(3,1)
+## err_str2func
+str2func(1)
+## err_cell2mat
+cell2mat(5)
+## err_tf_args
+tf(1,[1 2],3,4,5)
+## err_step_str
+step('abc')
+## err_chol
+chol([1 2;3 -4])
+## err_struct_field
+a.b = 1; a.c
+## err_struct_nonstruct
+a = 5; a.b
+## err_cell_index
+c = {1,2}; c{3}
+## err_cell_arith
+c = {1}; c+1
+## err_struct_arith
+s.a = 1; s+1
+## err_feval
+feval('nofunc')
+## err_sin_noargs
+sin()
+## err_sin_two
+sin(1,2)
+## err_zeros_neg
+x = zeros(-1)
+## err_ones_str
+x = ones('a','b')
+## err_size_args
+[a,b,c] = size(1)
+## err_too_many_out
+[a,b] = sin(1)
+## err_user_error
+error('plain message')
+## err_user_error_id
+error('my:id','Custom %d',5)
+## err_user_error_fmt
+error('Value %d is bad', 7)
+## err_colon_dims
+x = 1:3; x(1:5)
+## err_undef_method_tf
+G = tf(1,[1 2]); foo(G)
+## err_if_empty
+if [], disp('yes'), else, disp('no'), end
+## err_str_num
+x = ['a' 1 2]
+## err_strcat_cell
+x = [1 2 3]; x{2}
+## err_eig_nonsquare
+eig([1 2 3])
+## err_det_nonsquare
+det([1 2 3])
+## err_roots_matrix
+roots([1 2;3 4])
+## err_polyfit_dims
+polyfit([1 2 3],[1 2],1)
+## err_interp1_dims
+interp1([1 2 3],[1 2],1.5)
+## err_str2double_ok
+x = str2double('abc')
+## err_ode45_args
+ode45(1)
+## err_bode_args
+bode(1,2,3,4,5)
+## err_ss_dims
+ss([1 2 3],1,1,1)
+## err_feedback_args
+feedback(1)
+## err_zpk_args
+zpk(1)
+## err_nargin_func
+x = cos
+# ---- warnings [V] ----
+## warn_singular
+inv([1 2;2 4])
+## warn_nearsingular
+inv([1 1;1 1.0000001])
+## warn_backslash_singular
+[1 2;2 4]\[1;2]
+## warn_user
+warning('careful %d', 3)
+## warn_user_id
+warning('my:id','hello id')
+## warn_off
+warning('off','all'); warning('quiet'); disp('after')
+## warn_divzero
+x = 1/0
+## warn_log0
+x = log(0)
+## warn_sqrt_neg
+x = sqrt(-4)
+## warn_nan_compare
+x = NaN == NaN
+## warn_ratio
+x = 0/0
+# ---- control: display [V] ----
+## tf_basic
+G = tf([10],[1 3 2])
+## tf_poly_num
+G = tf([1 2],[1 3 2])
+## tf_unit
+G = tf(1,[1 0])
+## tf_s
+s = tf('s'); G = 1/(s^2+3*s+2)
+## tf_s_zero
+s = tf('s'); G = s/(s+1)
+## tf_neg_coef
+G = tf([1 -2],[1 -3 0 2])
+## tf_frac_coef
+G = tf([0.5 1.25],[1 0.1 2.5])
+## tf_long_den
+G = tf([1],[1 10 35 50 24])
+## tf_series
+G = tf(1,[1 1])*tf(2,[1 3])
+## tf_parallel
+G = tf(1,[1 1])+tf(2,[1 3])
+## tf_feedback
+G = feedback(tf(10,[1 2 0]),1)
+## tf_name
+G = tf(1,[1 1],'Name','plant')
+## tf_gain
+G = tf(5,1)
+## tf_zero_num
+G = tf(0,[1 1])
+## zpk_basic
+G = zpk([-3],[-1 -2],5)
+## zpk_complex
+G = zpk(tf([2 6],[1 4 13]))
+## zpk_unit
+G = zpk([],[0],1)
+## ss_basic
+sys = ss([0 1;-2 -3],[0;1],[1 0],0)
+## ss_frac
+sys = ss([-0.5 1;0 -2.25],[1;0.5],[1 1],0.25)
+## ss_1x1
+sys = ss(-1,1,1,0)
+## ss_from_tf
+sys = ss(tf(10,[1 3 2]))
+## tf_from_ss
+sys = tf(ss([0 1;-2 -3],[0;1],[1 0],0))
+## ss2tf_basic
+[n,d] = ss2tf([0 1;-2 -3],[0;1],[1 0],0)
+## tf2ss_basic
+[a,b,c,d] = tf2ss([1 2],[1 3 2])
+## tfdata_basic
+[n,d] = tfdata(tf([1 2],[1 3 2]),'v')
+## pole_basic
+p = pole(tf(1,[1 3 2]))
+## zero_basic
+z = zero(tf([1 2],[1 3 2]))
+## damp_basic
+damp(tf(10,[1 2 10]))
+## damp_out
+[wn,z] = damp(tf(10,[1 2 10]))
+## damp_real
+damp(tf(1,[1 3 2]))
+## dcgain_basic
+k = dcgain(tf(10,[1 3 2]))
+## stepinfo_basic
+S = stepinfo(tf(10,[1 3 10]))
+## stepinfo_fields
+S = stepinfo(tf(10,[1 3 10])); disp(fieldnames(S))
+## stepinfo_rise
+S = stepinfo(tf(1,[1 1])); disp(S.RiseTime)
+## margin_out
+[Gm,Pm,Wcg,Wcp] = margin(tf(10,[1 3 2 0]))
+## margin_out_db
+[Gm,Pm,Wcg,Wcp] = margin(tf(100,[1 6 5 0])); disp([20*log10(Gm) Pm Wcg Wcp])
+## allmargin_basic
+S = allmargin(tf(10,[1 3 2 0]))
+## bandwidth_basic
+w = bandwidth(tf(10,[1 3 10]))
+## ord2_basic
+[n,d] = ord2(2,0.5); disp(n); disp(d)
+## ctrb_obsv
+A=[0 1;-2 -3]; B=[0;1]; C=[1 0]; disp(ctrb(A,B)); disp(obsv(A,C)); disp(rank(ctrb(A,B)))
+## place_basic
+K = place([0 1;-2 -3],[0;1],[-4 -5])
+## lqr_basic
+K = lqr([0 1;-2 -3],[0;1],eye(2),1)
+## acker_basic
+K = acker([0 1;-2 -3],[0;1],[-4 -5])
+## roots_basic
+r = roots([1 6 11 6])
+## poly_basic
+p = poly([-1 -2 -3])
+## conv_basic
+c = conv([1 2],[1 3])
+## deconv_basic
+[q,r] = deconv([1 5 6],[1 2])
+## polyval_basic
+y = polyval([1 2 3], 2)
+## polyfit_basic
+p = polyfit([0 1 2 3],[1 3 7 13],2)
+## residue_basic
+[r,p,k] = residue([1 2],[1 3 2])
+## eig_basic
+e = eig([2 1;1 2])
+## eig_vec
+[V,D] = eig([2 1;1 2])
+## eig_cplx
+e = eig([0 1;-2 -2])
+## svd_basic
+s = svd([1 2;3 4])
+## expm_basic
+E = expm([0 1;0 0])
+## rank_basic
+r = rank(magic(4))
+## trace_norm
+t = trace(magic(3)); n = norm([3 4]); disp([t n])
+## backslash_basic
+x = [2 1;1 3]\[3;5]
+## lu_basic
+[L,U,P] = lu([1 2;3 4])
+## qr_basic
+[Q,R] = qr([1 2;3 4])
+# ---- numerics ----
+## linspace_basic
+x = linspace(0,1,5)
+## colon_frac
+x = 0:0.25:1
+## cumsum_basic
+x = cumsum(1:5)
+## prod_sum
+x = [sum([1 2;3 4]) prod([1 2 3 4])]
+## mean_std
+x = [mean([1 2 3 4]) std([1 2 3 4]) var([1 2 3 4])]
+## max_two_out
+[m,i] = max([3 9 2])
+## sort_two_out
+[s,i] = sort([3 1 2],'descend')
+## find_basic
+i = find([0 1 0 1])
+## any_all
+x = [any([0 0 1]) all([1 1 0])]
+## mod_rem
+x = [mod(-7,3) rem(-7,3)]
+## round_fix
+x = [round(2.5) round(-2.5) fix(-2.7) floor(-2.7) ceil(-2.2)]
+## trapz_basic
+x = trapz([0 1 2],[0 1 4])
+## cumtrapz_basic
+x = cumtrapz([0 1 2],[0 1 4])
+## interp1_basic
+y = interp1([1 2 3],[10 20 30],2.5)
+## fzero_basic
+x = fzero(@(x) x^2-2,[0 2])
+## fminsearch_basic
+x = fminsearch(@(x) (x-1)^2,0); fprintf('%.4f\n', x)
+## fminbnd_basic
+x = fminbnd(@(x) (x-1)^2,-3,3); fprintf('%.4f\n', x)
+## quad_basic
+q = quad(@(x) x.^2,0,1)
+## quadl_basic
+q = quadl(@(x) x.^2,0,1)
+## ode45_basic
+[t,y] = ode45(@(t,y) -y,[0 1],1); fprintf('%d %.6f\n', numel(t), y(end))
+## ode45_steps
+[t,y] = ode45(@(t,y) -y,[0 1],1); disp(t(1:4)')
+## ode23_basic
+[t,y] = ode23(@(t,y) -y,[0 1],1); fprintf('%d %.6f\n', numel(t), y(end))
+## ode45_span4
+[t,y] = ode45(@(t,y) -y,[0 0.5 1],1); disp([t y])
+## cross_dot
+x = [cross([1 0 0],[0 1 0]) dot([1 2 3],[4 5 6])]
+## kron_basic
+x = kron([1 2],[1;1])
+## unique_basic
+[u,i,j] = unique([3 1 1 2])
+## ismember_dup
+[tf,loc] = ismember([5 3 4 2],[2 4 4 4 6 8])
+## unique_dup_last
+[u,i,j] = unique([4 4 2 2 2 3 1])
+## unique_nan
+u = unique([1 NaN Inf NaN Inf])
+## unique_rows
+u = unique([1 1 2; 1 0 1; 1 1 2],'rows')
+## cumtrapz_matrix
+x = cumtrapz([1 2 3;4 5 6])
+## ismember_basic
+[tf,loc] = ismember([1 5 2],[2 1 0])
+## repmat_basic
+x = repmat([1 2],2,2)
+## strcat_basic
+x = strcat('a ','b ','c')
+## strcat_cell
+x = strcat({'a '},'b')
+## strrep_basic
+x = strrep('hello world','o','0')
+## strtrim_basic
+x = ['[' strtrim('  ab  ') ']']
+## upper_lower
+x = [upper('ab') lower('CD')]
+## strfind_basic
+x = strfind('abcabc','bc')
+## strcmp_basic
+x = [strcmp('a','a') strcmp('a','b') strcmpi('A','a')]
+## regexprep_basic
+x = regexprep('abc123','\d','X')
+## str2num_basic
+x = str2num('[1 2 3]*2')
+## str2double_basic
+x = str2double('3.5e2')
+## strsplit_exist
+disp(exist('strsplit'))
+## isrow_exist
+disp(exist('isrow'))
+## inline_basic
+f = inline('x^2+1'); disp(f(3))
+## fieldnames_basic
+s.a = 1; s.b = 2; x = fieldnames(s)
+## isfield_basic
+s.a = 1; x = [isfield(s,'a') isfield(s,'b')]
+## numel_ndims
+x = [numel(ones(2,3)) ndims(ones(2,3)) length(ones(2,5))]
+## size_out
+[r,c] = size(ones(2,3))
+## ones_zeros_eye
+x = [ones(1,2); zeros(1,2); eye(1,2)]
+## rand_size
+x = size(rand(3,2))
+## floor_log
+x = [log10(1000) log2(8) exp(0) sqrt(16)]
+## big_int_display
+x = factorial(15)
+## big_int_display2
+x = 2^53
+## factorial_big
+x = factorial(20)
+## eps_realmax
+x = [eps realmin]
+## pi_e
+x = [pi exp(1)]
+## nan_ops
+x = [NaN+1 Inf-Inf 0*Inf]
+## colon_empty
+x = 5:1
+## int_ops
+x = int8(100)+int8(100)
+## int_div
+x = int32(7)/int32(2)
+## char_arith
+x = 'a'+1
+## logical_ops
+x = [true&false true|false ~true xor(true,false)]
+## end_index
+x = 1:5; y = x(end:-1:end-2)
+## nested_fn_h
+f = @(x,y) x+y; g = @(x) f(x,1); disp(g(2))
+## cellfun_basic
+x = cellfun(@numel,{'ab','cde',''})
+## cellfun_uniform
+x = cellfun(@(v) v*2,{1,2},'UniformOutput',false)
+## arrayfun_basic
+x = arrayfun(@(v) v^2,[1 2 3])
+## isempty_etc
+x = [isempty([]) isnumeric(1) ischar('a') iscell({}) isstruct(struct)]
+## struct_fn
+s = struct('a',1,'b','x')
+## struct_cellarg
+s = struct('a',{1,2})
+## containers_exist
+disp(exist('containers.Map'))
+# ---- plots (state only; the figures themselves are photographed by hand) ----
+## plot_handle_exist
+disp([exist('plotyy') exist('mesh') exist('surf') exist('gca') exist('saveas') exist('print')])
+
+# ---- S1 numerics (conv/deconv orientation, polyfit S/mu, residue, optimset, fzero, interp1, solver defaults) [V] ----
+## s1_conv_orient
+a=size(conv([1;2],[1 3])), b=size(conv([1;2;3],[1 1])), c=size(conv([1 1],[1;2;3])), d=size(conv(2,[1;1;1])), e=size(conv([1 2 3],[4;5]))
+## s1_conv_same
+conv(1:10,1:3,'same')
+## s1_deconv_col_num
+[q,r]=deconv([2;5;7],[1 1])
+## s1_deconv_col_den
+[q,r]=deconv([2 5 7],[1;1])
+## s1_polyint_col
+polyint([3;2;1])
+## s1_polyint_k
+polyint([3 2 1],5)
+## s1_polyfit_mu
+[p,S,mu]=polyfit(0:4,[1 3 2 5 4],2)
+## s1_polyfit_SR
+[p,S,mu]=polyfit(0:4,[1 3 2 5 4],2); S.R
+## s1_polyfit_S
+[p2,S2]=polyfit(0:4,[1 3 2 5 4],2); S2
+## s1_polyval_delta
+[p,S,mu]=polyfit(0:4,[1 3 2 5 4],2); [y,d]=polyval(p,[0.5 2.5],S,mu)
+## s1_residue_a
+[r,p,k]=residue([1 0 0 2],[1 3 2])
+## s1_residue_b
+[r,p,k]=residue(1,[1 4 5 2])
+## s1_residue_c
+[r,p,k]=residue([1 2],[1 2 5])
+## s1_residue_inv
+[b,a]=residue([1;-1;1],[-2;-1;-1],[])
+## s1_trapz_dim
+trapz([1 2 3;4 5 6],2)
+## s1_trapz_scalar_x
+trapz(1,1:5)
+## s1_cumtrapz_scalar_x
+cumtrapz(1,1:5)
+## s1_optimset
+o=optimset('TolX',1e-8)
+## s1_odeset
+od=odeset('RelTol',1e-4)
+## s1_ode45_sol
+sol=ode45(@(t,y)-y,[0 1],1)
+## s1_optimget
+o=optimset('TolX',1e-8); optimget(o,'tol')
+## s1_fzero_noroot
+[x,f,flag]=fzero(@(x) x.^2+1,0)
+## s1_fzero_maxiter
+fzero(@sin,[-2 1],optimset('MaxIter',1))
+## s1_interp1_nearest_tie
+interp1([1 2],[10 20],1.5,'nearest')
+## s1_interp1_dup_x
+interp1([1 2 2 3],[1 2 3 4],2)
+## s1_interp1_previous
+interp1(1:3,1:3,2,'previous')
+## s1_interp1_outside
+interp1([1 2 3],[10 20 40],[0 4])
+## s1_ode45_default_long
+format long; [t,y]=ode45(@(t,y)-y,[0 1],1); size(t), t(end), y(end)
+## s1_quadl_long
+format long; [q,n]=quadl(@(x) exp(-x.^2),0,2); q, n
+# ---- S2 control analysis (damp, stepinfo, minreal, margin, bode phase, static gain, get) [V] ----
+## s2_damp_order
+damp(tf(1,conv([1 3],[1 2 5])))
+## s2_damp_outputs_discrete
+[wn,z,p]=damp(tf([5 3 1],[1 6 4 4],0.01))
+## s2_damp_origin
+damp(tf(1,[1 0 0]))
+## s2_damp_unstable
+damp(tf([1 1],[1 -1]))
+## s2_stepinfo_2nd
+s = stepinfo(tf(4,[1 2 4]))
+## s2_stepinfo_1st
+s2 = stepinfo(tf(1,[1 1]))
+## s2_minreal_tf
+G = tf([1 1],conv([1 1],[1 2])); H = minreal(G)
+## s2_minreal_ss
+minreal(ss(-2,3,4,5)/ss(-2,3,4,5))
+## s2_minreal_tol
+G = tf([1 1],conv([1 1],[1 2])); minreal(G,1e-9,0)
+## s2_margin_inf_first_order
+[gm,pm,wg,wp] = margin(tf(1,[1 1])); [gm pm wg wp]
+## s2_margin_inf_type1
+[gm,pm,wg,wp] = margin(tf(4,[1 2 0])); [gm pm wg wp]
+## s2_bode_phase_undamped
+G = tf([100 0 1],conv([1 0.00001 1],[1/100 0 1])); [m,p,w] = bode(G); p(end), numel(w)
+## s2_bode_phase_triple_origin
+[m,p] = bode(tf(1,[1 0 0 0]),{0.1,10}); p([1 end])'
+## s2_pole_repeated
+pole(tf(1,conv([1 1],conv([1 1],[1 2]))))
+## s2_zero_repeated
+zero(tf(conv([1 3],[1 3]),[1 5 6 7]))
+## s2_zpk_static
+zpk(5)
+## s2_tf_static
+tf(5)
+## s2_get_ts
+get(tf(1,[1 2]),'Ts')
+## s2_get_badprop
+get(tf(1,[1 2]),'nosuchprop')
+# ---- S3 arrays and strings (num2str, strcat, strtrim, unique, int2str, logspace, ismember) [V] ----
+## s3_num2str_basic
+num2str(pi), num2str(-0.5), num2str(123.456), num2str([1.5 2.5]), num2str([10 -5]), num2str([1 2;3 4])
+## s3_num2str_prec_complex
+num2str(pi, 8), num2str([pi exp(1)], 3), num2str(1.234+27.3i), num2str([1+2i 3-4i])
+## s3_num2str_nonfinite_big
+num2str([inf -inf]), num2str([1 NaN 3]), num2str(1e10), num2str(1e16), num2str(123456789.123)
+## s3_strcat_blanks
+x = strcat('a ', 'b'), size(x)
+## s3_strcat_cell
+y = strcat({'a '}, 'b')
+## s3_strtrim_blank
+size(strtrim('   '))
+## s3_unique_row
+[u,i,j] = unique([3 1 3 2])
+## s3_unique_col
+[u,i,j] = unique([3 1 3 2]')
+## s3_unique_cellstr
+[u,i,j] = unique({'b','a','b'})
+## s3_int2str_ties
+int2str(2.5), int2str(-2.5), int2str(0.5)
+## s3_logspace
+logspace(1,pi,3), logspace(0,1,1), logspace(0,1,4.9)
+## s3_ismember_index
+[tf,loc] = ismember([1 1],[5 1 1])
+# ---- S4 experiments (CS 9 to 14, PS 1 to 10 display layout and last digits) [V]; C-4, C-11, C-14, C-15 are manual (figure, file) ----
+## s4_c1_stepinfo
+G = tf(4,[1 2 4]); S = stepinfo(G)
+## s4_c1_bandwidth
+bandwidth(tf(4,[1 2 4]))
+## s4_c2_step_grid
+[y,t]=step(tf(4,[1 2 4])); size(y), t(1:4)'
+## s4_c3_margin
+G = tf(1,conv([1 0],conv([1 2],[1 4]))); [Gm,Pm,Wcg,Wcp] = margin(G)
+## s4_c5_pole_zpk
+C = 16*tf([1 2],[1 4]); T = feedback(C*tf(1,[1 2 0]),1); pole(T), zpk(T)
+## s4_c6_allmargin
+G = tf(10,[1 1 0]); allmargin(G)
+## s4_c7_place
+A=[-2 -0.02;1 -10]; B=[2;0]; C=[0 1]; K = place(A,B,[-10 -12])
+## s4_c7_ctrb_obsv
+A=[-2 -0.02;1 -10]; B=[2;0]; C=[0 1]; ctrb(A,B), rank(obsv(A,C))
+## s4_c8_margin_long
+format long; G=tf(1,conv([1 0],conv([1 2],[1 4]))); [Gm,Pm,Wg,Wp]=margin(G); Pcr=2*pi/Wg, Wg, Pm
+## s4_c9_bandwidth_long
+format long; bandwidth(tf(4,[1 2 4]))
+## s4_c10_complex_matrix
+Y = [6.25-18.695i 1; 1 1]
+## s4_c10_complex_disp
+Y = [6.25-18.695i 1; 1 1]; disp(Y)
+## s4_c12_complex_fortescue
+a = exp(j*2*pi/3); A = [1 1 1; 1 a^2 a; 1 a a^2]
+## s4_c13_ode45_steps
+opts = odeset('RelTol',1e-9); [t,x] = ode45(@(t,x)[x(2); (pi*50/5)*(0.8-0.4*sin(x(1)))],[0 0.1],[0.4605;0],opts); size(t), x(end,1)
+## s4_c16_pv_fzero
+format long; Vt = 1.2; Io = 1e-9; exp(26.8/Vt)*Io, fzero(@(v) 5-Io*(exp(v/Vt)-1)-v/100, 25)
+
+# ---- S6 Octave follow-up: multi-row char, rank tol, struct([]), trace, strcat [V] ----
+## s6_char_matrix_display
+x = ['ab';'cd']
+## s6_char_matrix_cell_display
+c = {['ab';'cd']}
+## s6_char_multi_arg
+x = char('ab','cde'), size(x)
+## s6_vertcat_char_mismatch
+try, ['abc';'de']; catch, disp(lasterr); end
+## s6_rank_tol
+A = [1 2 3; 1 2.001 3; 1 2 3.0000001]; [rank(A) rank(A,0.0009) rank(A,0.0006) rank(A,2e-8)]
+## s6_struct_empty
+s = struct([]), size(s), isempty(s)
+## s6_trace_nonsquare
+try, trace([1 2;3 4;5 6]), catch, disp(lasterr); end
+## s6_strcat_cell_char_blank
+x = strcat({'ab '},'ab '); double(x{1})
+## s6_strcat_charmatrix
+x = strcat(['ab ';'cde'],['ab ';'cde'])

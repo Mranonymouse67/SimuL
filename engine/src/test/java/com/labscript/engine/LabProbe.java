@@ -3,7 +3,7 @@ package com.labscript.engine;
 import java.nio.file.*;
 import java.util.*;
 /** Runs a sectioned .m probe file (sections start with a line '%%% name'; '%@file NAME' .. '%@end' registers a function file) and prints ok/FAIL per section.
- *  Usage: java tools/CompileRun.java com.labscript.engine.LabProbe examples/lab_probe/control_lab.m [v] [strict] */
+ *  '%@mdlfile PATH' registers a .mdl file from disk. Usage: java tools/CompileRun.java com.labscript.engine.LabProbe examples/lab_probe/control_lab.m [v] [strict] */
 public class LabProbe {
   public static void main(String[] a) throws Exception {
     List<String> lines = Files.readAllLines(Paths.get(a[0]));
@@ -21,6 +21,13 @@ public class LabProbe {
       StringBuffer rest = new StringBuffer();
       while (fm.find()) { ses.setFile(fm.group(1) + ".m", fm.group(2)); fm.appendReplacement(rest, ""); }
       fm.appendTail(rest); s[1] = rest.toString();
+      // '%@mdlfile PATH' registers a Simulink model file from disk (by its base name) so the section can call sim('name')
+      StringBuilder keep = new StringBuilder();
+      for (String l : s[1].split("\n", -1)) {
+        if (l.startsWith("%@mdlfile ")) { String path = l.substring(10).trim(); ses.setFile(Paths.get(path).getFileName().toString(), new String(Files.readAllBytes(Paths.get(path)), java.nio.charset.StandardCharsets.UTF_8)); }
+        else keep.append(l).append('\n');
+      }
+      s[1] = keep.toString();
       ses.setHost(new Session.Host(){ public String input(String p){return "1";} public double[][] ginput(int f,int n){return new double[][]{{0,0}};} public void pause(double x){} });
       String out; int figs = 0;
       try { Session.Result r = ses.run(s[1]); out = r.out; figs = r.figs.length; }

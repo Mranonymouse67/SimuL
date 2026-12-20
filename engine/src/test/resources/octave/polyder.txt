@@ -1,0 +1,5 @@
+% Derived from GNU Octave: scripts/polynomial/polyder.m (GPL-3.0-or-later; see CREDITS.md)
+%%% polyder#100
+assert (polyder ([1, 2, 3], [2, 2]))
+%%% polyder#101
+assert (polyder (13), 0)

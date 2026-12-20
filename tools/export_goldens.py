@@ -126,6 +126,14 @@ CASES = [  # (mode, files used, script)
  (S, '', 'x=horzcat([1 2],[3]); y=vertcat([1 2],[3 4]); z=cat(1,x,x)'),
  (S, '', "disp(isa(1,'numeric')); disp(asin(1)); disp(acos(1))"),
  (S, '', 'x=triu([1 2;3 4])'),
+ # --- S5 oracle sync: lab-coverage functions (labscript/lab.py, NumPy/SciPy); bandwidth left out: engine value is grid-limited (see sessions/S5_REQUESTS.md)
+ (S, '', '[u,i,j]=unique([3 1 1 2])'), (S, '', '[u,i,j]=unique([3;1;1;2]); disp(u'')'), (S, '', 'x=unique([5 5 4])'),
+ (S, '', '[tf,loc]=ismember([1 5 2],[2 1 0])'), (S, '', 'x=ismember(3,[1 2 3])'),
+ (S, '', 'x=cumtrapz([0 1 2],[0 1 4])'), (S, '', 'x=cumtrapz([1 2 3 4])'), (S, '', 'x=cumtrapz([1;2;3])'),
+ (S, '', 'x=fzero(@(x) x^2-2,[0 2])'), (S, '', 'x=fzero(@(x) cos(x)-x,0.5)'), (S, '', 'x=fzero(@(x) x^3-8,[0 5])'),
+ (S, '', '[n,d]=ord2(2,0.5)'), (S, '', '[n,d]=ord2(3,1); disp(d)'),
+ (S, '', 'K=place([0 1;-2 -3],[0;1],[-4 -5])'), (S, '', 'K=acker([0 1;-2 -3],[0;1],[-4 -5])'),
+ (S, '', 'K=lqr([0 1;-2 -3],[0;1],eye(2),1)'), (S, '', '[K,S,e]=lqr([0 1;-2 -3],[0;1],eye(2),1)'),
 ]
 
 def main():

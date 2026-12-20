@@ -1,0 +1,3 @@
+% Derived from Octave Control Package: inst/lqr.m (GPL-3.0-or-later; see CREDITS.md)
+%%% lqr#107
+

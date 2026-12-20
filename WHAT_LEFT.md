@@ -1,66 +1,75 @@
-# WHAT'S LEFT
+# WHAT'S LEFT (merged project: S1 + S2 + S3 + S4 + S5 + locusfix)
 
-The prioritised master list of what is left is `WHAT_TO_DO.md`; this file is the stage checklist.
+Snapshot: 20 December 2026 (after S6). Master priority list: `WHAT_TO_DO.md`. Gap summary: `Gaplast.md`. Merge log: `sessions/MERGE.md`.
+Scope: the software experiments in `docs/SYLLABUS_CS.md` (9 to 14) and `docs/SYLLABUS_PS.md` (1 to 10). Legend: [x] done, [ ] todo, [V] needs a real R2010a.
 
-Scope: the software experiments in `docs/SYLLABUS_CS.md` (9 to 14) and `docs/SYLLABUS_PS.md` (1 to 10). Check new work against them.
-See also `Gaplast.md` for the current gap summary.
+**One line:** the engine is finished for every lab script we can imagine and passes every offline check. What remains is (1) things only you can do: compile the app, try it on a phone, and run the capture kit on the lab PC; (2) engine fixes that wait for those captures; (3) a short list of engine and tooling work that waits for nothing.
 
-Legend: [x] done, [ ] todo, [V] needs verification on a real R2010a.
+## 1. Only you can do these (nothing else counts until 1.1 works)
+- [ ] **1.1 First real build.** Push to GitHub, let `build-debug.yml` build the APK, fix whatever the Kotlin compiler reports. The Kotlin UI has **never been compiled**; Gradle/AGP versions are copied from EspM and unverified.
+- [ ] **1.2 Try it on a phone.** Every menu, Workspace and History panels, console colours, figure tool modes (zoom, pan, data tips), rotation, the Stop button releasing a pending `input`/`ginput`, figure share as PNG, bundled examples, dark figure theme, the `.mdl`/`.m` Import button.
+- [ ] **1.3 Phone speed and APK size.** Unmeasured (1e6-iteration loop: 0.7 s on a desktop JVM). Heaviest: Newton-Raphson load flow, `ode45` swing curves, Simulink runs. APK should be a few MB.
+- [ ] **1.4 Run the capture kit on the lab PC (R2010a).** `docs/CAPTURE_KIT.md`: copy `tools/lab_capture/lab_capture.m` and `lc_run.m`, type `lab_capture`, send back `capture.txt`, then `python3 tools/ingest_capture.py capture.txt`. **406 cases** (322 display/error/function cases from S5 + 75 from the S1 to S4 requests + 9 from S6). This settles most `[V]` rows in `docs/DEVIATIONS.md` (D1 to D23).
+- [ ] **1.5 Photos and files the kit cannot capture** (figures, files, script-level errors): the six photos of `docs/CAPTURE_KIT.md` (a to f); the four hand-typed error lines; S4 C-4 (`rlocus(G); sgrid` with the Gain data tip, expect gain 48 at 2.83 rad/s); S4 C-11 (run `examples/experiments/ps03_loadflow.m` and photograph the text); S4 C-15 (avr model scope and `size(tout)`); and the most valuable item, **S4 C-14: real `.mdl` files saved by the lab's Simulink** (avr, agc single and two-area, swing, PID/Ziegler-Nichols). They show how the PID block and any masked subsystem are stored; the importer has never read a file written by MATLAB.
+- [ ] **1.6 Run the actual lab scripts** from the college manual on R2010a and compare (the 17 scripts in `examples/experiments/` are written by us, verified against NumPy/SciPy only).
+- [ ] **1.7** Add the source-code link to About once the repository address is known (GPL).
 
-## Done
-- [x] Build system adopted from EspM (wrapper 9.4.1, AGP 9.2.0, catalog, workflows) + `:engine` Java module + `:app` Kotlin shell (**not built by me: no Gradle/Android toolchain here; push to GitHub Actions to confirm**)
-- [x] Python reference engine, 12 test groups green (`python3 reference-python/run_tests.py`)
-- [x] 236 golden cases exported from the oracle; Java harness compiles and runs them offline: `tools/check_engine.sh` (currently **236/236**); `tools/check_extras.sh` runs 64 more cases for the lab-coverage additions
+## 2. Engine work that waits for a capture (do it when the answer is known; never change to Octave behaviour just to pass an Octave case)
+| Item | Waits for | Where |
+|---|---|---|
+| `bandwidth` is grid-limited: 4.1100 vs exact 4.1125 for `tf(10,[1 3 10])`, 2.542372 vs 2.544039 for `tf(4,[1 2 4])`. If R2010a is exact, refine with bisection/Brent, then add the golden to `tools/export_goldens.py` (S4 and S5 both asked) | `s4_c9_bandwidth_long`, `s4_c1_bandwidth` | `ExtraLib.bandwidth` |
+| `conv` shape argument and orientation; `deconv` orientation (5 Octave cases); `polyfit` `mu` shape and `S.R` sign; `residue` order; `optimset`/`odeset`/`sol` display | `s1_*` | `PortNumerics` |
+| `quadl`: replace adaptive Gauss-Legendre by MATLAB's Gauss-Lobatto so the printed value and `fcnt` match; `fzero` exit flags -5/-6, MaxIter/MaxFunEvals, 4th output; `ode45` default step count | `s1_quadl_long`, `s1_fzero_*`, `s1_ode45_default_long`, `s4_c13_ode45_steps` | `OptLib`, `PortNumerics` |
+| `damp` order and the damping of a pole at the origin; `minreal` wording and 3rd argument; `margin` with infinite margin (Inf/NaN); Bode phase across lightly damped poles and several origin poles (analytic phase tracking would change `Responses.unwrapDeg`, which `Plotter` also uses); `zpk(5)`/`tf(5)` static-gain display; `get` error wording | `s2_*`, `s4_c3`, `s4_c8` | `PortControl`, `ControlLib`, `Responses` |
+| `num2str` of non-finite, complex and very large numbers (1e16, 2^512); `unique` index orientation (first or last occurrence); `strtrim` of blanks size; `int2str` ties; `ismember` lowest or highest index; `strcat` blank rules | `s3_*` | `PortArrays` |
+| `format short e / long e / short g / long g / bank` are accepted and ignored (D2) | real layout | `Display` |
+| Display guesses [V]: integer column width, scale-factor and e-format thresholds, cell/struct/function-handle display, `whos` (and byte counts for cell/struct), `ss`/`damp` display, index-error wording, warning prefix, printf exponent digits (D14), integer types and `single` (D11), multi-row char arrays (D12), sign of zero in `damp`, eigenvector signs and root order for hard cases, `det` rounding, `poly` of a matrix, default plot colours/widths/ticks, auto time/frequency grids, `rlocus` gain range and branch order, `lsim` hold method, LTI sum without cancellation | the kit | `Display`, `Ops`, `Responses`, `Plotter` |
+| Not reproduced from the lab-PC photos: "Attempt to execute SCRIPT step as a function", the `impulse` usage hint, the "not a valid target for an assignment" syntax message | photos / kit | `Interp`, `Parser` |
+| Simulink: apply `BlockParameterDefaults` values in `SlModel` if a real file needs it; PID block storage and masked subsystems | C-14 | `MdlParser`, `SlModel` |
 
-## Java port stages (each stage ends with `tools/check_engine.sh` improving; report the score)
-1. [x] Core: Values, Lexer, Parser, Ops, Display, Interp, core builtins (math, strings, fprintf/num2str, workspace) -> display/errors/language/files goldens
-2. [x] Numerics: `Mat` kernels (LU/inv/det/solve, QR lstsq, eig, SVD), roots/poly/conv/deconv/polyfit/polyval -> poly/linalg goldens
-3. [x] Control: TF/SS algebra, step/impulse/lsim (own expm), bode/nyquist/margin, rlocus/rlocfind, pzmap, conversions -> control goldens
-4. [x] Plotting model + JSON scene + tips/characteristics + `ode45` -> add scene goldens (JSON compare) and ode goldens
-5. [~] Kotlin UI written (R2010a desktop copy: menus, toolbars, docked panels, figure window with its own menus and tool modes, Start menu) but **never compiled**; the drawing logic is tested in Java (`tools/check_render.sh`). Next: push to GitHub Actions, fix whatever the Kotlin compiler reports, then run on a phone
-6. [x] Host hooks wired in the engine (`input`, `pause`, `ginput` for `gtext`/`rlocfind`); the UI side of `Host` is part of stage 5
+## 3. Work that waits for nothing
+(Octave-related items 1 to 3 below are packaged as one session: `sessions/S6_OCTAVE_FOLLOWUP.md`.)
+- [x] **Multi-row char arrays** (S6): `[a;b]` of equal-width rows, `char(a,b,...)`, `char(cellstr)`, one-row-per-line display, `[2x2 char]` inside cells. Also done (S6b): `strvcat`, numeric `char(65,66)`, and `strcat` of char matrices (rows trimmed, joined, padded; the blank rules are [V]). Still not done: `cellstr` of a matrix.
+- [ ] **Python oracle sync** (`reference-python/labscript/lab.py`; every addition gets a golden in `tools/export_goldens.py`): from S5 `zpk initial stepinfo allmargin nichols ngrid stairs stem inline`; from S1 `conv` (oracle always returns a row; engine follows the longer input), `residue`, `polyint(p,k)`, `polyfit`/`polyval` with `S`/`mu`/`delta`, `interp1` (all methods, extrap), `spline`, `pchip`, matrix `trapz`/`cumtrapz`, `optimset`/`odeset`; from S2 3-output `damp`, `minreal`, `inv`, `get`, `ssdata`, ss-preserving algebra. Until then `extras*.txt` (NumPy/SciPy snapshots) are the source of truth for these.
+- [x] **Octave case files regenerated** with the current extractor (S6): 950 cases, `octave_pass/` re-pinned at 558 ok. Re-run only when the extractor changes.
+- [x] **Multi-output `ss`** (S6b): `step`, `impulse` and `lsim` called with output arguments now return one column per output (N-by-p). Plotting a multi-output model with `step(sys)`, `impulse(sys)` or `lsim` raises "Plotting a model with more than one output is not supported in this build" instead of silently drawing the first output; `initial` still plots every output. `*`, `+`, `feedback`, `inv`, `minreal` and `damp` still refuse or use the first output.
+- [ ] **`To Workspace` default `MaxDataPoints` = 1000** silently drops the start of a long run (as R2010a does). A warning in the app when the limit is hit would help students; R2010a gives none [V].
+- [ ] Add `[w]=bandwidth(tf(10,[1 3 10]))` to the goldens once `bandwidth` is exact.
+- [ ] Octave leftovers (561 ok, 49 FAIL, 155 MISSING, 185 ERROR): nearly all Octave-only behaviour, N-d arrays, multi-row char or functions outside the syllabus. Most blocked names: `sprand dss NA interp2 single fsolve c2d sparse mat2cell rows size_equal evalc flintmax full pade`. Do not build them without a lab script that uses them.
 
-## Known gaps carried over from the reference (do after the port)
-- `persistent` acts like `global`; cs-list assignment (struct arrays are done); nested/sub-function scoping
-- N-d arrays: `bode` returns Nx1 not 1x1xN; multi-row char arrays; real integer types
-- Control: c2d/d2c, dstep, residue, canon, pade, minreal, MIMO, zgrid (zpk, nichols/ngrid, place, lqr, ord2, stepinfo, initial, allmargin, bandwidth now done: `docs/LAB_COVERAGE.md`)
-- Numerics: fminsearch, quad/integral, fsolve, interp2, ode15s (fzero, cumtrapz, ode23 done)
-- Strings/IO: regexp, strsplit, fopen family, save/load, help/type/which/cd/dir
-- Plots: hist/pie/polar/3-D/plotyy, handle graphics (gca/set/get), legend location, print/saveas (stairs, stem, bar done)
-- Simulink: `.mdl` importer, script API and solver for signal-flow blocks are done (`simulink/FUNCTIONALITY.md`). Derivative and PID Controller (continuous) are done for CS 14; the app has an Import button for `.mdl`/`.m` files (uncompiled). Still missing: diagram viewer/editor in the app, discrete blocks, Transport Delay, other PID forms, lookup tables, zero-crossing detection, SimPowerSystems blocks (PS 9 line models), real R2010a `.mdl` samples to test the importer against [V]
-- `lqr` and `place` are single-input only (Kautsky-Nichols for multi-input is not implemented)
+## 4. Known gaps and the parked list (not needed by the syllabus unless a lab script uses them; move an item out of this list in the same change that builds it)
+- Language: cs-list assignment (struct arrays are done); nested/sub-function scoping; N-d arrays (`bode` returns Nx1, not 1x1xN); real integer classes.
+- Control: models are real, SISO (and SIMO only through `ss`/`initial`); no time delays (`InputDelay` raises an error), `c2d`/`d2c`/`canon`/`pade`, discrete-time responses (`step` on a model with a sample time raises an error), `connect`/`append`, `dss`, `zgrid`, `dstep`; `lqr` and `place` are single-input only (Kautsky-Nichols not implemented); rlocus/Nyquist auto grids can differ by one sample or tick from LAPACK-based results.
+- Numerics: `fsolve`, `interp2`, `ode15s`, sparse, `null`, `roots` with complex coefficients, `ppval`/`mkpp`/`spline` pp form. (`integral` is not in R2010a.)
+- Strings/IO: `fopen` family, `save`/`load`, `help`/`which`/`cd`/`dir`. (`strsplit`, `pid`, `pidtune`, `isrow`, `iscolumn` are not in R2010a and must stay undefined in strict mode.)
+- Plots: `hist`, `pie`, `polar`, 3-D (`mesh`/`surf`), `plotyy`, handle graphics (`gca`/`set`/`get`), legend location, `print`/`saveas`.
+- Simulink: diagram viewer/editor in the app, discrete blocks, Transport Delay, other PID forms, lookup tables, zero-crossing detection, SimPowerSystems and PV Array blocks (PS 9 and PS 10 run as full scripts instead).
 
-## [V] guesses to verify (turn each into a hand-written golden from a lab-PC capture)
-Integer column width (`max(digits,3)+3`), format long digits, scale-factor thresholds, e-format thresholds, complex layout, cell/struct/function-handle display, whos/damp/ss display, index-error wording (`Index exceeds matrix dimensions.` vs `Attempted to access ...`), syntax-error caret layout, warning blank-line prefix, exact charpoly vs eig noise in ss2tf/poly, printf exponent digits, auto time/frequency grids, rlocus gain range/branch order, lsim hold method, default plot colours/widths/ticks, LTI sum without cancellation.
-**The goldens only prove parity with the Python oracle, not with MATLAB.**
+## 5. Housekeeping
+- [ ] `MAKE.md`, `FEATURE_MAP.md`, `TEXTBOOK_FINDINGS.md` (referred to by the spec) are not in the project and are no longer treated as inputs.
+- [ ] After the first real capture: triage `docs/CAPTURE_DIFF.md` row by row (fix the engine, or document in `docs/DEVIATIONS.md`; real text is never edited to match the engine) and move passing rows into `captures_lab.txt`.
+- [ ] Keep every check green before each change (all offline, Java 17+; `check_octave.sh` takes no `quiet` argument):
 
-- [x] Simulink engine slice: `tools/check_simulink.sh` **45/45**
+| Check | Now |
+|---|---|
+| `tools/check_engine.sh` (goldens + Android-API lint) | 253/253 |
+| `tools/check_extras.sh` (`extras.txt` 72, S1 12, S2 10, S3 12, S4 8, S5 11, S6 7, `extras_merge.txt` 4) | 136/136 |
+| `tools/check_kernels.sh` | 592/592 |
+| `tools/check_simulink.sh` | 49/49 |
+| `tools/check_experiments.sh` (17 scripts, 154 keys vs NumPy/SciPy) | 0 mismatches |
+| `tools/check_captures.sh` (11 photographed cases) | 11/11 |
+| `tools/check_capture_kit.sh` (kit self-test) | 406/406 |
+| `tools/check_render.sh`, `check_workspace.sh`, `check_cancel.sh` | 316807/316807, 3/3, pass |
+| `tools/check_octave.sh` (no regressions against `octave_pass/`) | 561 ok / 49 FAIL / 155 MISSING / 185 ERROR |
+| `python3 reference-python/run_tests.py` | 12/12 |
 
-## Android checks still open
-- First CI run of this project (versions copied from EspM; unverified in this sandbox)
-- Phone performance of the engine; APK size should be a few MB
-
-## R2010a retarget
-- [x] Strict mode: `isrow` and `iscolumn` are undefined in both the reference engine and the Java engine (they are hidden at lookup time; the Java engine had them defined in strict mode until this was fixed, because `Builtins` is built before `strict` is set). Goldens cover strict, extended and `exist`
-- [V] Check other functions and defaults against a real R2010a
-- [x] Settled by the lab-PC photos (`docs/R2010A_CAPTURES.md`, `tools/check_captures.sh` 11/11): complex-vector layout, `zpk` display, blank line after every error, syntax-error layout and the three syntax messages, Workspace panel columns, pole-zero data tip layout. No longer `[V]`: "complex layout" and "syntax-error caret layout" in the list above
-- [ ] Not reproduced from the photos: "Attempt to execute SCRIPT step as a function" (a user script named like a function), the `impulse` usage hint, the "not a valid target for an assignment" syntax message
-
-## Java port progress (golden score 236/236, kernel score 592/592)
-- [x] Stage 1: core interpreter
-- [x] Stage 2: numerics (interpreter-side `Linalg`, kernel-side `num` package)
-- [x] Stage 3: control (`control` package + `ControlLib`)
-- [x] Stage 4: plotting model, scene JSON, tips, characteristics, `ode45` (`plot`, `ode` packages + `PlotLib`)
-- [x] Scene, tip and characteristics parity with the oracle is tested through `Session` (`tools/check_kernels.sh`)
-- [~] Stage 5: Kotlin UI written, not compiled. Renderer (`render` package) tested: 74 figures at 3 sizes, transforms, zoom, pan, pick
-- [~] UI redesign (R2010a desktop) written, uncompiled: wide screens (600 dp and up) dock the panels side by side, narrow screens show one at a time. Still to check on a phone: every menu, the Workspace and History panels, console colours, figure tool modes, rotation
-- [~] UI gaps written, uncompiled (see `app/.../ui/FUNCTIONALITY.md`): Stop button, figure share as PNG, bundled examples, dark figure theme, measured tick-label widths. Still to check on a real phone: all of these, and that a pending `input`/`ginput` is released by Stop
-- [x] All reference builtins are in Java (`MoreLib.java`)
-- [x] Fixed `strfind` crash in the reference engine
-- [V] Check integer conversions, `whos` layout and `regexprep` syntax on a real R2010a
-- [ ] Control models are SISO and real only (inherited from the reference)
-- [ ] Auto grids and axis limits can differ by one sample or tick from LAPACK-based results when a pole sits on a boundary (last-bit noise); the generators skip those systems
-- [x] Reference bug fixed during the port: `tfdata` returned broken cells (numpy object arrays); `rlocfind()` with no arguments crashed the oracle; it now gives "Not enough input arguments." like the Java engine (golden added)
-- [ ] Bug fixed in the Java lexer: an imaginary literal now ends a value, so `[-1+2i -1-2i]` has two elements
-- [V] Sign of zero in `damp` output, eigenvector signs, root order for hard cases (our QR deflation order vs LAPACK)
-- [V] Confirm `det` rounding and `poly` of a matrix on a real R2010a
+## 6. Done (for the record)
+- [x] Build system (EspM), `:engine` Java module, `:app` Kotlin shell (uncompiled); Python reference engine; Java port stages 1 to 4 and 6 (core, numerics, control, plotting/ode, host hooks); Simulink signal-flow slice with Derivative and continuous PID blocks.
+- [x] **S1 numerics**: `conv` (R2010a orientation), `polyint(p,k)`, `polyfit [p,S,mu]`, `polyval [y,delta]`, `residue`, `trapz`/`cumtrapz` matrix and `dim`, `optimset`/`optimget`, `odeset`/`odeget`, `sol = ode45/ode23`, full `interp1`, `spline`, `pchip`, option-aware `fzero`/`fminsearch`/`fminbnd`; Octave harness fixes.
+- [x] **S2 control**: `ss` algebra that stays state-space, `inv`, `get`, `ssdata`, `zpk(k)`, `[z,gain]=zero`, 3-output `damp`, `minreal`, clear MIMO errors; `stepinfo`, `place`, `lqr`, `margin` verified.
+- [x] **S3 arrays/strings**: `num2str`, `strcat`, `strtrim`, `int2str`, `unique`, `ismember`, `circshift`, `logspace`, `cell2mat`.
+- [x] **S4 experiments**: 16 lab-style scripts (CS 9 to 14, PS 1 to 10) verified against NumPy/SciPy (154 keys); two-area AGC model `agc2.mdl`; importer reads library-linked blocks and a BOM; `power_lab.m` probes fixed.
+- [x] **S5 fidelity**: capture kit and ingest tool, `format long` digits, `c(i,:) = {..}`, `lasterr`, `diary`/`version`/`ver`/`computer`/`delete`, `eval(try,catch)`, strict-mode `isrow`/`iscolumn`, `docs/DEVIATIONS.md`, oracle additions (`cumtrapz unique ismember fzero ord2 place acker lqr bandwidth`), 17 new goldens.
+- [x] **locusfix**: `rlocus` picks its gain range from the actual pole movement, refines adaptively, and keeps all branches of an improper system.
+- [x] **Merge**: five session zips + locusfix three-way merged onto the common base; docs-to-update applied (credits, coverage, baseline, spec, deviations D16 to D23); capture kit extended by the S1 to S4 requests; one cross-session regression fixed (S2's `ss` check rejected multi-output models used by S4's `cs13_state_space`) and the SISO-only algebra now refuses them clearly.
+- [x] Licence: GPL-3.0-or-later (`LICENSE`), credits in `CREDITS.md` and the About text.

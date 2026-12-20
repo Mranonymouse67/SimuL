@@ -1,0 +1,97 @@
+% Derived from GNU Octave: scripts/polynomial/residue.m (GPL-3.0-or-later; see CREDITS.md)
+%%% residue#322
+ b = [1, 1, 1];
+ a = [1, -5, 8, -4];
+ [r, p, k, e] = residue (b, a);
+ assert (r, [-2; 7; 3], 1e-12);
+ assert (p, [2; 2; 1], 1e-12);
+ assert (isempty (k));
+ assert (e, [1; 2; 1]);
+ k = [1 0];
+ b = conv (k, a) + prepad (b, numel (k) + numel (a) - 1, 0);
+ a = a;
+ [br, ar] = residue (r, p, k);
+ assert (br, b, 1e-12);
+ assert (ar, a, 1e-12);
+ [br, ar] = residue (r, p, k, e);
+ assert (br, b, 1e-12);
+ assert (ar, a, 1e-12);
+%%% residue#340
+ b = [1, 0, 1];
+ a = [1, 0, 18, 0, 81];
+ [r, p, k, e] = residue (b, a);
+ r1 = [-5i; 12; +5i; 12]/54;
+ p1 = [+3i; +3i; -3i; -3i];
+ assert (r, r1, 1e-12);
+ assert (p, p1, 1e-12);
+ assert (isempty (k));
+ assert (e, [1; 2; 1; 2]);
+ [br, ar] = residue (r, p, k);
+ assert (br, b, 1e-12);
+ assert (ar, a, 1e-12);
+%%% residue#354
+ r = [7; 3; -2];
+ p = [2; 1; 2];
+ k = [1 0];
+ e = [2; 1; 1];
+ [b, a] = residue (r, p, k, e);
+ assert (b, [1, -5, 9, -3, 1], 1e-12);
+ assert (a, [1, -5, 8, -4], 1e-12);
+ [rr, pr, kr, er] = residue (b, a);
+ [~, m] = mpoles (rr);
+ [~, n] = mpoles (r);
+ assert (rr(m), r(n), 1e-12);
+ assert (pr(m), p(n), 1e-12);
+ assert (kr, k, 1e-12);
+ assert (er(m), e(n), 1e-12);
+%%% residue#370
+ b = [1];
+ a = [1, 10, 25];
+ [r, p, k, e] = residue (b, a);
+ r1 = [0; 1];
+ p1 = [-5; -5];
+ assert (r, r1, 1e-12);
+ assert (p, p1, 1e-12);
+ assert (isempty (k));
+ assert (e, [1; 2]);
+ [br, ar] = residue (r, p, k);
+ assert (br, b, 1e-12);
+ assert (ar, a, 1e-12);
+%%% residue#385
+ z1 =  7.0372976777e6;
+ p1 = -3.1415926536e9;
+ p2 = -4.9964813512e8;
+ r1 = -(1 + z1/p1)/(1 - p1/p2)/p2/p1;
+ r2 = -(1 + z1/p2)/(1 - p2/p1)/p2/p1;
+ r3 = (1 + (p2 + p1)/p2/p1*z1)/p2/p1;
+ r4 = z1/p2/p1;
+ r = [r1; r2; r3; r4];
+ p = [p1; p2; 0; 0];
+ k = [];
+ e = [1; 1; 1; 2];
+ b = [1, z1];
+ a = [1, -(p1 + p2), p1*p2, 0, 0];
+ [br, ar] = residue (r, p, k, e);
+ assert (br, [0,0,b], 1e-7);
+ assert (ar, a, 1e-8);
+%%% residue#403
+ rf = [1e3, 2e3, 1e3, 2e3];
+ cf = [316.2e-9, 50e-9, 31.6e-9, 5e-9];
+ [num, den] = residue (1./cf,-1./(rf.*cf),0);
+ assert (numel (num), 4);
+ assert (numel (den), 5);
+ assert (den(1), 1);
+%%% residue#411
+ r = [1.0000e+18, 3.5714e+12, 2.2222e+11, 2.1739e+10];
+ pin = [-1.9231e+15, -1.6234e+09, -4.1152e+07, -1.8116e+06];
+ k = 0;
+ [p, q] = residue (r, pin, k);
+ assert (p(4), 4.6828e+42, -1e-5);
+%%% residue#418
+ B = [1315.789473684211];
+ A = [1, 1.100000536842105e+04, 1.703789473684211e+03, 0];
+ poles1 = roots (A);
+ [r, p, k, e] = residue (B, A);
+ [B1, A1] = residue (r, p, k, e);
+ assert (B, B1);
+ assert (A, A1);

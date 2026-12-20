@@ -1,0 +1,438 @@
+Model {
+  Name "agc2"
+  Version 7.5
+  SavedCharacterEncoding "windows-1252"
+  Simulink.ConfigSet {
+    $ObjectID 1
+    Version "1.7.0"
+    Simulink.SolverCC {
+      $ObjectID 2
+      Version "1.7.0"
+      StartTime "0.0"
+      StopTime "60"
+      AbsTol "auto"
+      FixedStep "0.01"
+      MaxStep "auto"
+      RelTol "1e-6"
+      Solver "ode4"
+    }
+  }
+  System {
+    Name "agc2"
+    Location [100, 100, 900, 700]
+    Open on
+    Block {
+      BlockType Step
+      Name "dPd1"
+      Position [30, 40, 90, 80]
+      Time "0"
+      Before "0"
+      After "0.01"
+    }
+    Block {
+      BlockType Sum
+      Name "Sum1"
+      Position [130, 40, 190, 80]
+      Inputs "|+--"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "Gp1"
+      Position [230, 40, 290, 80]
+      Numerator "Kp"
+      Denominator "[Tp 1]"
+    }
+    Block {
+      BlockType Gain
+      Name "Droop1"
+      Position [230, 120, 290, 160]
+      Gain "-1/R"
+    }
+    Block {
+      BlockType Sum
+      Name "Gv1"
+      Position [330, 120, 390, 160]
+      Inputs "|++"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "Gg1"
+      Position [430, 120, 490, 160]
+      Numerator "1"
+      Denominator "[Tg 1]"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "Gt1"
+      Position [530, 120, 590, 160]
+      Numerator "1"
+      Denominator "[Tt 1]"
+    }
+    Block {
+      BlockType Gain
+      Name "B1"
+      Position [230, 200, 290, 240]
+      Gain "B"
+    }
+    Block {
+      BlockType Sum
+      Name "ACE1"
+      Position [330, 200, 390, 240]
+      Inputs "|++"
+    }
+    Block {
+      BlockType Gain
+      Name "Ki1"
+      Position [430, 200, 490, 240]
+      Gain "-Ki"
+    }
+    Block {
+      BlockType Integrator
+      Name "Int1"
+      Position [530, 200, 590, 240]
+    }
+    Block {
+      BlockType Sum
+      Name "TieDiff"
+      Position [330, 300, 390, 340]
+      Inputs "|+-"
+    }
+    Block {
+      BlockType Gain
+      Name "TieGain"
+      Position [430, 300, 490, 340]
+      Gain "2*pi*T12"
+    }
+    Block {
+      BlockType Integrator
+      Name "Tie"
+      Position [530, 300, 590, 340]
+    }
+    Block {
+      BlockType Sum
+      Name "Sum2"
+      Position [130, 400, 190, 440]
+      Inputs "|++"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "Gp2"
+      Position [230, 400, 290, 440]
+      Numerator "Kp"
+      Denominator "[Tp 1]"
+    }
+    Block {
+      BlockType Gain
+      Name "Droop2"
+      Position [230, 480, 290, 520]
+      Gain "-1/R"
+    }
+    Block {
+      BlockType Sum
+      Name "Gv2"
+      Position [330, 480, 390, 520]
+      Inputs "|++"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "Gg2"
+      Position [430, 480, 490, 520]
+      Numerator "1"
+      Denominator "[Tg 1]"
+    }
+    Block {
+      BlockType TransferFcn
+      Name "Gt2"
+      Position [530, 480, 590, 520]
+      Numerator "1"
+      Denominator "[Tt 1]"
+    }
+    Block {
+      BlockType Gain
+      Name "B2"
+      Position [230, 560, 290, 600]
+      Gain "B"
+    }
+    Block {
+      BlockType Sum
+      Name "ACE2"
+      Position [330, 560, 390, 600]
+      Inputs "|+-"
+    }
+    Block {
+      BlockType Gain
+      Name "Ki2"
+      Position [430, 560, 490, 600]
+      Gain "-Ki"
+    }
+    Block {
+      BlockType Integrator
+      Name "Int2"
+      Position [530, 560, 590, 600]
+    }
+    Block {
+      BlockType Scope
+      Name "Scope"
+      Position [700, 300, 760, 340]
+      NumInputPorts "3"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "Wdf1"
+      Position [700, 40, 760, 80]
+      VariableName "df1"
+      SaveFormat "Array"
+      MaxDataPoints "inf"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "Wdf2"
+      Position [700, 100, 760, 140]
+      VariableName "df2"
+      SaveFormat "Array"
+      MaxDataPoints "inf"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "Wtie"
+      Position [700, 160, 760, 200]
+      VariableName "dPtie"
+      SaveFormat "Array"
+      MaxDataPoints "inf"
+    }
+    Block {
+      BlockType ToWorkspace
+      Name "WPm1"
+      Position [700, 220, 760, 260]
+      VariableName "dPm1"
+      SaveFormat "Array"
+      MaxDataPoints "inf"
+    }
+    Line {
+      SrcBlock "dPd1"
+      SrcPort 1
+      DstBlock "Sum1"
+      DstPort 2
+    }
+    Line {
+      SrcBlock "Sum1"
+      SrcPort 1
+      DstBlock "Gp1"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Gp1"
+      SrcPort 1
+      Branch {
+        Points [0, 20]
+        DstBlock "Droop1"
+        DstPort 1
+      }
+      Branch {
+        Points [0, 20]
+        DstBlock "B1"
+        DstPort 1
+      }
+      Branch {
+        Points [0, 20]
+        DstBlock "TieDiff"
+        DstPort 1
+      }
+      Branch {
+        Points [0, 20]
+        DstBlock "Wdf1"
+        DstPort 1
+      }
+      Branch {
+        Points [0, 20]
+        DstBlock "Scope"
+        DstPort 1
+      }
+    }
+    Line {
+      SrcBlock "Droop1"
+      SrcPort 1
+      DstBlock "Gv1"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Int1"
+      SrcPort 1
+      DstBlock "Gv1"
+      DstPort 2
+    }
+    Line {
+      SrcBlock "Gv1"
+      SrcPort 1
+      DstBlock "Gg1"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Gg1"
+      SrcPort 1
+      DstBlock "Gt1"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Gt1"
+      SrcPort 1
+      Branch {
+        Points [0, 20]
+        DstBlock "Sum1"
+        DstPort 1
+      }
+      Branch {
+        Points [0, 20]
+        DstBlock "WPm1"
+        DstPort 1
+      }
+    }
+    Line {
+      SrcBlock "B1"
+      SrcPort 1
+      DstBlock "ACE1"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Tie"
+      SrcPort 1
+      Branch {
+        Points [0, 20]
+        DstBlock "ACE1"
+        DstPort 2
+      }
+      Branch {
+        Points [0, 20]
+        DstBlock "Sum1"
+        DstPort 3
+      }
+      Branch {
+        Points [0, 20]
+        DstBlock "Sum2"
+        DstPort 2
+      }
+      Branch {
+        Points [0, 20]
+        DstBlock "ACE2"
+        DstPort 2
+      }
+      Branch {
+        Points [0, 20]
+        DstBlock "Wtie"
+        DstPort 1
+      }
+      Branch {
+        Points [0, 20]
+        DstBlock "Scope"
+        DstPort 3
+      }
+    }
+    Line {
+      SrcBlock "ACE1"
+      SrcPort 1
+      DstBlock "Ki1"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Ki1"
+      SrcPort 1
+      DstBlock "Int1"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Gp2"
+      SrcPort 1
+      Branch {
+        Points [0, 20]
+        DstBlock "TieDiff"
+        DstPort 2
+      }
+      Branch {
+        Points [0, 20]
+        DstBlock "Droop2"
+        DstPort 1
+      }
+      Branch {
+        Points [0, 20]
+        DstBlock "B2"
+        DstPort 1
+      }
+      Branch {
+        Points [0, 20]
+        DstBlock "Wdf2"
+        DstPort 1
+      }
+      Branch {
+        Points [0, 20]
+        DstBlock "Scope"
+        DstPort 2
+      }
+    }
+    Line {
+      SrcBlock "TieDiff"
+      SrcPort 1
+      DstBlock "TieGain"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "TieGain"
+      SrcPort 1
+      DstBlock "Tie"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Gt2"
+      SrcPort 1
+      DstBlock "Sum2"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Sum2"
+      SrcPort 1
+      DstBlock "Gp2"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Droop2"
+      SrcPort 1
+      DstBlock "Gv2"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Int2"
+      SrcPort 1
+      DstBlock "Gv2"
+      DstPort 2
+    }
+    Line {
+      SrcBlock "Gv2"
+      SrcPort 1
+      DstBlock "Gg2"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Gg2"
+      SrcPort 1
+      DstBlock "Gt2"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "B2"
+      SrcPort 1
+      DstBlock "ACE2"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "ACE2"
+      SrcPort 1
+      DstBlock "Ki2"
+      DstPort 1
+    }
+    Line {
+      SrcBlock "Ki2"
+      SrcPort 1
+      DstBlock "Int2"
+      DstPort 1
+    }
+  }
+}

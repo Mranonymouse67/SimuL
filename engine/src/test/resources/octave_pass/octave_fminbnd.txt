@@ -1,0 +1,5 @@
+octave/fminbnd#343
+octave/fminbnd#344
+octave/fminbnd#345
+octave/fminbnd#346
+octave/fminbnd#348

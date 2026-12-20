@@ -408,7 +408,7 @@ final class ExtraLib {
                 if (fb == 0) break;
                 if ((fb > 0) == (fc > 0)) { c = ra; fc = fa; d = rb - ra; e = d; }
                 if (Math.abs(fc) < Math.abs(fb)) { ra = rb; rb = c; c = ra; fa = fb; fb = fc; fc = fa; }
-                double tol = 2 * Math.ulp(1.0) * Math.max(Math.abs(rb), 1), m = 0.5 * (c - rb);
+                double tol = 2 * PortNumerics.opt(a.length > 2 ? a[2] : null, "TolX", Math.ulp(1.0)) * Math.max(Math.abs(rb), 1), m = 0.5 * (c - rb);   // S1: options.TolX
                 if (Math.abs(m) <= tol || fb == 0) break;
                 if (Math.abs(e) < tol || Math.abs(fa) <= Math.abs(fb)) { d = m; e = m; }
                 else {
@@ -440,7 +440,7 @@ final class ExtraLib {
         }));
         b.put("ismember", (a, n) -> guard(() -> {
             need(a, 2, "ismember"); Mat x = mat(a[0], "ismember"), s = mat(a[1], "ismember"); Mat o = new Mat(x.r, x.c), loc = new Mat(x.r, x.c); o.type = Mat.LOGICAL;
-            for (int i = 0; i < x.size(); i++) for (int k = 0; k < s.size(); k++) if (x.re[i] == s.re[k] && x.im(i) == s.im(k)) { o.re[i] = 1; loc.re[i] = k + 1; break; }
+            for (int i = 0; i < x.size(); i++) for (int k = 0; k < s.size(); k++) if (x.re[i] == s.re[k] && x.im(i) == s.im(k)) { o.re[i] = 1; loc.re[i] = k + 1; break; }   // lowest index; S5: R2010a may return the highest (Octave 'legacy' test), asked in the capture kit: ismember_dup
             return v(o, loc);
         }));
         b.put("cumtrapz", (a, n) -> guard(() -> {

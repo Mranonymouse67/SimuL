@@ -71,7 +71,7 @@
     <string name="col_min">Min</string>
     <string name="col_max">Max</string>
     <string name="about_title">About LabScript</string>
-    <string name="about_text">LabScript runs MATLAB R2010a style lab scripts on your phone: Command Window, Workspace, Command History, figures and Simulink models.\n\nThe layout copies the R2010a desktop. LabScript is not MATLAB and is not made by MathWorks.</string>
+    <string name="about_text">LabScript runs MATLAB R2010a style lab scripts on your phone: Command Window, Workspace, Command History, figures and Simulink models.\n\nThe layout copies the R2010a desktop. LabScript is not MATLAB and is not made by MathWorks.\n\nLabScript is free software under the GNU General Public License, version 3 or later, with no warranty. Credits: GNU Octave and the Octave Control Package (both GPL), used as references. See CREDITS.md and LICENSE in the source.</string>
     <string name="label_prompt">Enter the text</string>
     <string name="label_xlabel">X Label</string>
     <string name="label_ylabel">Y Label</string>

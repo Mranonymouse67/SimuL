@@ -10,6 +10,7 @@ public final class MdlParser {
 
     /** Returns a pseudo root whose children are the top-level sections (normally one {@code Model}). */
     public static MdlNode parse(String text) {
+        if (text.length() > 0 && text.charAt(0) == '\uFEFF') text = text.substring(1);   // byte order mark written by some editors
         MdlParser mp = new MdlParser(text.replace("\r\n", "\n").replace('\r', '\n'));
         MdlNode root = new MdlNode("");
         mp.body(root, true);
@@ -68,7 +69,8 @@ public final class MdlParser {
             while (p < s.length()) { char d = s.charAt(p); if (d == '[') depth++; else if (d == ']') { depth--; if (depth == 0) { p++; break; } } p++; }
             return s.substring(st, p);
         }
-        int st = p; while (p < s.length() && s.charAt(p) != '\n') p++;
+        // unquoted value: one word (Simulink writes "Open on", "SrcPort 1", "BlockType Gain"), so a section may be closed or continued on the same line
+        int st = p; while (p < s.length() && !Character.isWhitespace(s.charAt(p)) && s.charAt(p) != '}') p++;
         return s.substring(st, p).trim();
     }
 }

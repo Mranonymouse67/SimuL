@@ -29,11 +29,15 @@ final class Builtins {
     Builtins(Interp in) {
         this.in = in;
         constants(); math(); arrays(); numerics(); queries(); strings(); workspace();
-        new ControlLib(in, this).install(); new PlotLib(in, this).install(); new HostLib(in, this).install(); new MoreLib(in, this).install(); new ExtraLib(in, this).install(); new SimLib(in, this).install();
+        new ControlLib(in, this).install(); new PlotLib(in, this).install(); new HostLib(in, this).install(); new MoreLib(in, this).install(); new ExtraLib(in, this).install(); new OptLib(in, this).install(); new StrLib(in, this).install(); new SimLib(in, this).install();
+        new PortNumerics(in, this).install(); new PortControl(in, this).install(); new PortArrays(in, this).install(); new PortLab(in, this).install(); new PortCompat(in, this).install();
     }
 
     /** Registers (or replaces) a builtin; used by ControlLib and PlotLib. */
     void put(String name, Fn f) { map.put(name, f); }
+
+    /** The registered builtin of this name, or null (lets a later library wrap an earlier one). */
+    Fn get(String name) { return map.get(name); }
 
     /** Functions that arrived after R2010a: registered always, but invisible in strict mode. (`in.strict` is not yet set while this class is constructed, so this is checked at lookup time.) */
     private static final java.util.Set<String> STRICT_UNDEFINED = new java.util.HashSet<>(java.util.Arrays.asList("isrow", "iscolumn"));
@@ -65,6 +69,25 @@ final class Builtins {
         return m.re[0];
     }
     private static String str(Value v) { return v instanceof Mat ? ((Mat) v).string() : ""; }
+    /** char(a,b,...) / strvcat: one row per row of every argument (cell elements too), padded with blanks; strvcat drops empty strings. */
+    static Mat charRows(Value[] a, boolean dropEmpty) {
+        if (a.length == 1 && !(a[0] instanceof CellA) && !dropEmpty) { Mat m = mat(a[0], "char").copy(); m.type = Mat.CHAR; return m; }
+        List<String> rows = new ArrayList<>();
+        for (Value v : a) {
+            List<Value> items = new ArrayList<>();
+            if (v instanceof CellA) { for (Value e : ((CellA) v).v) items.add(e); } else items.add(v);
+            for (Value e : items) {
+                Mat m = mat(e, "char");
+                if (m.r > 1) { for (int i = 0; i < m.r; i++) rows.add(m.rowString(i)); }
+                else if (!(dropEmpty && m.size() == 0)) rows.add(m.string());
+            }
+        }
+        int w = 0; for (String t : rows) w = Math.max(w, t.length());
+        Mat o = new Mat(rows.size(), w); o.type = Mat.CHAR;
+        for (int i = 0; i < rows.size(); i++) for (int j = 0; j < w; j++) o.re[j * o.r + i] = j < rows.get(i).length() ? rows.get(i).charAt(j) : ' ';
+        return o;
+    }
+
     private static boolean isStr(Value v) { return v instanceof Mat && ((Mat) v).isChar(); }
     private static int[] dims(Value[] a) {
         List<Value> n = new ArrayList<>();
@@ -515,7 +538,7 @@ final class Builtins {
         def("rank", a -> {
             Mat x = mat(a[0], "rank");
             Linalg.requireFinite(x, "rank");
-            return Mat.of(x.size() == 0 ? 0 : Linalg.rank(x));
+            return Mat.of(x.size() == 0 ? 0 : a.length > 1 ? Linalg.rank(x, scalar(a[1], "rank")) : Linalg.rank(x));
         });
         def("trace", a -> {
             Mat x = square(a[0], "trace");
@@ -609,7 +632,8 @@ final class Builtins {
             for (int i = 0; i < o.size(); i++) o.re[i] = x.re[i] != 0 ? 1 : 0;
             return o;
         });
-        def("char", a -> { Mat m = mat(a[0], "char").copy(); m.type = Mat.CHAR; return m; });
+        def("char", a -> charRows(a, false));
+        def("strvcat", a -> charRows(a, true));
     }
 
     // ---- strings and output
@@ -775,6 +799,7 @@ final class Builtins {
     private void workspace() {
         def("struct", a -> {
             if (a.length == 1 && (a[0] instanceof Struct || a[0] instanceof StructA)) return a[0];
+            if (a.length == 1 && a[0] instanceof Mat && a[0].r == 0 && a[0].c == 0) return new StructA(0, 0, new ArrayList<String>());
             if (a.length % 2 != 0) throw new MError("Wrong number of arguments.", "struct");
             int r = 1, c = 1; boolean sized = false;
             List<String> names = new ArrayList<>();

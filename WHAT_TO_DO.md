@@ -1,6 +1,6 @@
 # What to do next
 
-Snapshot of 18 December 2026. Scope = the software experiments in `docs/SYLLABUS_CS.md` and `docs/SYLLABUS_PS.md`.
+Snapshot of 20 December 2026 (merged S1 to S5 + locusfix; the ordered remainder is `WHAT_LEFT.md`). Scope = the software experiments in `docs/SYLLABUS_CS.md` and `docs/SYLLABUS_PS.md`.
 Companion files: `Gaplast.md` (gap list), `WHAT_LEFT.md` (stage checklist), `docs/LAB_COVERAGE.md` (per-experiment status).
 Update this file when an item closes (see `WHAT_TO_BUILD.md` section 6).
 
@@ -35,13 +35,24 @@ Chosen by what the experiments use, not by completeness:
 - [ ] MIMO models and complex-coefficient transfer functions (models are real SISO only).
 Do not add anything no experiment uses unless asked (`WHAT_TO_BUILD.md` section 0).
 
+- [x] `persistent` (was treated as `global`), `quad`, `quadl`, `fminsearch`, `fminbnd`, `regexp`, `regexpi`, `type`. [V] `fminsearch`/`fminbnd` follow MATLAB's algorithms but the last digits are unchecked against R2010a.
+
 ## 5. Verification against the real thing
 - [ ] Run the actual lab scripts from the college manual and compare with output from a real R2010a. The probe scripts in `examples/lab_probe/` were written for this review.
 - [ ] Goldens only prove parity with the Python oracle, not with MATLAB. Many display formats (for example `RiseTime: [0.81879]` in struct display, `stepinfo` field layout, `bandwidth`, `allmargin`) are marked [V] and should be checked first.
 - [ ] Automatic axis limits and time/frequency grids for `step`, `bode`, `nyquist`, `rlocus` differ in detail from MATLAB; compare plots by eye.
 
+## 5b. Octave comparison and parallel sessions (new, 19 December 2026)
+- [x] Harness: `tools/octave_extract.py` + `tools/check_octave.sh` run 950 cases derived from GNU Octave and the Octave Control Package through the engine. Baseline in `docs/OCTAVE_BASELINE.md`: 358 ok at the start, **539 ok** after the five sessions, **561 ok** after S6. Cases that pass are pinned in `engine/src/test/resources/octave_pass/`.
+- [x] The five parallel work packages (S1 numerics, S2 control, S3 arrays and strings, S4 the 16 experiments, S5 R2010a fidelity) are done and merged (`sessions/MERGE.md`); each report's `Next` list is folded into `WHAT_LEFT.md`.
+- [x] S6 (20 December): case files regenerated, multi-row char arrays, `rank(A,tol)`, `char(a,b)`, `struct([])`; **558 ok**; plus `strvcat`, `strcat` of char matrices and multi-output `step`/`impulse`/`lsim`; three-way table in `docs/OCTAVE_THREEWAY.md`, decisions in `sessions/S6_FINDINGS.md`.
+- [ ] Port only what the syllabus reaches; the "parked" list in `sessions/README.md` (`plotyy`, `mesh`, `print`, `c2d`, MIMO, delays, discrete) stays unbuilt unless a lab script needs it. This supersedes the wish-list in section 4 for those items.
+
 ## 6. Housekeeping
-- [ ] The Python oracle (`reference-python/`) has drifted: it lacks the functions added in the lab-coverage pass (`place`, `lqr`, `zpk`, `initial`, ...). Those are covered only by `engine/src/test/resources/extras.txt` (snapshots checked against NumPy/SciPy). Port them to the oracle or keep treating `extras.txt` as the source of truth.
+- [ ] The Python oracle (`reference-python/`) has drifted: it still lacks `zpk initial stepinfo allmargin nichols ngrid stairs stem inline` and the S1/S2 additions (full list in `WHAT_LEFT.md` section 3). Those are covered only by `engine/src/test/resources/extras.txt` (snapshots checked against NumPy/SciPy). Port them to the oracle or keep treating `extras.txt` as the source of truth.
 - [x] `rlocfind()` with no arguments crashed the oracle; fixed, with a golden. `isrow`/`iscolumn` are now undefined in strict mode in both engines (the Java engine had them defined by mistake).
+- [x] Licence: GPL-3.0-or-later (`LICENSE`), credits to GNU Octave and the Octave Control Package in `CREDITS.md`, README section, and the app's About text. Still to do: add the source-code link to About once the repository address is known.
 - [ ] `MAKE.md`, `FEATURE_MAP.md`, `TEXTBOOK_FINDINGS.md` (referred to by the spec) are not in the project.
-- [ ] Keep the checks green before each change: `tools/check_engine.sh` (236 goldens + Android-API lint), `tools/check_kernels.sh` (592), `tools/check_extras.sh` (64), `tools/check_simulink.sh` (45), `tools/check_render.sh` (figure drawing), and `python3 reference-python/run_tests.py` (12).
+- [ ] Keep the checks green before each change: `tools/check_engine.sh` (253 goldens + Android-API lint), `tools/check_kernels.sh` (592), `tools/check_extras.sh` (72 in `extras.txt` plus 57 in `extras_*.txt`), `tools/check_simulink.sh` (49), `tools/check_experiments.sh` (17 scripts, 154 keys), `tools/check_octave.sh` (no regressions; 539 ok), `tools/check_render.sh` (figure drawing), `tools/check_capture_kit.sh` (capture kit self-test), and `python3 reference-python/run_tests.py` (12).
+
+- [ ] **Run the capture kit on the lab PC** (`docs/CAPTURE_KIT.md`, now 406 cases including the S1 to S4 requests), then `python3 tools/ingest_capture.py capture.txt`. This replaces most `[V]` rows in `docs/DEVIATIONS.md` with real R2010a text.

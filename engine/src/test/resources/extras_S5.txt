@@ -1,0 +1,86 @@
+@@CASE strict
+format long; x = 100*pi
+@@OUT
+x =
+
+   314.1592653589793
+
+
+@@END
+@@CASE strict
+format long; x = 12345.678
+@@OUT
+x =
+
+   12345.67800000000
+
+
+@@END
+@@CASE strict
+format long; x = 1e-5
+@@OUT
+x =
+
+   1.000000000000000e-05
+
+
+@@END
+@@CASE strict
+format long; x = 1e10
+@@OUT
+x =
+
+   10000000000
+
+
+@@END
+@@CASE strict
+format long; x = pi
+@@OUT
+x =
+
+   3.141592653589793
+
+
+@@END
+@@CASE strict
+c = cell(1,2); c(:) = {1,2}; disp(class(c{2})); disp(c{2})
+@@OUT
+double
+     2
+
+@@END
+@@CASE strict
+c = cell(2,2); c(1,:) = {'a','b'}; c(2,:) = {3,4}; disp(c{1,2}); disp(c{2,1})
+@@OUT
+b
+     3
+
+@@END
+@@CASE strict
+eval('[1 2;3 4]*[1 2 3]','disp(lasterr)')
+@@OUT
+Error using ==> mtimes
+Inner matrix dimensions must agree.
+
+@@END
+@@CASE strict
+try, inv([1 2 3]); catch, disp(lasterr); end
+@@OUT
+Error using ==> inv
+Matrix must be square.
+
+@@END
+@@CASE strict
+disp(version)
+@@OUT
+7.10.0.499 (R2010a)
+
+@@END
+@@CASE strict
+v = ver; disp(v(1).Name); disp(numel(v) >= 2)
+@@OUT
+MATLAB
+     1
+
+@@END

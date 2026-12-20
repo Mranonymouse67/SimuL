@@ -1,0 +1,13 @@
+% Derived from Octave Control Package: inst/rlocus.m (GPL-3.0-or-later; see CREDITS.md)
+%%% rlocus#388
+ num = [0 0 1];
+ den = [1 2 0];
+ G = tf(num,den);
+ [rldata,ko,~,gvec] = rlocus(G);
+ idx = floor(length(gvec)/2);
+ go = gvec(idx);
+ rlo = rldata(1,idx);
+ ke = 1;
+ rle = roots (den + go*num);
+ assert (ko, ke, 1e-4);
+ assert (rlo, rle(2), 1e-4);

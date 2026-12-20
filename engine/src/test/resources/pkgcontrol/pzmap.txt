@@ -1,0 +1,12 @@
+% Derived from Octave Control Package: inst/pzmap.m (GPL-3.0-or-later; see CREDITS.md)
+%%% pzmap#193
+ s = tf('s');
+ G = (s-1)/(s-2)/(s-3);
+ [pol zer] = pzmap(G);
+ assert(sort(pol), [2 3]', 2*eps);
+ assert(zer, 1, eps);
+%%% pzmap#200
+ s = tf('s');
+ g = 1/(2*s^2+3*s+4);
+ pol = pzmap(g);
+ assert(sort(pol), sort(roots([2 3 4]')), eps);

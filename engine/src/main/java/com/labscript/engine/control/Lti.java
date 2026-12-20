@@ -90,15 +90,31 @@ public final class Lti {
         double[][] last = new double[1][k]; last[0][k - 1] = 1;
         return Linalg.mul(Linalg.mul(last, inv), phi)[0];
     }
-    /** {wn, zeta} for each pole of the denominator, as damp. */
-    public static double[][] damp(Tf t) {
-        Cplx[] p = Poly.roots(t.den); double[] wn = new double[p.length], z = new double[p.length];
-        for (int i = 0; i < p.length; i++) { wn[i] = p[i].abs(); z[i] = wn[i] > 0 ? -p[i].re / wn[i] : -Math.signum(p[i].re); }
-        return new double[][]{wn, z};
+    /** Poles of a model: eigenvalues of A for a state-space model (R2010a: eig(a)), roots of the denominator for a transfer function. */
+    public static Cplx[] poles(Model m) {
+        if (m instanceof Tf) return pole((Tf) m);
+        Ss s = (Ss) m; int n = s.a.length; if (n == 0) return new Cplx[0];
+        Linalg.Eig e = Linalg.eig(s.a, false); Cplx[] p = new Cplx[n]; for (int i = 0; i < n; i++) p[i] = new Cplx(e.re[i], e.im[i]); return p;
     }
+    /** {wn, zeta} for each pole, as damp. Continuous: wn = |p|, zeta = -Re(p)/|p| (-1 for a pole at the origin, as -cos(angle(p))).
+     *  Discrete: the pole is first mapped to s = log(p)/Ts. */
+    public static double[][] damp(Model m) {
+        Cplx[] p = poles(m); double[] wn = new double[p.length], z = new double[p.length]; int[] ord = dampOrder(m);
+        for (int i = 0; i < p.length; i++) {
+            Cplx s = p[i];
+            if (m.ts != 0) { double r = p[i].abs(); s = r == 0 ? new Cplx(Double.NEGATIVE_INFINITY, 0) : new Cplx(Math.log(r) / m.ts, p[i].arg() / m.ts); }
+            wn[i] = s.abs(); z[i] = wn[i] > 0 && !Double.isInfinite(wn[i]) ? -s.re / wn[i] : (wn[i] == 0 ? -1.0 : 1.0);
+        }
+        double[] w2 = new double[wn.length], z2 = new double[z.length]; for (int i = 0; i < ord.length; i++) { w2[i] = wn[ord[i]]; z2[i] = z[ord[i]]; }
+        return new double[][]{w2, z2};
+    }
+    /** Order in which damp lists the poles: the order of roots()/eig(), as the Python oracle does. Octave sorts by increasing frequency; what R2010a does is unknown [V] (sessions/S2_CAPTURE.md). */
+    private static int[] dampOrder(Model m) { int[] o = new int[poles(m).length]; for (int i = 0; i < o.length; i++) o[i] = i; return o; }
+    public static Cplx[] dampPoles(Model m) { Cplx[] p = poles(m), q = new Cplx[p.length]; int[] o = dampOrder(m); for (int i = 0; i < o.length; i++) q[i] = p[o[i]]; return q; }
+    public static double[][] damp(Tf t) { return damp((Model) t); }
     /** Command Window table printed by damp with no output arguments. */
-    public static String dampText(Tf t) {
-        Cplx[] p = Poly.roots(t.den); double[][] wz = damp(t); StringBuilder s = new StringBuilder("        Eigenvalue          Damping     Freq. (rad/s)   \n");
+    public static String dampText(Model m) {
+        Cplx[] p = dampPoles(m); double[][] wz = damp(m); StringBuilder s = new StringBuilder("        Eigenvalue          Damping     Freq. (rad/s)   \n");
         for (int i = 0; i < p.length; i++) {
             String ev = CFmt.e(p[i].re, 2) + (p[i].im != 0 ? " " + (p[i].im >= 0 ? "+" : "-") + " " + CFmt.e(Math.abs(p[i].im), 2) + "i" : "");
             StringBuilder line = new StringBuilder("  " + ev); while (line.length() < 26) line.append(' ');
@@ -106,4 +122,5 @@ public final class Lti {
         }
         return s.toString();
     }
+    public static String dampText(Tf t) { return dampText((Model) t); }
 }

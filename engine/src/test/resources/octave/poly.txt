@@ -1,0 +1,16 @@
+% Derived from GNU Octave: scripts/polynomial/poly.m (GPL-3.0-or-later; see CREDITS.md)
+%%% poly#104
+assert (poly ([]), 1)
+%%% poly#105
+assert (poly ([1, 2, 3]), [1, -6, 11, -6])
+%%% poly#106
+assert (poly ([1, 2; 3, 4]), [1, -5, -2], sqrt (eps))
+%%% poly#108
+ x = [1, sqrt(2)/2+sqrt(2)/2*i, 1i, -sqrt(2)/2+sqrt(2)/2*i, -1, ...
+      -sqrt(2)/2-sqrt(2)/2*i, -1i, sqrt(2)/2-sqrt(2)/2*i];
+ y = poly (x);
+ assert (isreal (y), true);
+%%% poly#114
+ x = [1 + 1i, 1 + 2i, 3, 4];
+ y = poly (x);
+ assert (y, [1 + 0i, -9 - 3i, 25 + 24i, -17 - 57i, -12 + 36i]);

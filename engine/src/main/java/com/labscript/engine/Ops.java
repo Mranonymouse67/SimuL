@@ -448,6 +448,13 @@ final class Ops {
         return o instanceof StructA ? ((StructA) o).norm() : o;
     }
 
+    /** c(idx) = {a,b,...}: the cell elements of the right side go into the selected slots one by one (S5 fix: the whole cell used to be stored in every slot). */
+    static CellA cellParenSet(Value cur, List<Value> args, CellA rhs) {
+        CellA a = new CellA(cur == null ? 0 : cur.r, cur == null ? 0 : cur.c);
+        if (cur != null) System.arraycopy(((CellA) cur).v, 0, a.v, 0, a.v.length);
+        return (CellA) store(a, args, rhs);
+    }
+
     static CellA cellSet(Value cur, List<Value> args, Value val) {
         CellA a = new CellA(cur == null ? 0 : cur.r, cur == null ? 0 : cur.c);
         if (cur != null) System.arraycopy(((CellA) cur).v, 0, a.v, 0, a.v.length);
@@ -546,7 +553,6 @@ final class Ops {
         else {
             Mat m = new Mat(r, c);
             if (cplx) m.im = new double[m.size()];
-            if (chars && r > 1) throw new MError("Multi-row char arrays are not supported in this build.", fn);
             m.type = chars ? Mat.CHAR : logical ? Mat.LOGICAL : Mat.DOUBLE;
             o = m;
         }

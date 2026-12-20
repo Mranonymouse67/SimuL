@@ -1,0 +1,25 @@
+% Derived from GNU Octave: scripts/general/fliplr.m (GPL-3.0-or-later; see CREDITS.md)
+%%% fliplr#55
+assert (fliplr ([1, 2; 3, 4]), [2, 1; 4, 3])
+%%% fliplr#56
+assert (fliplr ([1, 2; 3, 4; 5, 6]), [2, 1; 4, 3; 6, 5])
+%%% fliplr#57
+assert (fliplr ([1, 2, 3; 4, 5, 6]), [3, 2, 1; 6, 5, 4])
+%%% fliplr#58
+assert (fliplr ([1 2 3].'), [1 2 3].')
+%%% fliplr#61
+ a(:,:,1) = [ 1  2;  3  4;  5  6];
+ a(:,:,2) = [ 7  8;  9 10; 11 12];
+ b(:,:,1) = [ 2  1;  4  3;  6  5];
+ b(:,:,2) = [ 8  7; 10  9; 12 11];
+ assert (fliplr (a), b);
+%%% fliplr#69
+ a(:,:,:,1) = [ 1  2;  3  4;  5  6];
+ a(:,:,:,2) = [ 7  8;  9 10; 11 12];
+ b(:,:,:,1) = [ 2  1;  4  3;  6  5];
+ b(:,:,:,2) = [ 8  7; 10  9; 12 11];
+ assert (fliplr (a), b);
+%%% fliplr#77
+ a(:,1,:,1) = [ 1  2  3  4];
+ a(:,1,:,2) = [ 5  6  7  8];
+ assert (fliplr (a), a);

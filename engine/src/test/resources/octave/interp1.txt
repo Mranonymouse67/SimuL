@@ -1,0 +1,3651 @@
+% Derived from GNU Octave: scripts/general/interp1.m (GPL-3.0-or-later; see CREDITS.md)
+%%% interp1#503
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+%%% interp1#505
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+assert (interp1 (xp, yp, [min(xp)-1, max(xp)+1],style), [NA, NA])
+%%% interp1#506
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+assert (interp1 (xp,yp,xp,style), yp, 100*eps)
+%%% interp1#507
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+assert (interp1 (xp,yp,xp',style), yp', 100*eps)
+%%% interp1#508
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+assert (interp1 (xp',yp',xp',style), yp', 100*eps)
+%%% interp1#509
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+assert (interp1 (xp',yp',xp,style), yp, 100*eps)
+%%% interp1#510
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+assert (isempty (interp1 (xp',yp',[],style)))
+%%% interp1#511
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+assert (isempty (interp1 (xp,yp,[],style)))
+%%% interp1#512
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+assert (interp1 (xp,[yp',yp'],xi(:),style),...
+        [interp1(xp,yp,xi(:),style),interp1(xp,yp,xi(:),style)])
+%%% interp1#514
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+assert ...
+  (interp1 (xp, yp + 1i * yp.^2, xi, style),...
+   interp1 (xp,yp,xi,style) + 1i * interp1 (xp,yp.^2,xi,style))
+%%% interp1#517
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+assert (interp1 (xp,yp,xi,style),...
+        interp1 (fliplr (xp),fliplr (yp),xi,style),100*eps)
+%%% interp1#519
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+assert (ppval (interp1 (xp,yp,style,'pp'),xi),
+        interp1 (xp,yp,xi,style,'extrap'),10*eps)
+%%% interp1#522
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+assert (interp1 (xp,[yp',yp'],xi,style),
+        interp1 (xp,[yp',yp'],xi,['*',style]),100*eps)
+%%% interp1#524
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+%%% interp1#525
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+assert (interp1 (xp, yp, [min(xp)-1, max(xp)+1],style), [NA, NA])
+%%% interp1#526
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+assert (interp1 (xp,yp,xp,style), yp, 100*eps)
+%%% interp1#527
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+assert (interp1 (xp,yp,xp',style), yp', 100*eps)
+%%% interp1#528
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+assert (interp1 (xp',yp',xp',style), yp', 100*eps)
+%%% interp1#529
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+assert (interp1 (xp',yp',xp,style), yp, 100*eps)
+%%% interp1#530
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+assert (isempty (interp1 (xp',yp',[],style)))
+%%% interp1#531
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+assert (isempty (interp1 (xp,yp,[],style)))
+%%% interp1#532
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+assert (interp1 (xp,[yp',yp'],xi(:),style),...
+        [interp1(xp,yp,xi(:),style),interp1(xp,yp,xi(:),style)])
+%%% interp1#534
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+assert ...
+  (interp1 (xp, yp + 1i * yp.^2, xi, style),...
+   interp1 (xp,yp,xi,style) + 1i * interp1 (xp,yp.^2,xi,style))
+%%% interp1#537
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+assert (interp1 (xp,yp,xi,style),...
+        interp1 (fliplr (xp),fliplr (yp),xi,style),100*eps)
+%%% interp1#539
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+assert (ppval (interp1 (xp,yp,style,'pp'),xi),
+        interp1 (xp,yp,xi,style,'extrap'),10*eps)
+%%% interp1#541
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+assert (interp1 (yp, xi, style, 0), ...
+        interp1 (1:numel (yp), yp, xi, style, 0), 10*eps)
+%%% interp1#546
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+%%% interp1#548
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+assert (interp1 (xp, yp, [min(xp)-1, max(xp)+1],style), [NA, NA])
+%%% interp1#549
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+assert (interp1 (xp,yp,xp,style), yp, 100*eps)
+%%% interp1#550
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+assert (interp1 (xp,yp,xp',style), yp', 100*eps)
+%%% interp1#551
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+assert (interp1 (xp',yp',xp',style), yp', 100*eps)
+%%% interp1#552
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+assert (interp1 (xp',yp',xp,style), yp, 100*eps)
+%%% interp1#553
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+assert (isempty (interp1 (xp',yp',[],style)))
+%%% interp1#554
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+assert (isempty (interp1 (xp,yp,[],style)))
+%%% interp1#555
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+assert (interp1 (xp,[yp',yp'],xi(:),style),...
+        [interp1(xp,yp,xi(:),style),interp1(xp,yp,xi(:),style)])
+%%% interp1#557
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+assert ...
+  (interp1 (xp, yp + 1i * yp.^2, xi, style),...
+   interp1 (xp,yp,xi,style) + 1i * interp1 (xp,yp.^2,xi,style))
+%%% interp1#564
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+assert (ppval (interp1 (xp,yp,style,'pp'),xi),
+        interp1 (xp,yp,xi,style,'extrap'),10*eps)
+%%% interp1#567
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+assert (interp1 (xp,[yp',yp'],xi,style),
+        interp1 (xp,[yp',yp'],xi,['*',style]),100*eps)
+%%% interp1#569
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+%%% interp1#570
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+assert (interp1 (xp, yp, [min(xp)-1, max(xp)+1],style), [NA, NA])
+%%% interp1#571
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+assert (interp1 (xp,yp,xp,style), yp, 100*eps)
+%%% interp1#572
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+assert (interp1 (xp,yp,xp',style), yp', 100*eps)
+%%% interp1#573
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+assert (interp1 (xp',yp',xp',style), yp', 100*eps)
+%%% interp1#574
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+assert (interp1 (xp',yp',xp,style), yp, 100*eps)
+%%% interp1#575
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+assert (isempty (interp1 (xp',yp',[],style)))
+%%% interp1#576
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+assert (isempty (interp1 (xp,yp,[],style)))
+%%% interp1#577
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+assert (interp1 (xp,[yp',yp'],xi(:),style),...
+        [interp1(xp,yp,xi(:),style),interp1(xp,yp,xi(:),style)])
+%%% interp1#579
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+assert ...
+  (interp1 (xp, yp + 1i * yp.^2, xi, style),...
+   interp1 (xp,yp,xi,style) + 1i * interp1 (xp,yp.^2,xi,style))
+%assert (interp1 (xp,yp,xi,style),...
+%%% interp1#584
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+assert (ppval (interp1 (xp,yp,style,'pp'),xi),
+        interp1 (xp,yp,xi,style,'extrap'),10*eps)
+%%% interp1#586
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+assert (interp1 (yp, xi, style, 0), ...
+        interp1 (1:numel (yp), yp, xi, style, 0), 10*eps)
+%%% interp1#591
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+%%% interp1#593
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+assert (interp1 (xp, yp, [min(xp)-1, max(xp)+1],style), [NA, NA])
+%%% interp1#594
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+assert (interp1 (xp,yp,xp,style), yp, 100*eps)
+%%% interp1#595
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+assert (interp1 (xp,yp,xp',style), yp', 100*eps)
+%%% interp1#596
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+assert (interp1 (xp',yp',xp',style), yp', 100*eps)
+%%% interp1#597
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+assert (interp1 (xp',yp',xp,style), yp, 100*eps)
+%%% interp1#598
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+assert (isempty (interp1 (xp',yp',[],style)))
+%%% interp1#599
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+assert (isempty (interp1 (xp,yp,[],style)))
+%%% interp1#600
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+assert (interp1 (xp,[yp',yp'],xi(:),style),...
+        [interp1(xp,yp,xi(:),style),interp1(xp,yp,xi(:),style)])
+%%% interp1#602
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+assert ...
+  (interp1 (xp, yp + 1i * yp.^2, xi, style),...
+   interp1 (xp,yp,xi,style) + 1i * interp1 (xp,yp.^2,xi,style))
+%assert (interp1 (xp,yp,xi,style),...
+%%% interp1#607
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+assert (ppval (interp1 (xp,yp,style,'pp'),xi),
+        interp1 (xp,yp,xi,style,'extrap'),10*eps)
+%%% interp1#610
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+assert (interp1 (xp,[yp',yp'],xi,style),
+        interp1 (xp,[yp',yp'],xi,['*',style]),100*eps)
+%%% interp1#612
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+%%% interp1#613
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+assert (interp1 (xp, yp, [min(xp)-1, max(xp)+1],style), [NA, NA])
+%%% interp1#614
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+assert (interp1 (xp,yp,xp,style), yp, 100*eps)
+%%% interp1#615
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+assert (interp1 (xp,yp,xp',style), yp', 100*eps)
+%%% interp1#616
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+assert (interp1 (xp',yp',xp',style), yp', 100*eps)
+%%% interp1#617
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+assert (interp1 (xp',yp',xp,style), yp, 100*eps)
+%%% interp1#618
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+assert (isempty (interp1 (xp',yp',[],style)))
+%%% interp1#619
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+assert (isempty (interp1 (xp,yp,[],style)))
+%%% interp1#620
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+assert (interp1 (xp,[yp',yp'],xi(:),style),...
+        [interp1(xp,yp,xi(:),style),interp1(xp,yp,xi(:),style)])
+%%% interp1#622
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+assert ...
+  (interp1 (xp, yp + 1i * yp.^2, xi, style),...
+   interp1 (xp,yp,xi,style) + 1i * interp1 (xp,yp.^2,xi,style))
+%assert (interp1 (xp,yp,xi,style),...
+%%% interp1#627
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+assert (ppval (interp1 (xp,yp,style,'pp'),xi),
+        interp1 (xp,yp,xi,style,'extrap'),10*eps)
+%%% interp1#629
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+assert (interp1 (yp, xi, style, 0), ...
+        interp1 (1:numel (yp), yp, xi, style, 0), 10*eps)
+%%% interp1#634
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+%%% interp1#636
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+assert (interp1 (xp, yp, [min(xp)-1, max(xp)+1],style), [NA, NA])
+%%% interp1#637
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+assert (interp1 (xp,yp,xp,style), yp, 100*eps)
+%%% interp1#638
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+assert (interp1 (xp,yp,xp',style), yp', 100*eps)
+%%% interp1#639
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+assert (interp1 (xp',yp',xp',style), yp', 100*eps)
+%%% interp1#640
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+assert (interp1 (xp',yp',xp,style), yp, 100*eps)
+%%% interp1#641
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+assert (isempty (interp1 (xp',yp',[],style)))
+%%% interp1#642
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+assert (isempty (interp1 (xp,yp,[],style)))
+%%% interp1#643
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+assert (interp1 (xp,[yp',yp'],xi(:),style),...
+        [interp1(xp,yp,xi(:),style),interp1(xp,yp,xi(:),style)])
+%%% interp1#645
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+assert ...
+  (interp1 (xp, yp + 1i * yp.^2, xi, style),...
+   interp1 (xp,yp,xi,style) + 1i * interp1 (xp,yp.^2,xi,style))
+%%% interp1#648
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+assert (interp1 (xp,yp,xi,style),...
+        interp1 (fliplr (xp),fliplr (yp),xi,style),100*eps)
+%%% interp1#650
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+assert (ppval (interp1 (xp,yp,style,'pp'),xi),
+        interp1 (xp,yp,xi,style,'extrap'),10*eps)
+%%% interp1#653
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+assert (interp1 (xp,[yp',yp'],xi,style),
+        interp1 (xp,[yp',yp'],xi,['*',style]),100*eps)
+%%% interp1#655
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+%%% interp1#656
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+assert (interp1 (xp, yp, [min(xp)-1, max(xp)+1],style), [NA, NA])
+%%% interp1#657
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+assert (interp1 (xp,yp,xp,style), yp, 100*eps)
+%%% interp1#658
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+assert (interp1 (xp,yp,xp',style), yp', 100*eps)
+%%% interp1#659
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+assert (interp1 (xp',yp',xp',style), yp', 100*eps)
+%%% interp1#660
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+assert (interp1 (xp',yp',xp,style), yp, 100*eps)
+%%% interp1#661
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+assert (isempty (interp1 (xp',yp',[],style)))
+%%% interp1#662
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+assert (isempty (interp1 (xp,yp,[],style)))
+%%% interp1#663
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+assert (interp1 (xp,[yp',yp'],xi(:),style),...
+        [interp1(xp,yp,xi(:),style),interp1(xp,yp,xi(:),style)])
+%%% interp1#665
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+assert ...
+  (interp1 (xp, yp + 1i * yp.^2, xi, style),...
+   interp1 (xp,yp,xi,style) + 1i * interp1 (xp,yp.^2,xi,style))
+%%% interp1#668
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+assert (interp1 (xp,yp,xi,style),...
+        interp1 (fliplr (xp),fliplr (yp),xi,style),100*eps)
+%%% interp1#670
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+assert (ppval (interp1 (xp,yp,style,'pp'),xi),
+        interp1 (xp,yp,xi,style,'extrap'),10*eps)
+%%% interp1#672
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+assert (interp1 (yp, xi, style, 0), ...
+        interp1 (1:numel (yp), yp, xi, style, 0), 10*eps)
+%%% interp1#674
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+assert (interp1 ([1 2 2 3], [1 2 3 4], 2), 3)
+%%% interp1#675
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+assert (interp1 ([3 2 2 1], [4 3 2 1], 2), 2)
+%%% interp1#679
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+%%% interp1#681
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+assert (interp1 (xp, yp, [min(xp)-1, max(xp)+1],style), [NA, NA])
+%%% interp1#682
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+assert (interp1 (xp,yp,xp,style), yp, 100*eps)
+%%% interp1#683
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+assert (interp1 (xp,yp,xp',style), yp', 100*eps)
+%%% interp1#684
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+assert (interp1 (xp',yp',xp',style), yp', 100*eps)
+%%% interp1#685
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+assert (interp1 (xp',yp',xp,style), yp, 100*eps)
+%%% interp1#686
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+assert (isempty (interp1 (xp',yp',[],style)))
+%%% interp1#687
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+assert (isempty (interp1 (xp,yp,[],style)))
+%%% interp1#688
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+assert (interp1 (xp,[yp',yp'],xi(:),style),...
+        [interp1(xp,yp,xi(:),style),interp1(xp,yp,xi(:),style)])
+%%% interp1#690
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+assert ...
+  (interp1 (xp, yp + 1i * yp.^2, xi, style),...
+   interp1 (xp,yp,xi,style) + 1i * interp1 (xp,yp.^2,xi,style))
+%%% interp1#693
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+assert (interp1 (xp,yp,xi,style),...
+        interp1 (fliplr (xp),fliplr (yp),xi,style),100*eps)
+%%% interp1#695
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+assert (ppval (interp1 (xp,yp,style,'pp'),xi),
+        interp1 (xp,yp,xi,style,'extrap'),100*eps)
+%%% interp1#698
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+assert (interp1 (xp,[yp',yp'],xi,style),
+        interp1 (xp,[yp',yp'],xi,['*',style]),100*eps)
+%%% interp1#700
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+%%% interp1#701
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+assert (interp1 (xp, yp, [min(xp)-1, max(xp)+1],style), [NA, NA])
+%%% interp1#702
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+assert (interp1 (xp,yp,xp,style), yp, 100*eps)
+%%% interp1#703
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+assert (interp1 (xp,yp,xp',style), yp', 100*eps)
+%%% interp1#704
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+assert (interp1 (xp',yp',xp',style), yp', 100*eps)
+%%% interp1#705
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+assert (interp1 (xp',yp',xp,style), yp, 100*eps)
+%%% interp1#706
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+assert (isempty (interp1 (xp',yp',[],style)))
+%%% interp1#707
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+assert (isempty (interp1 (xp,yp,[],style)))
+%%% interp1#708
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+assert (interp1 (xp,[yp',yp'],xi(:),style),...
+        [interp1(xp,yp,xi(:),style),interp1(xp,yp,xi(:),style)])
+%%% interp1#710
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+assert ...
+  (interp1 (xp, yp + 1i * yp.^2, xi, style),...
+   interp1 (xp,yp,xi,style) + 1i * interp1 (xp,yp.^2,xi,style))
+%%% interp1#713
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+assert (interp1 (xp,yp,xi,style),...
+        interp1 (fliplr (xp),fliplr (yp),xi,style),100*eps)
+%%% interp1#715
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+assert (ppval (interp1 (xp,yp,style,'pp'),xi),
+        interp1 (xp,yp,xi,style,'extrap'),100*eps)
+%%% interp1#717
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+assert (interp1 (yp, xi, style, 0), ...
+        interp1 (1:numel (yp), yp, xi, style, 0), 10*eps)
+%%% interp1#722
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+%%% interp1#724
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+assert (interp1 (xp, yp, [min(xp)-1, max(xp)+1],style), [NA, NA])
+%%% interp1#725
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+assert (interp1 (xp,yp,xp,style), yp, 100*eps)
+%%% interp1#726
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+assert (interp1 (xp,yp,xp',style), yp', 100*eps)
+%%% interp1#727
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+assert (interp1 (xp',yp',xp',style), yp', 100*eps)
+%%% interp1#728
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+assert (interp1 (xp',yp',xp,style), yp, 100*eps)
+%%% interp1#729
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+assert (isempty (interp1 (xp',yp',[],style)))
+%%% interp1#730
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+assert (isempty (interp1 (xp,yp,[],style)))
+%%% interp1#731
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+assert (interp1 (xp,[yp',yp'],xi(:),style),...
+        [interp1(xp,yp,xi(:),style),interp1(xp,yp,xi(:),style)])
+%%% interp1#733
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+assert ...
+  (interp1 (xp, yp + 1i * yp.^2, xi, style),...
+   interp1 (xp,yp,xi,style) + 1i * interp1 (xp,yp.^2,xi,style))
+%%% interp1#736
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+assert (interp1 (xp,yp,xi,style),...
+        interp1 (fliplr (xp),fliplr (yp),xi,style),100*eps)
+%%% interp1#738
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+assert (ppval (interp1 (xp,yp,style,'pp'),xi),
+        interp1 (xp,yp,xi,style,'extrap'),10*eps)
+%%% interp1#741
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+assert (interp1 (xp,[yp',yp'],xi,style),
+        interp1 (xp,[yp',yp'],xi,['*',style]),100*eps)
+%%% interp1#743
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+%%% interp1#744
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+assert (interp1 (xp, yp, [min(xp)-1, max(xp)+1],style), [NA, NA])
+%%% interp1#745
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+assert (interp1 (xp,yp,xp,style), yp, 100*eps)
+%%% interp1#746
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+assert (interp1 (xp,yp,xp',style), yp', 100*eps)
+%%% interp1#747
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+assert (interp1 (xp',yp',xp',style), yp', 100*eps)
+%%% interp1#748
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+assert (interp1 (xp',yp',xp,style), yp, 100*eps)
+%%% interp1#749
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+assert (isempty (interp1 (xp',yp',[],style)))
+%%% interp1#750
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+assert (isempty (interp1 (xp,yp,[],style)))
+%%% interp1#751
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+assert (interp1 (xp,[yp',yp'],xi(:),style),...
+        [interp1(xp,yp,xi(:),style),interp1(xp,yp,xi(:),style)])
+%%% interp1#753
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+assert ...
+  (interp1 (xp, yp + 1i * yp.^2, xi, style),...
+   interp1 (xp,yp,xi,style) + 1i * interp1 (xp,yp.^2,xi,style))
+%%% interp1#756
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+assert (interp1 (xp,yp,xi,style),...
+        interp1 (fliplr (xp),fliplr (yp),xi,style),100*eps)
+%%% interp1#758
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+assert (ppval (interp1 (xp,yp,style,'pp'),xi),
+        interp1 (xp,yp,xi,style,'extrap'),10*eps)
+%%% interp1#760
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+assert (interp1 (yp, xi, style, 0), ...
+        interp1 (1:numel (yp), yp, xi, style, 0), 10*eps)
+%%% interp1#765
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+%%% interp1#767
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+assert (interp1 (xp, yp, [min(xp)-1, max(xp)+1],style), [NA, NA])
+%%% interp1#768
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+assert (interp1 (xp,yp,xp,style), yp, 100*eps)
+%%% interp1#769
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+assert (interp1 (xp,yp,xp',style), yp', 100*eps)
+%%% interp1#770
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+assert (interp1 (xp',yp',xp',style), yp', 100*eps)
+%%% interp1#771
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+assert (interp1 (xp',yp',xp,style), yp, 100*eps)
+%%% interp1#772
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+assert (isempty (interp1 (xp',yp',[],style)))
+%%% interp1#773
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+assert (isempty (interp1 (xp,yp,[],style)))
+%%% interp1#774
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+assert (interp1 (xp,[yp',yp'],xi(:),style),...
+        [interp1(xp,yp,xi(:),style),interp1(xp,yp,xi(:),style)])
+%%% interp1#776
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+assert ...
+  (interp1 (xp, yp + 1i * yp.^2, xi, style),...
+   interp1 (xp,yp,xi,style) + 1i * interp1 (xp,yp.^2,xi,style))
+%%% interp1#779
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+assert (interp1 (xp,yp,xi,style),...
+        interp1 (fliplr (xp),fliplr (yp),xi,style),100*eps)
+%%% interp1#781
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+assert (ppval (interp1 (xp,yp,style,'pp'),xi),
+        interp1 (xp,yp,xi,style,'extrap'),10*eps)
+%%% interp1#784
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+assert (interp1 (xp,[yp',yp'],xi,style),
+        interp1 (xp,[yp',yp'],xi,['*',style]),100*eps)
+%%% interp1#786
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+%%% interp1#787
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 (xp, yp, [min(xp)-1, max(xp)+1],style), [NA, NA])
+%%% interp1#788
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 (xp,yp,xp,style), yp, 100*eps)
+%%% interp1#789
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 (xp,yp,xp',style), yp', 100*eps)
+%%% interp1#790
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 (xp',yp',xp',style), yp', 100*eps)
+%%% interp1#791
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 (xp',yp',xp,style), yp, 100*eps)
+%%% interp1#792
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (isempty (interp1 (xp',yp',[],style)))
+%%% interp1#793
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (isempty (interp1 (xp,yp,[],style)))
+%%% interp1#794
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 (xp,[yp',yp'],xi(:),style),...
+        [interp1(xp,yp,xi(:),style),interp1(xp,yp,xi(:),style)])
+%%% interp1#796
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert ...
+  (interp1 (xp, yp + 1i * yp.^2, xi, style),...
+   interp1 (xp,yp,xi,style) + 1i * interp1 (xp,yp.^2,xi,style))
+%%% interp1#799
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 (xp,yp,xi,style),...
+        interp1 (fliplr (xp),fliplr (yp),xi,style),100*eps)
+%%% interp1#801
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (ppval (interp1 (xp,yp,style,'pp'),xi),
+        interp1 (xp,yp,xi,style,'extrap'),10*eps)
+%%% interp1#803
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 (yp, xi, style, 0), ...
+        interp1 (1:numel (yp), yp, xi, style, 0), 10*eps)
+%%% interp1#810
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 ([1:5],[3:2:11],[0,6],'linear','extrap'), [1, 13], eps)
+%%% interp1#811
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 ([1:5],[3:2:11],[0,6],'nearest','extrap'), [3, 11], eps)
+%%% interp1#812
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 ([1:5],[3:2:11],[0,6],'previous','extrap'), [3, 11], eps)
+%%% interp1#813
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 ([1:5],[3:2:11],[0,6],'next','extrap'), [3, 11], eps)
+%%% interp1#814
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 (xp, yp, [-1, max(xp)+1],'linear',5), [5, 5])
+%%% interp1#815
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 ([0,1],[1,0],[0.1,0.9;0.2,1.1]), [0.9 0.1; 0.8 NA], eps)
+%%% interp1#816
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 ([0,1],[1,0],[0.1,0.9;0.2,1]), [0.9 0.1; 0.8 0], eps)
+%%% interp1#819
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 (1:2,1:2,1.4,'nearest'), 1)
+%%% interp1#820
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 (1:2,1:2,1.6,'previous'), 1)
+%%% interp1#821
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 (1:2,1:2,1.4,'next'), 2)
+%%% interp1#822
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 (1:2,1:2,1.4,'linear'), 1.4)
+%%% interp1#823
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 (1:4,1:4,1.4,'cubic'), 1.4)
+%%% interp1#824
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 (1:2,1:2,1.1,'spline'), 1.1)
+%%% interp1#825
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 (1:3,1:3,1.4,'spline'), 1.4)
+%%% interp1#827
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 (1:2:4,1:2:4,1.4,'*nearest'), 1)
+%%% interp1#828
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 (1:2:4,1:2:4,2.2,'*previous'), 1)
+%%% interp1#829
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 (1:2:4,1:2:4,1.4,'*next'), 3)
+%%% interp1#830
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 (1:2:4,1:2:4,[0,1,1.4,3,4],'*linear'), [NA,1,1.4,3,NA])
+%%% interp1#831
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 (1:2:8,1:2:8,1.4,'*cubic'), 1.4)
+%%% interp1#832
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 (1:2,1:2,1.3, '*spline'), 1.3)
+%%% interp1#833
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 (1:2:6,1:2:6,1.4,'*spline'), 1.4)
+%%% interp1#835
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 ([3,2,1],[3,2,2],2.5), 2.5)
+%%% interp1#837
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 ([4,4,3,2,0],[0,1,4,2,1],[1.5,4,4.5], 'linear'), [1.75,1,NA])
+%%% interp1#838
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 (0:4, 2.5), 1.5)
+%%% interp1#841
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 ([1,2,2,3,4],[0,1,4,2,1],[-1,1.5,2,2.5,3.5], 'linear', 'extrap', 'right'), [-2,0.5,4,3,1.5])
+%%% interp1#842
+xp = [];
+yp = [];
+xi = [];
+style = [];
+ xp = 0:2:10;
+ yp = sin (2*pi*xp/5);
+ xi = [-1, 0, 2.2, 4, 6.6, 10, 11];
+style = 'nearest';
+style = ['*',style];
+style = 'previous';
+style = ['*',style];
+style = 'next';
+style = ['*',style];
+style = 'linear';
+style = ['*',style];
+style = 'cubic';
+style = ['*',style];
+style = 'pchip';
+style = ['*',style];
+style = 'spline';
+style = ['*',style];
+assert (interp1 ([1,2,2,3,4],[0,1,4,2,1],[-1,1.5,2,2.5,3.5], 'linear', 'extrap', 'left'), [-2,0.5,1,3,1.5])

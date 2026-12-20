@@ -1,0 +1,4 @@
+pkgcontrol/feedback#275
+pkgcontrol/feedback#276
+pkgcontrol/feedback#277
+pkgcontrol/feedback#278

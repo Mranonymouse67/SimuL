@@ -30,7 +30,7 @@ final class Display {
         List<String> out = new ArrayList<>();
         if (v instanceof Mat) {
             Mat m = (Mat) v;
-            if (m.isChar()) out.add(m.string());
+            if (m.isChar()) { if (m.r > 1) for (int i = 0; i < m.r; i++) out.add(m.rowString(i)); else out.add(m.string()); }
             else if (m.r == 0 && m.c == 0) out.add("     []");
             else if (m.size() == 0) out.add("   Empty matrix: " + m.r + "-by-" + m.c);
             else return matrix(m);
@@ -58,7 +58,7 @@ final class Display {
     private static String brief(Value e) {
         if (e instanceof Mat) {
             Mat m = (Mat) e;
-            if (m.isChar()) return "'" + m.string() + "'";
+            if (m.isChar()) return m.r > 1 ? "[" + m.r + "x" + m.c + " char]" : "'" + m.string() + "'";
             if (m.size() == 1 && m.im == null) return "[" + Format.general(m.re[0], 6, false) + "]";
             if (m.size() == 0) return "[]";
             return "[" + m.r + "x" + m.c + " " + m.cls() + "]";
@@ -69,13 +69,27 @@ final class Display {
 
     private String part(double x) {
         if (Double.isNaN(x) || Double.isInfinite(x)) return Format.special(x);
-        return Format.fixed(x, longFmt ? 15 : 4);
+        return Format.fixed(x, dec);
+    }
+
+    /** Decimals shown by the current matrix. [V] short: 4. long: 16 significant digits, so 15 decimals below 10 and fewer above
+     *  (S5 fix: it used to print 15 decimals for every size, e.g. 314.159265358979326). Exact R2010a digits unconfirmed: see docs/DEVIATIONS.md D1. */
+    private int dec = 4;
+    private int decFor(double mx) {
+        if (!longFmt) return 4;
+        int digits = mx > 0 ? (int) Math.floor(Math.log10(mx)) + 1 : 0;
+        return digits >= 1 ? Math.max(16 - digits, 1) : 15;
     }
 
     private List<String> matrix(Mat m) {
         String[] cells = new String[m.size()];
         String header = null;
         int w;
+        double mxAll = 0;
+        for (int i = 0; i < m.size(); i++) {
+            for (double d : new double[]{m.re[i], m.im(i)}) if (!Double.isNaN(d) && !Double.isInfinite(d)) mxAll = Math.max(mxAll, Math.abs(d));
+        }
+        dec = decFor(mxAll);
         if (m.im != null) {
             // [V] checked against R2010a photos (pole() output): two spaces, then the real part in a field that always keeps a
             // sign slot (so positives get three spaces and negatives two), and elements whose imaginary part is zero print as
@@ -101,22 +115,23 @@ final class Display {
                 mx = Math.max(mx, Math.abs(d));
                 integers &= d == Math.rint(d);
             }
-            if (integers && mx < 1e9) {
+            if (integers && (mx < 1e9 || (longFmt && mx < 1e15))) {
                 w = Math.max(Long.toString((long) mx).length() + (neg ? 1 : 0), 3) + 3;
                 for (int i = 0; i < cells.length; i++) {
                     double d = m.re[i];
                     cells[i] = padLeft(Double.isNaN(d) || Double.isInfinite(d) ? Format.special(d) : Long.toString((long) d), w);
                 }
             } else {
-                int dec = longFmt ? 15 : 4;
-                w = dec + (longFmt ? 5 : 6);
+                int ld = Math.max(1, mx > 0 ? (int) Math.floor(Math.log10(mx)) + 1 : 1);
+                w = longFmt ? ld + 1 + dec + 3 : dec + 6;
                 int digits = mx > 0 ? (int) Math.floor(Math.log10(mx)) + 1 : 0;
                 double scale = 1;
                 if (m.size() == 1) {
                     double x = m.re[0];
-                    if (!longFmt && (Math.abs(x) >= 1e3 || Math.abs(x) <= 1e-3) && x != 0) {
-                        w = 13;
-                        cells[0] = padLeft(Format.exp(x, 4), w);
+                    boolean big = longFmt ? Math.abs(x) >= 1e15 : Math.abs(x) >= 1e3, small = Math.abs(x) <= 1e-3;
+                    if ((big || small) && x != 0 && !(longFmt && Math.abs(x) > 1e-3 && !big)) {
+                        w = longFmt ? 24 : 13;
+                        cells[0] = padLeft(Format.exp(x, longFmt ? 15 : 4), w);
                     } else cells[0] = padLeft(x == 0 ? "0" : part(x), w);
                 } else {
                     if (!longFmt && (digits >= 4 || digits <= -2)) {

@@ -1,0 +1,179 @@
+@@CASE strict
+a=conv([1;2],[1 3]); fprintf('%d %d | ',size(a)); fprintf('%g ',a); fprintf('\n');
+b=conv([1;2;3],[1 1]); fprintf('%d %d | ',size(b)); fprintf('%g ',b); fprintf('\n');
+c=conv([1 1],[1;2;3]); fprintf('%d %d\n',size(c));
+d=conv(2,[1;1;1]); fprintf('%d %d\n',size(d));
+e=conv([1 2 3],[4;5]); fprintf('%d %d\n',size(e));
+@@OUT
+1 3 | 1 5 6 
+4 1 | 1 3 5 3 
+4 1
+3 1
+1 4
+
+@@END
+@@CASE strict
+s=conv(1:10,1:3,'same'); fprintf('%g ',s); fprintf('\n');
+v=conv(1:10,1:3,'valid'); fprintf('%g ',v); fprintf('\n');
+w=conv(1:3,1:10,'same'); fprintf('%g ',w); fprintf('\n');
+z=conv([1+2i 3],[2 1i]); fprintf('%g%+gi ',[real(z); imag(z)]); fprintf('\n');
+@@OUT
+4 10 16 22 28 34 40 46 52 47 
+10 16 22 28 34 40 46 52 
+28 34 40 
+2+4i 4+1i 0+3i 
+
+@@END
+@@CASE strict
+fprintf('%g ',polyint([3 2 1],5)); fprintf('\n'); fprintf('%g ',polyint([3 2 1])); fprintf('\n');
+@@OUT
+1 1 1 5 
+1 1 1 0 
+
+@@END
+@@CASE strict
+x=[0 1 2 3 4]; y=[1 3 2 5 4];
+[p,S]=polyfit(x,y,2);
+fprintf('%.6f ',p); fprintf('\n');
+fprintf('%d %.6f %.6f\n',S.df,S.normr,S.R(1,1));
+fprintf('%d %d\n',size(S.R));
+[ps,S2,mu]=polyfit(x,y,2);
+fprintf('%.6f ',ps); fprintf('| %.6f %.6f\n',mu);
+[yv,d]=polyval(ps,[0.5 2.5],S2,mu);
+fprintf('%.6f ',d); fprintf('\n');
+fprintf('%d\n',max(abs(polyval(ps,[0.5 2.5],[],mu)-polyval(p,[0.5 2.5])))<1e-12);
+@@OUT
+-0.142857 1.371429 1.114286 
+2 1.820518 -18.814888
+3 3
+-0.357143 1.264911 3.285714 | 2.000000 1.581139
+1.539099 1.546771 
+1
+
+@@END
+@@CASE strict
+[r,p,k]=residue([1 0 0 2],[1 3 2]);
+fprintf('%g ',r); fprintf('| '); fprintf('%g ',p); fprintf('| '); fprintf('%g ',k); fprintf('\n');
+[r,p,k,e]=residue(1,[1 4 5 2]);
+fprintf('%.4f ',r); fprintf('| '); fprintf('%.4f ',p); fprintf('| %d | ',isempty(k)); fprintf('%d ',e); fprintf('\n');
+[b,a]=residue([1;-1;1],[-2;-1;-1],[]);
+fprintf('%.4f ',b); fprintf('| '); fprintf('%.4f ',a); fprintf('\n');
+[b,a]=residue([6 1],[-2 -1],[1 -3]);
+fprintf('%.4f ',b); fprintf('| '); fprintf('%.4f ',a); fprintf('\n');
+@@OUT
+6 1 | -2 -1 | 1 -3 
+1.0000 -1.0000 1.0000 | -2.0000 -1.0000 -1.0000 | 1 | 1 1 2 
+1.0000 | 1.0000 4.0000 5.0000 2.0000 
+1.0000 0.0000 0.0000 2.0000 | 1.0000 3.0000 2.0000 
+
+@@END
+@@CASE strict
+x=[0 1 3 4]; y=[1 4 9 16];
+fprintf('%g %g\n',trapz([1 2 4 8]),trapz(x,y));
+fprintf('%g ',cumtrapz(x,y)); fprintf('\n');
+Y=[1 2;3 4;5 6];
+fprintf('%g ',trapz(Y)); fprintf('| '); fprintf('%g ',trapz(Y,2)); fprintf('| '); fprintf('%g ',trapz(Y,1)); fprintf('\n');
+C=cumtrapz(Y); fprintf('%g ',C); fprintf('| %d %d\n',size(C));
+C2=cumtrapz(Y,2); fprintf('%g ',C2); fprintf('\n');
+fprintf('%g ',trapz([0 1 2],[1 1 1;2 2 2;3 3 3])); fprintf('\n');
+@@OUT
+10.5 28
+0 2.5 15.5 28 
+6 8 | 1.5 3.5 5.5 | 6 8 
+0 2 6 0 3 8 | 3 2
+0 0 0 1.5 3.5 5.5 
+4 4 4 
+
+@@END
+@@CASE strict
+o=optimset('TolX',1e-8,'display','off');
+fprintf('%g %s %d\n',optimget(o,'tolx'),optimget(o,'Display'),optimget(o,'MaxIter',77));
+o2=optimset(o,'MaxIter',5); fprintf('%g %g %d\n',o2.TolX,o2.MaxIter,isfield(o2,'Display'));
+od=odeset('rel',1e-5,'AbsTol',1e-8); fprintf('%g %g %d %d\n',od.RelTol,od.AbsTol,isempty(od.MaxStep),odeget(od,'MaxStep',7));
+od2=odeset(od,'MaxStep',0.1); fprintf('%g %g\n',od2.RelTol,od2.MaxStep);
+@@OUT
+1e-08 off 77
+1e-08 5 1
+1e-05 1e-08 1 7
+1e-05 0.1
+
+@@END
+@@CASE strict
+f=@(x) exp(x)-3; r=log(3);
+x1=fzero(f,[0 3]); x2=fzero(f,[0 3],optimset('TolX',1e-1));
+fprintf('%d %d\n',abs(x1-r)<1e-14, abs(x2-r)>1e-10);
+[xm,fv,flag]=fminsearch(@(x)(x-3)^2,0,optimset('MaxIter',2)); fprintf('%d\n',flag);
+[xm,fv,flag]=fminsearch(@(x)(x-3)^2,0,optimset('TolX',1e-8,'TolFun',1e-12)); fprintf('%d %d\n',flag,abs(xm-3)<1e-6);
+x3=fminbnd(@(x)(x-1)^2,-3,4,optimset('TolX',1e-10)); fprintf('%d\n',abs(x3-1)<1e-8);
+@@OUT
+1 1
+0
+1 1
+1
+
+@@END
+@@CASE strict
+s=ode45(@(t,y)-y,[0 1],1);
+fprintf('%s %d %d %.2f\n',s.solver,size(s.y,1),size(s.x,1),s.y(end));
+fprintf('%d\n',size(s.y,2)==size(s.x,2));
+[t,y]=ode45(@(t,y)-y,[0 1],1); fprintf('%d\n',size(y,1)>size(s.y,2));
+s3=ode23(@(t,y)[y(2);-y(1)],[0 pi],[0;1]); fprintf('%s %d %d\n',s3.solver,size(s3.y,1),abs(s3.y(1,end))<1e-2);
+@@OUT
+ode45 1 1 0.37
+1
+1
+ode23 2 1
+
+@@END
+@@CASE strict
+fprintf('%g ',interp1([1 2 3],[10 20 40],[0 1.5 2.5 4])); fprintf('\n');
+fprintf('%g ',interp1([1 2 3],[10 20 40],[0 1.5 2.5 4],'linear','extrap')); fprintf('\n');
+fprintf('%g ',interp1([1 2 3],[10 20 40],[0 1.5 2.5 4],'linear',0)); fprintf('\n');
+fprintf('%g ',interp1([10 20 40],[1.5 2.5])); fprintf('\n');
+fprintf('%g ',interp1([1 2 3],[10 20 40],[1.4 1.6 2.6],'nearest')); fprintf('\n');
+Z=interp1([1 2 3],[10 100;20 200;40 400],[1.5 2.5]); fprintf('%g ',Z); fprintf('| %d %d\n',size(Z));
+c=interp1([1 2 3],[10 20 40],[1.5;2.5]); fprintf('%d %d\n',size(c));
+fprintf('%g ',interp1([3 1 2],[40 10 20],[1.5 2.5])); fprintf('\n');
+fprintf('%g\n',interp1([1 2 2 3],[1 2 3 4],2));
+
+@@OUT
+NaN 15 30 NaN 
+0 15 30 60 
+0 15 30 0 
+15 30 
+10 20 40 
+15 30 150 300 | 2 2
+2 1
+15 30 
+3
+
+@@END
+@@CASE strict
+x=[0 1 2.5 3 5 6]; y=[1 3 2 5 4 4.5]; xi=[0.5 2 2.7 4 5.5 -1 7];
+fprintf('%.5f ',interp1(x,y,xi,'spline','extrap')); fprintf('\n');
+fprintf('%.5f ',interp1(x,y,xi,'pchip','extrap')); fprintf('\n');
+fprintf('%d\n',max(abs(interp1(x,y,xi,'cubic','extrap')-interp1(x,y,xi,'pchip','extrap')))==0);
+fprintf('%.5f ',interp1([0 1 3 4],[0 2 1 3],[0.5 2 3.5],'spline')); fprintf('\n');
+fprintf('%.5f ',interp1([0 1 3],[0 2 1],[0.5 2 3.5],'spline','extrap')); fprintf('\n');
+fprintf('%g ',interp1(x,y,xi,'spline')); fprintf('\n');
+
+@@OUT
+3.19848 1.00304 3.13860 6.34295 3.48658 -16.17874 14.37180 
+2.38333 2.25926 3.05600 4.50000 4.14583 -1.26667 5.33333 
+1
+1.46875 1.50000 1.53125 
+1.20833 2.33333 -0.29167 
+3.19848 1.00304 3.1386 6.34295 3.48658 NaN NaN 
+
+@@END
+@@CASE strict
+fprintf('%.5f ',spline([0 1 2.5 3 5 6],[1 3 2 5 4 4.5],[0.5 2.7 7])); fprintf('\n');
+fprintf('%.5f ',pchip([0 1 2.5 3 5 6],[1 3 2 5 4 4.5],[0.5 2.7 7])); fprintf('\n');
+fprintf('%g ',spline(0:3,(0:3).^3,1.5)); fprintf('\n');
+
+@@OUT
+3.19848 3.13860 14.37180 
+2.38333 3.05600 5.33333 
+3.375 
+
+@@END
